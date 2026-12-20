@@ -10,6 +10,7 @@ import { DOW_SHORT, weekKey } from '../core/dates.js';
 import { albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
 import * as K from '../domain/kids.js';
+import { pinPad, createPin, hashPin } from '../ui/pin.js';
 
 let tab = 'room';
 let picker = null, pendingPhoto = null; // { kidId, stage }
@@ -23,29 +24,68 @@ export default {
     picker = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f && pendingPhoto) savePhoto(f, pendingPhoto); } });
     ctx.setFab(picker);
     const kid = K.activeKid();
+    K.setLocked(!!kid && K.hasPin());
     return h('div', { class: 'kids' }, topRow(kid), ...(kid ? kidHome(kid, ctx) : welcome()));
   },
   onLeave() { document.body.classList.remove('kids-mode'); },
 };
 
-/* ---------- Botón de mantener pulsado (para que el niño no salga ni cambie cosas sin querer) ---------- */
-function holdButton({ label, ico, hint, onHold, cls = '' }) {
-  let t = null, started = 0;
-  const b = h('button', { class: `hold-btn ${cls}`, 'aria-label': label }, h('span', { class: 'hold-fill' }), ico ? icon(ico) : null, h('span', null, label));
-  const cancel = () => { clearTimeout(t); t = null; b.classList.remove('holding'); };
-  b.addEventListener('pointerdown', () => { started = Date.now(); b.classList.add('holding'); t = setTimeout(() => { cancel(); haptic(20); onHold(); }, 900); });
-  b.addEventListener('pointerup', () => { if (t && Date.now() - started < 400) toast(hint || 'Mantén pulsado'); cancel(); });
-  b.addEventListener('pointerleave', cancel);
-  b.addEventListener('pointercancel', cancel);
-  b.addEventListener('contextmenu', (e) => e.preventDefault());
-  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onHold(); } });
-  return b;
+/* ---------- Código de padres: hace falta para salir y para entrar en «Padres» ---------- */
+let lockUntil = 0, fails = 0;
+
+/** Pide el código (o lo crea si aún no hay) y, si es correcto, hace la acción. */
+async function guard(action, why) {
+  if (!K.kids().length) { action(); return; }
+  if (!K.hasPin()) {
+    const pin = await createPin({ sub: 'Para que el niño no pueda salir ni cambiar nada, elige 4 números que no sepa.' });
+    if (!pin) return;
+    K.setPin(await hashPin(pin)); toast('Código de padres guardado', { ico: 'check' });
+    action(); return;
+  }
+  let forgot = false;
+  const ok = await pinPad({
+    title: 'Código de padres',
+    sub: why,
+    extra: h('button', { class: 'link-btn pin-forgot', onclick: (e) => { forgot = true; e.currentTarget.closest('.sheet').querySelector('.sheet-head .icon-btn').click(); } }, '¿Lo has olvidado?'),
+    onDone: async (pin, api) => {
+      const wait = Math.ceil((lockUntil - Date.now()) / 1000);
+      if (wait > 0) { api.setSub(`Demasiados intentos. Espera ${wait} s`); return false; }
+      if (K.checkPin(await hashPin(pin))) { fails = 0; return true; }
+      fails += 1;
+      if (fails >= 5) { fails = 0; lockUntil = Date.now() + 30000; api.setSub('Demasiados intentos. Espera 30 s'); }
+      else api.setSub('Código incorrecto. Prueba otra vez');
+      return false;
+    },
+  });
+  if (ok) { action(); return; }
+  if (forgot) setTimeout(() => resetPin(action), 380);
+}
+
+/** Si se olvida: una cuenta para adultos y se elige otro código. */
+function resetPin(action) {
+  const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4), c = 11 + Math.floor(Math.random() * 30);
+  const input = h('input', { class: 'input input-xl', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', placeholder: 'Resultado', maxlength: 4,
+    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } } });
+  const go = h('button', { class: 'btn btn-primary btn-block' }, 'Continuar');
+  const sh = openSheet({ title: 'Cambiar el código', initialFocus: 'input', body: [
+    h('p', { class: 'pin-sub', style: { textAlign: 'left', marginBottom: '14px' } }, 'Para comprobar que eres un adulto, resuelve esta cuenta:'),
+    h('div', { class: 'pin-sum num' }, `${a} × ${b} + ${c}`), input], foot: [go] });
+  go.onclick = async () => {
+    if (Number(input.value) !== a * b + c) { haptic(30); input.value = ''; toast('No es correcto'); input.focus(); return; }
+    sh.close();
+    await new Promise((r) => setTimeout(r, 380));
+    const pin = await createPin({ title: 'Código nuevo' });
+    if (!pin) return;
+    K.setPin(await hashPin(pin)); toast('Código de padres cambiado', { ico: 'check' });
+    action();
+  };
 }
 
 function topRow(kid) {
+  const btn = (label, ico, onclick) => h('button', { class: 'hold-btn', onclick }, icon(ico), h('span', null, label));
   return h('div', { class: 'kids-top' },
-    holdButton({ label: 'Salir', ico: 'left', hint: 'Mantén pulsado para salir', onHold: () => leaving && leaving() }),
-    kid ? holdButton({ label: 'Padres', ico: 'gear', hint: 'Mantén pulsado: es solo para padres', onHold: () => openParents(kid.id) }) : null);
+    btn('Salir', 'left', () => guard(() => { K.setLocked(false); leaving && leaving(); }, 'Escribe el código para salir del modo niños')),
+    kid ? btn('Padres', 'lock', () => guard(() => openParents(kid.id), 'Escribe el código para entrar en «Padres»')) : null);
 }
 
 /* ---------- Bienvenida ---------- */
@@ -259,20 +299,32 @@ function openAvatars(kidId) {
 }
 
 function openKidForm(kid) {
-  const st = { name: kid ? kid.name : '', avatar: kid ? kid.avatar : K.AVATARS[Math.floor(Math.random() * K.AVATARS.length)] };
-  const save = h('button', { class: 'btn btn-primary btn-block', disabled: !st.name.trim() }, kid ? 'Guardar' : 'Crear perfil');
+  const st = { name: kid ? kid.name : '', avatar: kid ? kid.avatar : K.AVATARS[Math.floor(Math.random() * K.AVATARS.length)], pin: '' };
+  // La primera vez, los padres eligen aquí su código
+  const askPin = !kid && !K.hasPin();
+  const valid = () => !!st.name.trim() && (!askPin || /^[0-9]{4}$/.test(st.pin));
+  const save = h('button', { class: 'btn btn-primary btn-block', disabled: true }, kid ? 'Guardar' : 'Crear perfil');
+  const pinInput = askPin ? h('input', { class: 'input input-pin num', type: 'password', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 4, autocomplete: 'off', placeholder: '••••', 'aria-label': 'Código de padres, 4 números',
+    oninput: (e) => { e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 4); st.pin = e.target.value; save.disabled = !valid(); },
+    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } } }) : null;
   const name = h('input', { class: 'input input-xl', placeholder: 'Su nombre', value: st.name, maxlength: 20, enterkeyhint: 'done', autocapitalize: 'words',
-    oninput: (e) => { st.name = e.target.value; save.disabled = !st.name.trim(); },
+    oninput: (e) => { st.name = e.target.value; save.disabled = !valid(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } } });
   const grid = avatarGrid(kid ? kid.earned : 0, st.avatar, (a) => { st.avatar = a; });
-  save.onclick = () => {
-    if (!st.name.trim()) return;
+  save.disabled = !valid();
+  save.onclick = async () => {
+    if (!valid()) return;
+    if (askPin) K.setPin(await hashPin(st.pin));
     if (kid) K.saveKid(kid.id, { name: st.name.trim(), avatar: st.avatar });
     else { const id = K.addKid(st); K.saveKid(id, { avatarsSeen: 0 }, { silent: true }); tab = 'room'; }
     sh.close();
     if (!kid) { setTimeout(() => confetti(), 300); toast('Perfil creado. Sus misiones se cambian en «Padres»'); }
   };
-  const sh = openSheet({ title: kid ? 'Editar perfil' : 'Nuevo perfil', body: [h('div', { style: { marginBottom: '18px' } }, name), h('div', { class: 'field-label' }, 'Elige su animal'), grid], foot: [save] });
+  const sh = openSheet({ title: kid ? 'Editar perfil' : 'Nuevo perfil', body: [h('div', { style: { marginBottom: '18px' } }, name), h('div', { class: 'field-label' }, 'Elige su animal'), grid,
+    askPin ? h('div', { class: 'pin-field' },
+      h('div', { class: 'field-label' }, '🔒 Código de padres'),
+      pinInput,
+      h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, '4 números que el niño no sepa. Se pedirán para salir del modo niños y para entrar en «Padres».')) : null], foot: [save] });
   if (!kid) setTimeout(() => name.focus(), 420);
 }
 
@@ -339,6 +391,11 @@ function parentsBody(kid, redraw, sh) {
     h('div', { class: 'list' },
       h('button', { class: 'row tappable', onclick: () => { sh.close(); setTimeout(() => openKidForm(), 300); } }, h('div', { class: 'row-ico' }, icon('user')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Añadir otro niño'))),
       h('button', { class: 'row tappable', onclick: async () => {
+        const pin = await createPin({ title: 'Código nuevo', sub: 'Elige 4 números nuevos que el niño no sepa.' });
+        if (!pin) return;
+        K.setPin(await hashPin(pin)); toast('Código de padres cambiado', { ico: 'check' });
+      } }, h('div', { class: 'row-ico' }, icon('lock')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Cambiar código de padres'))),
+      h('button', { class: 'row tappable', onclick: async () => {
         if (!(await confirmSheet({ title: `¿Borrar el perfil de ${kid.name}?`, message: 'Se borrarán sus misiones, estrellas y fotos.' }))) return;
         const ph = get().kids.photos.filter((x) => x.kidId === kid.id).map((x) => x.id);
         const undo = K.removeKid(kid.id); sh.close();
@@ -346,7 +403,7 @@ function parentsBody(kid, redraw, sh) {
         toast('Perfil borrado', { action: 'Deshacer', onAction: () => { undone = true; undo(); } });
         setTimeout(() => { if (!undone) ph.forEach((id) => DB.deleteBlob(id)); }, 6000);
       } }, h('div', { class: 'row-ico' }, icon('trash')), h('div', { class: 'row-main' }, h('div', { class: 'row-title', style: { color: 'var(--danger)' } }, 'Borrar este perfil')))),
-    h('p', { class: 'small faint', style: { margin: '14px 4px 4px' } }, 'El niño solo puede marcar misiones. Para entrar aquí hay que mantener pulsado «Padres».'));
+    h('p', { class: 'small faint', style: { margin: '14px 4px 4px' } }, 'El niño solo puede marcar misiones. Para entrar aquí y para salir del modo niños hace falta el código de padres.'));
 }
 
 function photoSlot(kid, stage, photos, after) {

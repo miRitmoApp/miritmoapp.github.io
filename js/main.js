@@ -12,7 +12,7 @@ import tasks from './views/tasks.js';
 import money from './views/money.js';
 import room from './views/room.js';
 import kids from './views/kids.js';
-import { prune as pruneKids } from './domain/kids.js';
+import { prune as pruneKids, isLocked as isKidsLocked } from './domain/kids.js';
 
 // Para añadir una sección nueva: crea su archivo en /views y añádela aquí.
 const VIEWS = [home, calendar, tasks, money, room, kids]; // las que tienen hidden: true no salen en la barra
@@ -69,6 +69,8 @@ window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('popstate', (e) => {
   if (closeTopSheet()) { history.pushState({ id: current.id }, '', location.href); return; }
   const id = (e.state && e.state.id) || location.hash.slice(1) || 'home';
+  // En modo niños con código, "atrás" no saca de él
+  if (id !== 'kids' && isKidsLocked()) { history.pushState({ id: 'kids' }, '', '#kids'); if (!current || current.id !== 'kids') navigate('kids', {}, { replace: true }); return; }
   navigate(id, {}, { replace: true });
 });
 
@@ -104,7 +106,8 @@ buildTabs();
 applyTheme();
 prune();
 pruneKids();
-navigate(location.hash.slice(1) || 'home', {}, { replace: true });
+// Si se cerró la app en modo niños, vuelve a abrirse en modo niños
+navigate(isKidsLocked() ? 'kids' : location.hash.slice(1) || 'home', {}, { replace: true });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {}));

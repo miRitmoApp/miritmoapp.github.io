@@ -184,3 +184,23 @@ body.kids-mode .view { padding-bottom: calc(var(--safe-bottom) + 48px); }
 .kid-snap svg { width: 22px; height: 22px; color: var(--text-2); }
 .kids .album-title { font-weight: 800; }
 .kids .week-card { border-radius: var(--kr); }
+
+/* Código de padres */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pin { display: flex; flex-direction: column; align-items: center; padding: 4px 0 8px; }
+.pin-sub { min-height: 40px; margin: 0 12px 18px; text-align: center; color: var(--text-2); font-size: 15px; line-height: 1.35; }
+.pin-dots { display: flex; gap: 18px; margin-bottom: 28px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.75px var(--text); transition: background var(--t), transform var(--t) var(--spring); }
+.pin-dot.on { background: var(--text); transform: scale(1.08); }
+.pin-dots.shake { animation: pin-shake .38s var(--ease-out); }
+@keyframes pin-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
+.pin-keys { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px 24px; justify-content: center; }
+.pin-key { width: 76px; height: 76px; border-radius: 50%; background: var(--surface); font-size: 30px; font-weight: 500; font-variant-numeric: tabular-nums; display: grid; place-items: center; transition: background var(--t), transform var(--t) var(--spring); -webkit-user-select: none; user-select: none; }
+.pin-key:active { background: var(--surface-2); transform: scale(.94); }
+.pin-del { background: transparent; }
+.pin-del svg { width: 26px; height: 26px; }
+.pin-forgot { margin-top: 18px; }
+.pin-field { margin-top: 22px; }
+.input-pin { font-size: 26px; letter-spacing: .5em; text-align: center; max-width: 180px; }
+.pin-sum { font-size: 34px; font-weight: 700; letter-spacing: -.01em; text-align: center; margin-bottom: 16px; }
+@media (prefers-reduced-motion: reduce) { .pin-dots.shake { animation: none; } }

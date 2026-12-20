@@ -73,6 +73,13 @@ export const photoWeek = (p) => p.week || weekKey(new Date(p.createdAt));
 const isoDow = (d = new Date()) => ((d.getDay() + 6) % 7) + 1;
 
 export const state = () => get().kids;
+
+/* Código de padres: se guarda su huella, nunca el número. locked = el iPhone está en modo niños. */
+export const hasPin = () => !!state().pin;
+export const setPin = (hash) => update((s) => { s.kids.pin = hash; }, { silent: true });
+export const checkPin = (hash) => state().pin === hash;
+export const isLocked = () => !!state().locked && hasPin() && kids().length > 0;
+export const setLocked = (v) => { if (!!state().locked !== !!v) update((s) => { s.kids.locked = !!v; }, { silent: true }); };
 export const kids = () => state().list;
 export const kidById = (id) => kids().find((k) => k.id === id) || null;
 export const activeKid = () => kidById(state().active) || kids()[0] || null;

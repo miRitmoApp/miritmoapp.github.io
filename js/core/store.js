@@ -37,7 +37,7 @@ const defaults = () => ({
   // photos: { id, caption, stage:'before'|'after', zone, createdAt, w, h }
   room: { photos: [], ideas: [], steps: [], planId: null, planDismissed: false },
   // Modo niños (ver domain/kids.js): perfiles, misiones con estrellas y fotos del cuarto.
-  kids: { list: [], missions: [], log: {}, photos: [], weeks: {}, active: null },
+  kids: { list: [], missions: [], log: {}, photos: [], weeks: {}, active: null, pin: null, locked: false },
 });
 
 let state = load();
