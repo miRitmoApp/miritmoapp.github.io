@@ -4,6 +4,8 @@ import { get, subscribe } from './core/store.js';
 import { icon } from './ui/icons.js';
 import { closeTopSheet } from './ui/sheet.js';
 import { prune } from './domain/tasks.js';
+import { handleRedirect, autoRenew } from './services/google.js';
+import { toast } from './ui/toast.js';
 import home from './views/home.js';
 import calendar from './views/calendar.js';
 import tasks from './views/tasks.js';
@@ -85,9 +87,16 @@ subscribe(() => { applyTheme(); cancelAnimationFrame(raf); raf = requestAnimatio
 let lastDay = new Date().toDateString();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
+  if (autoRenew()) return; // el permiso de Google caducó: se renueva y vuelve solo
   if (new Date().toDateString() !== lastDay) { lastDay = new Date().toDateString(); }
   current && current.onResume ? current.onResume(ctx) : render(false);
 });
+
+// Vuelta desde Google (inicio de sesión) y renovación automática del permiso
+const g = handleRedirect();
+if (g && g.ok && !g.silent) setTimeout(() => toast('Google Calendar conectado', { ico: 'check' }), 400);
+if (g && !g.ok && g.message) setTimeout(() => toast(g.message), 400);
+if (!g) autoRenew();
 
 buildTabs();
 applyTheme();

@@ -51,8 +51,50 @@ async function client() {
   return tokenClient;
 }
 
+// En el iPhone, con la app instalada en la pantalla de inicio, las ventanas emergentes no son fiables:
+// allí vamos a la página de Google y volvemos (redirección), que siempre funciona.
+const useRedirect = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const redirectUri = () => location.origin + location.pathname;
+
+function redirectAuth(silent) {
+  const state = Math.random().toString(36).slice(2);
+  localStorage.setItem('ritmo:gstate', JSON.stringify({ state, back: location.hash, silent, at: Date.now() }));
+  const p = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(), response_type: 'token', scope: SCOPE, include_granted_scopes: 'true', state });
+  if (silent) p.set('prompt', 'none');
+  location.href = `https://accounts.google.com/o/oauth2/v2/auth?${p}`;
+  return new Promise(() => {}); // la página se va a Google
+}
+
+/** Al volver de Google: guarda el permiso y limpia la dirección. Devuelve un mensaje si algo falló. */
+export function handleRedirect() {
+  const h = location.hash;
+  if (!/access_token=|error=/.test(h)) return null;
+  const q = new URLSearchParams(h.slice(1));
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('ritmo:gstate')) || {}; } catch (e) {}
+  localStorage.removeItem('ritmo:gstate');
+  history.replaceState(null, '', location.pathname + (saved.back || ''));
+  if (q.get('state') !== saved.state) return null;
+  if (q.get('access_token')) {
+    localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: q.get('access_token'), exp: Date.now() + (+q.get('expires_in') || 3600) * 1000 }));
+    localStorage.setItem('ritmo:gconnected', '1');
+    return { ok: true, silent: saved.silent };
+  }
+  if (saved.silent) { localStorage.setItem('ritmo:gsilentfail', String(Date.now())); return { ok: false, silent: true }; }
+  return { ok: false, message: q.get('error') === 'access_denied' ? 'No diste permiso a Google' : 'Google no pudo conectar' };
+}
+
+/** Si el permiso caducó (dura 1 hora), lo renueva en segundo plano al abrir la app. */
+export function autoRenew() {
+  if (!useRedirect() || !isConfigured() || !wasConnected() || saved()) return false;
+  const last = +localStorage.getItem('ritmo:gsilentfail') || 0;
+  if (Date.now() - last < 30 * 60000) return false;
+  redirectAuth(true);
+  return true;
+}
+
 /** Pide permiso a Google (abre su ventana). Debe llamarse desde un toque del usuario. */
 export async function connect({ silent = false } = {}) {
+  if (useRedirect()) return redirectAuth(false);
   const c = await client();
   return new Promise((resolve, reject) => {
     pending = { resolve, reject };
@@ -66,6 +108,7 @@ async function token(interactive) {
   const t = saved();
   if (t) return t;
   if (!interactive) throw new NeedsAuth('Toca para reconectar con Google');
+  if (useRedirect()) return redirectAuth(false);
   return connect({ silent: wasConnected() });
 }
 
