@@ -58,7 +58,7 @@ const redirectUri = () => location.origin + location.pathname;
 
 function redirectAuth(silent) {
   const state = Math.random().toString(36).slice(2);
-  localStorage.setItem('ritmo:gstate', JSON.stringify({ state, back: location.hash, silent, at: Date.now() }));
+  localStorage.setItem('ritmo:gstate', JSON.stringify({ state, back: sessionStorage.getItem('ritmo:view') || '', silent, at: Date.now() }));
   const p = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(), response_type: 'token', scope: SCOPE, include_granted_scopes: 'true', state });
   if (silent) p.set('prompt', 'none');
   location.href = `https://accounts.google.com/o/oauth2/v2/auth?${p}`;
@@ -72,15 +72,16 @@ export function handleRedirect() {
   const q = new URLSearchParams(h.slice(1));
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('ritmo:gstate')) || {}; } catch (e) {}
   localStorage.removeItem('ritmo:gstate');
-  history.replaceState(null, '', location.pathname + (saved.back || ''));
-  if (q.get('state') !== saved.state) return null;
+  history.replaceState(null, '', location.pathname);
+  const back = String(saved.back || '').replace(/^#/, '');
+  if (q.get('state') !== saved.state) return { back };
   if (q.get('access_token')) {
     localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: q.get('access_token'), exp: Date.now() + (+q.get('expires_in') || 3600) * 1000 }));
     localStorage.setItem('ritmo:gconnected', '1');
-    return { ok: true, silent: saved.silent };
+    return { ok: true, silent: saved.silent, back };
   }
-  if (saved.silent) { localStorage.setItem('ritmo:gsilentfail', String(Date.now())); return { ok: false, silent: true }; }
-  return { ok: false, message: q.get('error') === 'access_denied' ? 'No diste permiso a Google' : 'Google no pudo conectar' };
+  if (saved.silent) { localStorage.setItem('ritmo:gsilentfail', String(Date.now())); return { ok: false, silent: true, back }; }
+  return { ok: false, back, message: q.get('error') === 'access_denied' ? 'No diste permiso a Google' : 'Google no pudo conectar' };
 }
 
 /** Si el permiso caducó (dura 1 hora), lo renueva en segundo plano al abrir la app. */

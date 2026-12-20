@@ -156,7 +156,7 @@ export function openTaskForm({ task, preset, date, dictate } = {}) {
     mic.classList.add('is-listening'); say('Te escucho…', 'live');
     rec = listen({
       onText: (t) => { title.value = t; st.title = t; saveBtn.disabled = !t.trim(); say('Te escucho…', 'live'); },
-      onEnd: (t) => { rec = null; mic.classList.remove('is-listening'); if (t) understand(); else say('No te he oído. Toca el micrófono y prueba otra vez', 'warn'); },
+      onEnd: (t, aborted) => { rec = null; mic.classList.remove('is-listening'); if (aborted) { if (t) understand(); return; } if (t) understand(); else say('No te he oído. Toca el micrófono y prueba otra vez', 'warn'); },
       onError: (msg, code) => { rec = null; mic.classList.remove('is-listening'); say(msg, 'warn'); if (code === 'service-not-allowed' || code === 'start') title.focus(); },
     });
   }

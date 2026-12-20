@@ -11,7 +11,23 @@ const MAX_MS = 30000;      // tope de seguridad
 const END_GRACE_MS = 900;  // si iOS no confirma que ha parado en este rato, se da por terminada
 const START_MS = 2500;     // si el micrófono no arranca en este rato, se reintenta
 
-let active = null; // solo puede haber una escucha a la vez
+let active = null;    // solo puede haber una escucha a la vez
+let releasing = null; // promesa que se cumple cuando el micrófono de la escucha anterior queda libre
+
+/** Corta un reconocedor y avisa cuando el micrófono quede libre de verdad (o tras un margen, si iOS no avisa). */
+function release(rec) {
+  if (!rec) return;
+  const p = new Promise((res) => {
+    const t = setTimeout(res, 700);
+    if (rec.addEventListener) rec.addEventListener('end', () => { clearTimeout(t); setTimeout(res, 120); }, { once: true });
+  });
+  try { rec.abort(); } catch (e) {}
+  releasing = p.then(() => { if (releasing === p2) releasing = null; });
+  const p2 = releasing;
+}
+
+// Si se sale de la app con el micrófono abierto, se corta: al volver, la siguiente escucha empieza limpia.
+document.addEventListener('visibilitychange', () => { if (document.hidden && active) active.abort(); });
 
 /** Une los trozos que devuelve el reconocedor sin repetir: iOS a veces manda el texto acumulado otra vez. */
 export function joinChunks(chunks) {
@@ -39,7 +55,7 @@ export function listen({ onText, onEnd, onError }) {
   function detach(x) { if (x) x.onresult = x.onerror = x.onend = x.onstart = x.onaudiostart = null; }
   function finish(kind, msg, code) {
     if (finished) return; finished = true; clearAll();
-    const old = r; detach(old); try { old && old.abort(); } catch (e) {}
+    const old = r; detach(old); release(old);
     if (active === api) active = null;
     if (kind === 'error') onError && onError(msg, code); else onEnd && onEnd(text.trim());
   }
@@ -51,7 +67,7 @@ export function listen({ onText, onEnd, onError }) {
   }
   const armSilence = (ms) => { clearTimeout(silence); silence = setTimeout(stop, ms); };
 
-  function retry(rec, delay) { detach(rec); try { rec.abort(); } catch (e) {} setTimeout(() => { if (!finished) begin(); }, delay); }
+  function retry(rec, delay) { detach(rec); release(rec); setTimeout(() => { if (!finished) (releasing || Promise.resolve()).then(() => { if (!finished) begin(); }); }, delay); }
 
   function begin() {
     attempts++;
@@ -106,9 +122,10 @@ export function listen({ onText, onEnd, onError }) {
 
   const api = {
     stop,
-    abort: () => { finished = true; clearAll(); detach(r); try { r && r.abort(); } catch (e) {} if (active === api) active = null; },
+    abort: () => { if (finished) return; finished = true; clearAll(); detach(r); release(r); if (active === api) active = null; onEnd && onEnd(text.trim(), true); },
   };
   active = api;
-  begin();
+  // Si la escucha anterior aún está soltando el micrófono, se espera a que acabe; si no, no oye nada
+  if (releasing) releasing.then(() => { if (!finished) begin(); }); else begin();
   return api;
 }

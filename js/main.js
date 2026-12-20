@@ -45,8 +45,10 @@ function navigate(id, params = {}, { replace = false } = {}) {
   if (current) { scrollPos[current.id] = window.scrollY; if (current !== v && current.onLeave) current.onLeave(); }
   current = v; ctx.params = params;
   [...tabbar.children].forEach((b) => (b.dataset.id === v.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
-  const url = id === 'home' ? location.pathname : `#${id}`;
+  // La dirección no cambia nunca (sin #): en el iPhone, cambiarla hace que vuelva a pedir el permiso del micrófono.
+  const url = location.pathname;
   replace ? history.replaceState({ id }, '', url) : history.pushState({ id }, '', url);
+  try { sessionStorage.setItem('ritmo:view', id); } catch (e) {}
   render(true);
   window.scrollTo(0, params.keepScroll ? scrollPos[id] || 0 : 0);
 }
@@ -68,9 +70,9 @@ window.addEventListener('scroll', onScroll, { passive: true });
 // Botón "atrás" (gesto de Android o del navegador): primero cierra hojas abiertas
 window.addEventListener('popstate', (e) => {
   if (closeTopSheet()) { history.pushState({ id: current.id }, '', location.href); return; }
-  const id = (e.state && e.state.id) || location.hash.slice(1) || 'home';
+  const id = (e.state && e.state.id) || 'home';
   // En modo niños con código, "atrás" no saca de él
-  if (id !== 'kids' && isKidsLocked()) { history.pushState({ id: 'kids' }, '', '#kids'); if (!current || current.id !== 'kids') navigate('kids', {}, { replace: true }); return; }
+  if (id !== 'kids' && isKidsLocked()) { history.pushState({ id: 'kids' }, '', location.pathname); if (!current || current.id !== 'kids') navigate('kids', {}, { replace: true }); return; }
   navigate(id, {}, { replace: true });
 });
 
@@ -106,8 +108,11 @@ buildTabs();
 applyTheme();
 prune();
 pruneKids();
-// Si se cerró la app en modo niños, vuelve a abrirse en modo niños
-navigate(isKidsLocked() ? 'kids' : location.hash.slice(1) || 'home', {}, { replace: true });
+// Vista inicial: modo niños si se cerró ahí; si no, la de un enlace antiguo con #, la de antes de ir a Google o la que había
+const known = (id) => (VIEWS.some((v) => v.id === id) ? id : null);
+let startView = null;
+try { startView = known(location.hash.slice(1)) || known(g && g.back) || known(sessionStorage.getItem('ritmo:view')); } catch (e) {}
+navigate(isKidsLocked() ? 'kids' : startView || 'home', {}, { replace: true });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {}));
