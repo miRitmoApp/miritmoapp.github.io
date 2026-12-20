@@ -12,3 +12,6 @@ Tu día, en orden. App personal (PWA) para iPhone: inicio, calendario con Google
 - `js/services` — Google Calendar, dictado, intérprete de frases en español
 - `js/ui` — piezas reutilizables (hojas, avisos, iconos, gestos)
 - `js/views` — una pantalla por archivo
+
+## Derechos
+© 2026 Ritmo. Todos los derechos reservados. El código es público solo para publicar la web: no se puede copiar ni reutilizar sin permiso. Ver [LICENSE](LICENSE).

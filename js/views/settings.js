@@ -9,7 +9,7 @@ import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -28,7 +28,7 @@ export function openSettings(focus) {
       row({ ico: 'trash', title: h('span', { style: { color: 'var(--danger)' } }, 'Borrar todos los datos'), onClick: () => doReset(s) }),
     ]),
     installHint(),
-    h('div', { class: 'settings-foot' }, logoMark(), h('div', { class: 'h3' }, 'Ritmo'), h('div', { class: 'small faint' }, `Versión ${VERSION} · Tus datos se guardan en este iPhone`)));
+    h('div', { class: 'settings-foot' }, logoMark(), h('div', { class: 'h3' }, 'Ritmo'), h('div', { class: 'small faint' }, `Versión ${VERSION} · Tus datos se guardan en este iPhone`), h('div', { class: 'small faint' }, '© 2026 Ritmo. Todos los derechos reservados.')));
   draw();
   if (focus === 'google') setTimeout(() => { const g = body.querySelector('[data-group="google"]'); g && g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450);
 }
