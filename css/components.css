@@ -230,3 +230,7 @@ input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-dat
 .stagger > *:nth-child(4) { animation-delay: 120ms; } .stagger > *:nth-child(5) { animation-delay: 160ms; }
 .stagger > *:nth-child(n+6) { animation-delay: 200ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* Mientras hay un aviso, los botones flotantes se apartan para no taparse */
+#fabs { transition: opacity var(--t) var(--ease), transform var(--t) var(--ease); }
+body.toasting #fabs { opacity: 0; transform: translateY(8px); pointer-events: none; }
+body.toasting #fabs .fab { pointer-events: none; }

@@ -11,6 +11,7 @@ import * as Events from '../domain/events.js';
 import { openDictation, openEventForm, eventTimeLabel } from './event-sheet.js';
 import { taskRow } from './tasks.js';
 import { openSettings } from './settings.js';
+import { roomSummary } from './room.js';
 
 export default {
   id: 'home', label: 'Inicio', icon: 'home', title: 'Hoy',
@@ -48,6 +49,7 @@ export default {
 
       agendaCard(ctx, now),
       tasksCard(ctx, pending, total),
+      roomCard(ctx),
       chargesCard(ctx));
   },
 };
@@ -85,6 +87,18 @@ function tasksCard(ctx, pending, total) {
       ? h('div', { class: 'mini-list' }, ...pending.slice(0, 5).map((x) => taskRow(x, { compact: true })),
           pending.length > 5 ? h('button', { class: 'small muted', style: { padding: '10px 0 0' }, onclick: () => ctx.go('tasks') }, `y ${pending.length - 5} más`) : null)
       : h('p', { class: 'muted caption card-empty' }, total ? 'Todo hecho por hoy' : 'No tienes tareas para hoy'));
+}
+
+/** Habitación: solo aparece si hay un plan a medias. */
+function roomCard(ctx) {
+  const r = roomSummary();
+  if (!r || r.done === r.total) return null;
+  return h('button', { class: 'card room-mini tappable', onclick: () => ctx.go('room') },
+    ring(r.done / r.total, { size: 40, stroke: 4 }),
+    h('div', { class: 'row-main' },
+      h('div', { class: 'card-title' }, 'Tu habitación', h('span', { class: 'num', style: { fontWeight: 500 } }, `· ${r.done} de ${r.total}`)),
+      h('div', { class: 'room-mini-next' }, r.next.title)),
+    icon('right', 'hero-chev'));
 }
 
 function chargesCard(ctx) {

@@ -13,6 +13,7 @@ export function toast(message, { action, onAction, duration, ico } = {}) {
     action ? h('button', { onclick: () => { onAction && onAction(); dismiss(); } }, action) : null);
   wrap.append(el);
   current = el;
+  document.body.classList.add('toasting');
   timer = setTimeout(() => dismiss(), duration || (action ? 4500 : 2200));
 }
 
@@ -20,6 +21,7 @@ function dismiss(instant) {
   clearTimeout(timer);
   const el = current; current = null;
   if (!el) return;
+  document.body.classList.remove('toasting');
   if (instant) return el.remove();
   el.classList.add('out');
   setTimeout(() => el.remove(), 230);

@@ -32,7 +32,10 @@ const defaults = () => ({
   budget: 0,                  // presupuesto mensual opcional
   subs: [],                   // { id, name, price, cycle:'monthly'|'yearly', day, month, note, gEventId }
   events: [],                 // eventos guardados solo en el iPhone (sin Google): { id, title, start, end, allDay, location, note }
-  room: { photos: [], ideas: [] }, // photos: { id, caption, createdAt, w, h } · ideas: { id, title, note, type, price, link, done, createdAt }
+  // Habitación: plan por pasos, compras y fotos del antes/después.
+  // steps: { id, title, hint } · ideas (tareas y compras): { id, stepId, title, note, type:'order'|'deco'|'buy', price, store, link, optional, done, doneAt, expenseId, createdAt }
+  // photos: { id, caption, stage:'before'|'after', zone, createdAt, w, h }
+  room: { photos: [], ideas: [], steps: [], planId: null, planDismissed: false },
 });
 
 let state = load();
