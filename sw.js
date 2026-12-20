@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-1.0.1';
+const VERSION = 'ritmo-1.0.2';
 const SHELL = [
   './',
   './css/base.css',
@@ -41,7 +41,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
