@@ -16,7 +16,7 @@ import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
 import { relDay, hhmm } from '../core/dates.js';
 
-export const VERSION = '2.4.2';
+export const VERSION = '2.4.3';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -79,26 +79,61 @@ function googleGroup(redraw) {
       } }, 'Guardar ID'))], { 'data-group': 'google' });
   }
   if (!G.wasConnected()) {
-    return group('Google Calendar', [
+    return group('Calendario', [
       h('div', { style: { padding: '16px' } },
         h('button', { class: 'btn btn-primary btn-block', onclick: async () => {
           try { await G.connect(); haptic(12); toast('Google Calendar conectado', { ico: 'check' }); Events.clearCache(); const n = new Date(); Events.refreshMonth(n.getFullYear(), n.getMonth()); redraw(); }
           catch (e) { toast(e.message); }
         } }, icon('google'), h('span', null, 'Conectar con Google'))),
       h('p', { class: 'small faint', style: { padding: '0 16px 14px' } }, 'Se abrirá Google para que elijas tu cuenta. Como la app es personal, Google te avisará de que «no está verificada»: pulsa «Continuar».'),
-      isAndroid ? h('p', { class: 'small faint', style: { padding: '0 16px 14px' } }, 'En Android, el calendario del teléfono suele ser el de tu cuenta de Google: conéctala aquí y verás los mismos eventos en Ritmo y en tu calendario.') : null,
+      phoneCalRow(redraw),
     ], { 'data-group': 'google' });
   }
   const calName = h('span', { class: 'row-end' }, get().settings.calendarId === 'primary' ? 'Principal' : '…', icon('right'));
-  return group('Google Calendar', [
-    row({ ico: 'google', title: 'Conectado', sub: 'Tus eventos se ven y se crean en Google' }),
+  return group('Calendario', [
+    row({ ico: 'google', title: 'Google Calendar conectado', sub: 'Tus eventos se ven y se crean en Google' }),
     row({ ico: 'calendar', title: 'Calendario', end: calName, onClick: () => pickCalendar(redraw) }),
+    phoneCalRow(redraw),
     row({ ico: 'bell', title: 'Cobros en el calendario', sub: 'Aviso de Google antes de cada cobro', end: switchEl(st.subsToCalendar, (v) => { update((x) => (x.settings.subsToCalendar = v), { silent: true }); syncAll(v); toast(v ? 'Avisos creados en Google' : 'Avisos quitados de Google', { ico: 'check' }); }) }),
     row({ title: h('span', { style: { color: 'var(--danger)' } }, 'Desconectar'), onClick: async () => {
       if (!(await confirmSheet({ title: '¿Desconectar Google?', message: 'Tus eventos de Google seguirán en Google. Ritmo dejará de mostrarlos.', confirmLabel: 'Desconectar' }))) return;
       G.disconnect(); Events.clearCache(); redraw(); toast('Google desconectado');
     } }),
   ], { 'data-group': 'google' });
+}
+
+const phoneCalRow = (redraw) => row({ ico: 'calendar', title: 'Verlo en el calendario del teléfono', sub: 'Que tus eventos salgan también en la app Calendario', onClick: () => openPhoneCalendar(redraw) });
+
+/* Cómo hacer que Ritmo y el calendario propio del teléfono muestren lo mismo.
+   Una web no puede leer el calendario del teléfono, pero los dos pueden usar la misma cuenta de Google. */
+function openPhoneCalendar(redraw) {
+  const step = (n, ...t) => h('li', { class: 'nh-step' }, h('span', { class: 'nh-n num' }, String(n)), h('div', { class: 'nh-main' }, h('div', { class: 'nh-text' }, ...t)));
+  const b = (t) => h('b', null, t);
+  const on = G.wasConnected();
+  let sh;
+  const connect = h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '10px' }, onclick: async () => {
+    try { await G.connect(); haptic(12); toast('Google Calendar conectado', { ico: 'check' }); Events.clearCache(); const n = new Date(); Events.refreshMonth(n.getFullYear(), n.getMonth()); sh.close(); redraw && redraw(); openPhoneCalendar(redraw); }
+    catch (e) { toast(e.message); }
+  } }, icon('google'), h('span', null, 'Conectar con Google'));
+  const first = on
+    ? step(1, b('Ritmo ya está conectado a Google. '), 'Hecho ✓')
+    : step(1, 'Conecta Ritmo con tu cuenta de Google. Usa ', b('la misma cuenta que tiene el teléfono'), '.', connect);
+  const steps = isIOS ? [
+    first,
+    step(2, 'Abre ', b('Ajustes'), ' del teléfono › ', b('Apps'), ' › ', b('Calendario'), ' › ', b('Cuentas de calendario'), '. Si tu cuenta de Google no está, toca ', b('Añadir cuenta › Google'), ' y entra con ella.'),
+    step(3, 'Dentro de tu cuenta de Google, deja activado ', b('Calendarios'), '.'),
+    step(4, 'Abre la app ', b('Calendario'), ', toca ', b('Calendarios'), ' abajo y marca los de tu cuenta de Google.'),
+  ] : [
+    first,
+    step(2, 'Abre ', b('Ajustes'), ' del teléfono › ', b('Cuentas'), ' (o ', b('Cuentas y sincronización'), ') › ', b('Google'), ' › tu cuenta, y activa ', b('Calendario'), '.'),
+    step(3, 'Abre la app ', b('Calendario'), ' del teléfono. En su menú (☰ o ⋮) busca ', b('Calendarios'), ' o ', b('Cuentas'), ' y marca tu cuenta de Google.'),
+  ];
+  sh = openSheet({ title: 'Calendario del teléfono', body: [
+    h('p', { class: 'small muted', style: { margin: '0 4px 6px' } }, 'Ritmo y el calendario del teléfono se entienden a través de tu cuenta de Google. Haz esto una vez y lo que apuntes en uno saldrá en el otro.'),
+    h('ol', { class: 'nh-steps' }, ...steps),
+    h('div', { class: 'nh-done' }, icon('check'), h('span', null, on ? 'Listo: lo que crees en Ritmo irá a Google y aparecerá en el calendario del teléfono (y al revés) en unos segundos.' : 'Cuando acabes, lo que crees en Ritmo aparecerá en el calendario del teléfono, y al revés.')),
+    h('p', { class: 'small faint', style: { margin: '14px 4px 0' } }, isIOS ? 'Si usas el calendario de iCloud en vez del de Google, crea tus eventos en Ritmo: se guardan en Google y los verás en la app Calendario junto a los de iCloud.' : 'Si tu teléfono guarda los eventos «en el teléfono» o en una cuenta de Samsung/Xiaomi en vez de Google, esos no se pueden ver desde Ritmo. Crea los nuevos en Ritmo y saldrán en los dos sitios.'),
+  ] });
 }
 
 async function pickCalendar(redraw) {

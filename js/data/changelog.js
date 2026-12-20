@@ -2,6 +2,14 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.4.3', date: '2026-12-20', title: 'Todo en tu calendario',
+    items: [
+      { emoji: '📅', title: 'El calendario del teléfono', text: 'En Ajustes › Calendario, «Verlo en el calendario del teléfono» te guía para que Ritmo y tu calendario muestren lo mismo.' },
+      { emoji: '📱', title: 'Tu modelo de teléfono', text: 'Información del teléfono ahora dice qué móvil y qué versión tienes.' },
+      { emoji: '💬', title: 'Habla con el desarrollador', text: 'Si algo falla, escríbele por WhatsApp o llámale desde Ajustes › Ayuda.' },
+    ],
+  },
+  {
     version: '2.4.0', date: '2026-12-20', title: 'Tus datos, a salvo',
     items: [
       { emoji: '🛟', title: 'Si el teléfono borra Ritmo, se recupera', text: 'Ritmo guarda una copia interna y, si un día faltan tus datos, los recupera solo al abrir.' },

@@ -179,7 +179,7 @@ function googleBanner() {
   if (!G.isConfigured() || !G.wasConnected()) {
     return h('button', { class: 'card banner', onclick: () => openSettings('google') },
       h('div', { class: 'row-ico' }, icon('google')),
-      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Conecta Google Calendar'), h('div', { class: 'row-sub' }, 'Verás aquí tus eventos y podrás crear nuevos')),
+      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Conecta tu calendario'), h('div', { class: 'row-sub' }, 'Google Calendar y el del teléfono, todo junto')),
       icon('right', 'banner-chev'));
   }
   if ((Events.status.state === 'needs-auth' || Events.status.state === 'error') && navigator.onLine) {
