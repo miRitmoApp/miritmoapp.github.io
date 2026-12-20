@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Ritmo</title>
+  <meta name="description" content="Tu día, en orden.">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ritmo">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-startup-image" href="icons/splash-1179x2556-light.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)">
+  <link rel="apple-touch-startup-image" href="icons/splash-1179x2556-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+  <script>
+    // Aplica el tema antes de pintar para evitar parpadeos.
+    try { const s = JSON.parse(localStorage.getItem('ritmo:v1') || '{}'); if (s.settings && s.settings.theme) document.documentElement.dataset.theme = s.settings.theme; } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar" id="topbar"><span class="topbar-title" id="topbar-title"></span></header>
+    <main id="view" class="view" aria-live="polite"></main>
+    <nav class="tabbar" id="tabbar" aria-label="Secciones"></nav>
+  </div>
+  <div id="layer"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+// Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
+// Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
+const VERSION = 'ritmo-1.0.0';
+const SHELL = [
+  './',
+  './css/base.css',
+  './css/components.css',
+  './css/tokens.css',
+  './css/views.css',
+  './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/icon.svg',
+  './index.html',
+  './js/core/dates.js',
+  './js/core/db.js',
+  './js/core/dom.js',
+  './js/core/format.js',
+  './js/core/store.js',
+  './js/domain/events.js',
+  './js/domain/money.js',
+  './js/domain/tasks.js',
+  './js/main.js',
+  './js/services/google.js',
+  './js/services/nlp.js',
+  './js/services/speech.js',
+  './js/ui/icons.js',
+  './js/ui/sheet.js',
+  './js/ui/swipe.js',
+  './js/ui/toast.js',
+  './js/ui/widgets.js',
+  './js/views/calendar.js',
+  './js/views/event-sheet.js',
+  './js/views/home.js',
+  './js/views/money.js',
+  './js/views/room.js',
+  './js/views/settings.js',
+  './js/views/tasks.js',
+  './manifest.webmanifest',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Google y demás: siempre por red
+  // Primero la copia guardada (rápido); en segundo plano se actualiza
+  e.respondWith(caches.open(VERSION).then(async (cache) => {
+    const hit = await cache.match(e.request, { ignoreSearch: true });
+    const net = fetch(e.request).then((res) => { if (res.ok) cache.put(e.request, res.clone()); return res; }).catch(() => hit);
+    return hit || net;
+  }));
+});

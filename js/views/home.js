@@ -1,0 +1,102 @@
+// Inicio: el resumen de tu día de un vistazo.
+import { h, haptic } from '../core/dom.js';
+import { get } from '../core/store.js';
+import { icon } from '../ui/icons.js';
+import { ring, empty } from '../ui/widgets.js';
+import { longDate, greeting, hhmm, inDays, dayShortMonth } from '../core/dates.js';
+import { money } from '../core/format.js';
+import * as Tasks from '../domain/tasks.js';
+import * as Money from '../domain/money.js';
+import * as Events from '../domain/events.js';
+import { openDictation, openEventForm, eventTimeLabel } from './event-sheet.js';
+import { taskRow } from './tasks.js';
+import { openSettings } from './settings.js';
+
+export default {
+  id: 'home', label: 'Inicio', icon: 'home', title: 'Hoy',
+  onResume(ctx) { const n = new Date(); Events.refreshMonth(n.getFullYear(), n.getMonth()); ctx.rerender(); },
+  render(ctx) {
+    const now = new Date();
+    if (ctx.first) Events.refreshMonth(now.getFullYear(), now.getMonth());
+    const s = get();
+    const name = s.settings.name ? `, ${s.settings.name}` : '';
+    ctx.setFab();
+
+    const day = Tasks.forDay();
+    const done = day.filter((x) => x.done).length, total = day.length;
+    const pending = day.filter((x) => !x.done);
+
+    return h('div', { class: ctx.first ? 'stagger' : '' },
+      // Cabecera
+      h('div', { class: 'home-head' },
+        h('div', null, h('div', { class: 'eyebrow' }, longDate(now)), h('h1', { class: 'h1' }, `${greeting(now)}${name}`)),
+        h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear'))),
+
+      // Progreso del día: el anillo de Ritmo
+      h('button', { class: 'card hero tappable', onclick: () => ctx.go('tasks') },
+        ring(total ? done / total : 0, { size: 84, stroke: 8, label: h('span', { class: 'hero-pct num' }, total ? `${Math.round((done / total) * 100)}%` : '—') }),
+        h('div', { class: 'hero-text' },
+          h('div', { class: 'h2 num' }, total ? `${done} de ${total}` : 'Sin tareas'),
+          h('div', { class: 'muted caption' }, heroLine(done, total))),
+        icon('right', 'hero-chev')),
+
+      // Dictar
+      h('button', { class: 'dictate-btn', onclick: () => { haptic(); openDictation(); } },
+        h('span', { class: 'dictate-ico' }, icon('mic')),
+        h('span', { class: 'dictate-label' }, 'Dicta un plan'),
+        h('span', { class: 'dictate-hint' }, 'Va directo al calendario')),
+
+      agendaCard(ctx, now),
+      tasksCard(ctx, pending, total),
+      chargesCard(ctx));
+  },
+};
+
+function heroLine(done, total) {
+  if (!total) return 'Añade tus tareas de hoy';
+  if (done === total) return 'Día completado. Buen trabajo';
+  const left = total - done;
+  return left === 1 ? 'Te queda 1 tarea' : `Te quedan ${left} tareas`;
+}
+
+function agendaCard(ctx, now) {
+  const evs = Events.on(now);
+  const upcoming = evs.filter((e) => e.allDay || e.end > now);
+  const loading = Events.googleOn() && !Events.hasMonth(now.getFullYear(), now.getMonth()) && Events.status.state === 'loading';
+  const body = loading
+    ? h('div', null, h('div', { class: 'skeleton', style: { height: '18px', width: '70%', margin: '6px 0 12px' } }), h('div', { class: 'skeleton', style: { height: '18px', width: '45%' } }))
+    : upcoming.length
+      ? h('div', { class: 'agenda' }, ...upcoming.slice(0, 4).map((e) => h('button', { class: 'agenda-item', onclick: () => openEventForm({ event: e }) },
+          h('div', { class: 'agenda-time num' }, e.allDay ? 'Todo el día' : hhmm(e.start)),
+          h('div', { class: 'agenda-bar', 'data-now': String(!e.allDay && e.start <= now && e.end > now) }),
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.title), h('div', { class: 'row-sub' }, e.location || eventTimeLabel(e))))),
+          upcoming.length > 4 ? h('div', { class: 'small muted', style: { paddingTop: '8px' } }, `y ${upcoming.length - 4} más`) : null)
+      : h('p', { class: 'muted caption card-empty' }, evs.length ? 'No te queda nada más hoy' : 'Nada en la agenda hoy');
+  return h('section', { class: 'card' },
+    h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Agenda'), h('button', { class: 'link-btn', onclick: () => ctx.go('calendar') }, 'Calendario', icon('right'))),
+    body,
+    Events.status.state === 'needs-auth' ? h('button', { class: 'link-btn', onclick: () => Events.refreshMonth(now.getFullYear(), now.getMonth(), { interactive: true }) }, icon('sync'), 'Reconectar con Google') : null);
+}
+
+function tasksCard(ctx, pending, total) {
+  return h('section', { class: 'card' },
+    h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Pendientes'), h('button', { class: 'link-btn', onclick: () => ctx.go('tasks') }, 'Tareas', icon('right'))),
+    pending.length
+      ? h('div', { class: 'mini-list' }, ...pending.slice(0, 5).map((x) => taskRow(x, { compact: true })),
+          pending.length > 5 ? h('button', { class: 'small muted', style: { padding: '10px 0 0' }, onclick: () => ctx.go('tasks') }, `y ${pending.length - 5} más`) : null)
+      : h('p', { class: 'muted caption card-empty' }, total ? 'Todo hecho por hoy' : 'No tienes tareas para hoy'));
+}
+
+function chargesCard(ctx) {
+  const list = Money.upcomingCharges(7);
+  const total = list.reduce((a, x) => a + x.s.price, 0);
+  return h('section', { class: 'card' },
+    h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Próximos cobros'), h('button', { class: 'link-btn', onclick: () => ctx.go('money', { tab: 'subs' }) }, 'Suscripciones', icon('right'))),
+    list.length
+      ? h('div', { class: 'charges' }, ...list.map(({ s, date, inDays: n }) => h('div', { class: 'charge' },
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, s.name), h('div', { class: 'row-sub' }, `${dayShortMonth(date)} · ${inDays(n)}`)),
+          n <= Money.remindDays() ? h('span', { class: 'badge ink' }, n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `${n} días`) : null,
+          h('div', { class: 'charge-amt num' }, money(s.price)))),
+          h('div', { class: 'charge-total' }, h('span', { class: 'muted' }, 'Esta semana'), h('b', { class: 'num' }, money(total))))
+      : h('p', { class: 'muted caption card-empty' }, get().subs.length ? 'Sin cobros en los próximos 7 días' : 'Añade tus suscripciones para verlas aquí'));
+}

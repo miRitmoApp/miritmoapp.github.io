@@ -1,0 +1,178 @@
+// Hojas para crear/editar eventos y para dictar un plan por voz.
+import { h, haptic, fill, clear } from '../core/dom.js';
+import { openSheet, confirmSheet } from '../ui/sheet.js';
+import { icon } from '../ui/icons.js';
+import { toast } from '../ui/toast.js';
+import { switchEl } from '../ui/widgets.js';
+import { key, fromKey, hhmm, relDay, dayMonth } from '../core/dates.js';
+import { parseEvent } from '../services/nlp.js';
+import { speechSupported, listen } from '../services/speech.js';
+import * as Events from '../domain/events.js';
+
+const pad = (n) => String(n).padStart(2, '0');
+const combine = (dk, t) => { const d = fromKey(dk); const [hh, mm] = (t || '00:00').split(':').map(Number); d.setHours(hh, mm, 0, 0); return d; };
+
+/** Campos de evento reutilizables (título, todo el día, fecha, horas, lugar). Devuelve { el, read, setFrom } */
+function eventFields(init) {
+  const st = {
+    title: init.title || '', allDay: !!init.allDay,
+    date: key(init.start || new Date()),
+    from: init.start && !init.allDay ? hhmm(init.start) : defaultHour(),
+    to: init.end && !init.allDay ? hhmm(init.end) : plusHour(init.start && !init.allDay ? hhmm(init.start) : defaultHour()),
+    location: init.location || '', note: init.note || '', rrule: init.rrule || null,
+  };
+  const title = h('input', { class: 'input input-xl', placeholder: 'Título', value: st.title, enterkeyhint: 'done', oninput: (e) => (st.title = e.target.value) });
+  const date = h('input', { class: 'input', type: 'date', value: st.date, onchange: (e) => (st.date = e.target.value || st.date) });
+  const from = h('input', { class: 'input', type: 'time', value: st.from, onchange: (e) => { const old = st.from; st.from = e.target.value; if (st.to <= old || st.to <= st.from) { st.to = plusHour(st.from, durationMin(old, st.to)); to.value = st.to; } } });
+  const to = h('input', { class: 'input', type: 'time', value: st.to, onchange: (e) => (st.to = e.target.value) });
+  const times = h('div', { class: 'field-row', style: { display: st.allDay ? 'none' : '' } },
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Empieza'), from),
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Termina'), to));
+  const allDaySw = switchEl(st.allDay, (v) => { st.allDay = v; times.style.display = v ? 'none' : ''; });
+  const repeatNote = h('div', { class: 'row-sub', style: { margin: '-4px 4px 12px', display: st.rrule ? '' : 'none' } }, icon('repeat'), h('span', null, rruleLabel(st.rrule)));
+  const loc = h('input', { class: 'input', placeholder: 'Lugar (opcional)', value: st.location, oninput: (e) => (st.location = e.target.value) });
+
+  const el = h('div', null,
+    h('div', { style: { marginBottom: '16px' } }, title),
+    h('div', { class: 'form-group' }, h('div', { class: 'row' }, h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Todo el día')), allDaySw)),
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Fecha'), date),
+    times, repeatNote,
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Lugar'), loc));
+
+  return {
+    el, st,
+    focusTitle: () => title.focus(),
+    setFrom(p) {
+      if (p.title != null) { st.title = p.title; title.value = p.title; }
+      if (p.start) { st.date = key(p.start); date.value = st.date; }
+      st.allDay = !!p.allDay; allDaySw.querySelector('input').checked = st.allDay; times.style.display = st.allDay ? 'none' : '';
+      if (!p.allDay && p.start) { st.from = hhmm(p.start); st.to = hhmm(p.end); from.value = st.from; to.value = st.to; }
+      st.rrule = p.rrule || null; repeatNote.style.display = st.rrule ? '' : 'none'; repeatNote.lastChild.textContent = rruleLabel(st.rrule);
+    },
+    read() {
+      const start = st.allDay ? fromKey(st.date) : combine(st.date, st.from);
+      let end = st.allDay ? new Date(fromKey(st.date).getTime() + 86400000) : combine(st.date, st.to);
+      if (end <= start) end = new Date(start.getTime() + (st.allDay ? 86400000 : 3600000));
+      return { title: st.title.trim(), allDay: st.allDay, start, end, location: st.location.trim(), note: st.note, rrule: st.rrule };
+    },
+  };
+}
+
+function defaultHour() { const d = new Date(); d.setMinutes(0); d.setHours(Math.min(d.getHours() + 1, 23)); return hhmm(d); }
+function plusHour(t, mins = 60) { const [hh, mm] = t.split(':').map(Number); const m = Math.min(hh * 60 + mm + mins, 23 * 60 + 59); return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; }
+function durationMin(a, b) { const f = (t) => { const [x, y] = t.split(':').map(Number); return x * 60 + y; }; const d = f(b) - f(a); return d > 0 ? d : 60; }
+function rruleLabel(r) {
+  if (!r) return '';
+  if (r.includes('DAILY')) return 'Se repite cada día';
+  if (r.includes('MONTHLY')) return 'Se repite cada mes';
+  const m = /BYDAY=(\w\w)/.exec(r);
+  if (m) return `Se repite cada ${({ MO: 'lunes', TU: 'martes', WE: 'miércoles', TH: 'jueves', FR: 'viernes', SA: 'sábado', SU: 'domingo' })[m[1]]}`;
+  return 'Se repite cada semana';
+}
+
+const destination = () => (Events.googleOn() ? 'Google Calendar' : 'Ritmo');
+
+async function saveEvent(data, existing) {
+  if (!data.title) { toast('Ponle un título'); return false; }
+  try {
+    if (existing) await Events.edit(existing, data); else await Events.create(data);
+    haptic(12);
+    toast(existing ? 'Evento actualizado' : `Añadido a ${destination()}`, { ico: 'check' });
+    return true;
+  } catch (e) { toast(e.message || 'No se pudo guardar'); return false; }
+}
+
+/** Crear o editar un evento a mano. */
+export function openEventForm({ event, date } = {}) {
+  const init = event || { start: date ? withHour(date) : null, allDay: false };
+  if (init.start && !event) init.end = new Date(init.start.getTime() + 3600000);
+  const f = eventFields(init);
+  const saveBtn = h('button', { class: 'btn btn-primary btn-block', onclick: async () => { saveBtn.disabled = true; if (await saveEvent(f.read(), event)) s.close(); else saveBtn.disabled = false; } }, event ? 'Guardar cambios' : 'Añadir evento');
+  const foot = [saveBtn];
+  if (event) foot.push(h('button', { class: 'btn btn-block btn-ghost', style: { color: 'var(--danger)' }, onclick: async () => {
+    if (!(await confirmSheet({ title: '¿Borrar este evento?', message: event.source === 'google' ? 'También se borrará de Google Calendar.' : '' }))) return;
+    try { const undo = await Events.remove(event); s.close(); toast('Evento borrado', undo ? { action: 'Deshacer', onAction: undo } : {}); } catch (e) { toast(e.message); }
+  } }, 'Borrar evento'));
+  const s = openSheet({
+    title: event ? 'Editar evento' : 'Nuevo evento',
+    body: [f.el, !event && !Events.googleOn() ? h('p', { class: 'small faint', style: { margin: '4px 4px 8px' } }, 'Se guardará en Ritmo. Conecta Google Calendar en Ajustes para que vaya a tu calendario.') : null],
+    foot,
+  });
+  if (!event) setTimeout(() => f.focusTitle(), 420);
+}
+
+function withHour(d) { const x = new Date(d); const n = new Date(); x.setHours(Math.min(n.getHours() + 1, 23), 0, 0, 0); return x; }
+
+/** Dictar un plan: hablas, Ritmo lo entiende y lo añade a tu calendario. */
+export function openDictation() {
+  let parsed = null, rec = null;
+  const live = h('div', { class: 'dict-text', 'data-empty': 'true' }, 'Toca el micrófono y di tu plan');
+  const mic = h('button', { class: 'dict-mic', 'aria-label': 'Dictar', onclick: () => toggleMic() }, icon('mic'));
+  const input = h('textarea', { class: 'textarea dict-input', rows: 2, placeholder: 'O escríbelo aquí: «Cena con Laura el sábado a las 9»', oninput: (e) => interpret(e.target.value) });
+  const preview = h('div', { class: 'dict-preview' });
+  const f = eventFields({ start: null, allDay: false });
+  const editBox = h('div', { class: 'dict-edit', hidden: true }, f.el);
+  const saveBtn = h('button', { class: 'btn btn-primary btn-block', disabled: true, onclick: () => commit() }, icon(Events.googleOn() ? 'google' : 'check'), h('span', null, `Añadir a ${destination()}`));
+  const examples = h('div', { class: 'dict-examples' },
+    ...['El jueves a las 5, dentista', 'Cena con Laura el sábado a las 9 de la noche', 'Gimnasio todos los lunes a las 7 de la tarde'].map((t) =>
+      h('button', { class: 'chip', onclick: () => { input.value = t; interpret(t); } }, `«${t}»`)));
+
+  const s = openSheet({
+    title: 'Dicta un plan',
+    body: h('div', { class: 'dict' }, h('div', { class: 'dict-stage' }, mic, live), input, examples, preview, editBox),
+    foot: [saveBtn],
+    onClose: () => rec && rec.abort(),
+  });
+
+  if (!speechSupported()) {
+    mic.classList.add('is-off');
+    live.textContent = 'Toca el cuadro de texto y pulsa el micrófono del teclado para dictar';
+  } else setTimeout(() => toggleMic(), 450);
+
+  function toggleMic() {
+    if (!speechSupported()) { input.focus(); return; }
+    if (rec) { rec.stop(); return; }
+    haptic(10);
+    mic.classList.add('is-listening'); live.dataset.empty = 'true'; live.textContent = 'Te escucho…';
+    rec = listen({
+      onText: (t) => { live.dataset.empty = 'false'; live.textContent = t; input.value = t; interpret(t); },
+      onEnd: () => { rec = null; mic.classList.remove('is-listening'); if (!input.value) { live.dataset.empty = 'true'; live.textContent = 'Toca el micrófono y di tu plan'; } },
+      onError: (msg) => { rec = null; mic.classList.remove('is-listening'); live.dataset.empty = 'true'; live.textContent = msg; },
+    });
+  }
+
+  function interpret(text) {
+    parsed = text.trim() ? parseEvent(text) : null;
+    examples.hidden = !!parsed;
+    if (!parsed) { clear(preview); editBox.hidden = true; saveBtn.disabled = true; return; }
+    if (!parsed.start) { const d = new Date(); parsed.start = new Date(d.getFullYear(), d.getMonth(), d.getDate()); parsed.end = new Date(parsed.start.getTime() + 86400000); parsed.allDay = true; }
+    f.setFrom(parsed);
+    fill(preview, summaryCard(parsed));
+    saveBtn.disabled = !parsed.title;
+  }
+
+  function summaryCard(p) {
+    const when = p.allDay ? `${relDay(p.start, { withDate: true })} · Todo el día` : `${relDay(p.start, { withDate: true })} · ${hhmm(p.start)} – ${hhmm(p.end)}`;
+    return h('div', { class: 'dict-card' },
+      h('div', { class: 'dict-card-date' }, h('span', null, p.start.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')), h('b', null, p.start.getDate())),
+      h('div', { class: 'row-main' },
+        h('div', { class: 'row-title wrap' }, p.title || 'Sin título'),
+        h('div', { class: 'row-sub' }, icon(p.allDay ? 'calendar' : 'clock'), h('span', null, when)),
+        p.rrule ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, rruleLabel(p.rrule))) : null,
+        !p.understood ? h('div', { class: 'row-sub' }, h('span', null, 'No he oído fecha: lo pongo hoy')) : null),
+      h('button', { class: 'icon-btn filled', 'aria-label': 'Corregir', onclick: () => { editBox.hidden = !editBox.hidden; } }, icon('edit')));
+  }
+
+  async function commit() {
+    const data = f.read();
+    if (!data.title) { toast('Falta el título'); return; }
+    saveBtn.disabled = true;
+    if (await saveEvent(data)) s.close(); else saveBtn.disabled = false;
+  }
+}
+
+export function eventTimeLabel(e) {
+  if (e.allDay) return 'Todo el día';
+  return `${hhmm(e.start)} – ${hhmm(e.end)}`;
+}
+export { dayMonth };

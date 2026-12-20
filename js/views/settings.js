@@ -1,0 +1,173 @@
+// Ajustes: nombre, tema, Google Calendar, avisos, categorías y copias de seguridad.
+import { h, haptic, uid, fill } from '../core/dom.js';
+import { get, update, exportData, importData, resetAll } from '../core/store.js';
+import { icon } from '../ui/icons.js';
+import { segmented, switchEl } from '../ui/widgets.js';
+import { openSheet, confirmSheet } from '../ui/sheet.js';
+import { toast } from '../ui/toast.js';
+import * as G from '../services/google.js';
+import * as Events from '../domain/events.js';
+import { syncSubToCalendar } from './money.js';
+
+export const VERSION = '1.0';
+
+export function openSettings(focus) {
+  const body = h('div', { class: 'settings' });
+  const s = openSheet({ title: 'Ajustes', body });
+  const draw = () => fill(body, 
+    group('Tú', [row({ title: 'Tu nombre', end: h('input', { class: 'inline-input', placeholder: 'Para saludarte', value: get().settings.name, onchange: (e) => update((st) => (st.settings.name = e.target.value.trim())) }) })]),
+    group('Apariencia', [h('div', { style: { padding: '12px 12px 0' } }, segmented([{ value: 'auto', label: 'Automático' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Oscuro' }], get().settings.theme, (v) => update((st) => (st.settings.theme = v))))]),
+    googleGroup(draw),
+    group('Avisos de cobro', [h('div', { style: { padding: '12px' } },
+      h('div', { class: 'small muted', style: { margin: '0 4px 10px' } }, '¿Cuántos días antes quieres que te avise?'),
+      segmented([1, 2, 3, 7].map((n) => ({ value: n, label: n === 1 ? '1 día' : `${n} días` })), get().settings.remindDays, (v) => { update((st) => (st.settings.remindDays = v)); if (Events.googleOn() && get().settings.subsToCalendar) syncAll(true); }))]),
+    group('Gastos', [row({ ico: 'card', title: 'Categorías', end: h('span', { class: 'row-end' }, String(get().categories.length), icon('right')), onClick: () => openCategories() })]),
+    group('Tus datos', [
+      row({ ico: 'download', title: 'Hacer copia de seguridad', sub: 'Descarga un archivo con todo (sin fotos)', onClick: () => doExport() }),
+      row({ ico: 'upload', title: 'Restaurar copia', sub: 'Recupera tus datos desde un archivo', onClick: () => doImport() }),
+      row({ ico: 'trash', title: h('span', { style: { color: 'var(--danger)' } }, 'Borrar todos los datos'), onClick: () => doReset(s) }),
+    ]),
+    installHint(),
+    h('div', { class: 'settings-foot' }, logoMark(), h('div', { class: 'h3' }, 'Ritmo'), h('div', { class: 'small faint' }, `Versión ${VERSION} · Tus datos se guardan en este iPhone`)));
+  draw();
+  if (focus === 'google') setTimeout(() => { const g = body.querySelector('[data-group="google"]'); g && g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450);
+}
+
+function group(title, children, attrs = {}) {
+  return h('section', { class: 'set-group', ...attrs }, h('div', { class: 'section-title' }, title), h('div', { class: 'list' }, ...children));
+}
+function row({ ico, title, sub, end, onClick }) {
+  return h(onClick ? 'button' : 'div', { class: `row ${onClick ? 'tappable' : ''}`, style: { width: '100%', textAlign: 'left' }, onclick: onClick },
+    ico ? h('div', { class: 'row-ico' }, icon(ico)) : null,
+    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, title), sub ? h('div', { class: 'row-sub' }, sub) : null),
+    end || (onClick ? h('span', { class: 'row-end' }, icon('right')) : null));
+}
+
+function googleGroup(redraw) {
+  const st = get().settings;
+  if (!st.googleClientId) {
+    const input = h('input', { class: 'input', placeholder: 'xxxxxxxx.apps.googleusercontent.com', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
+    return group('Google Calendar', [h('div', { style: { padding: '16px' } },
+      h('p', { class: 'caption', style: { marginBottom: '12px' } }, 'Para ver y crear eventos en tu Google Calendar, Ritmo necesita un permiso de Google (gratis). Se configura una sola vez.'),
+      h('details', { class: 'howto' }, h('summary', null, 'Cómo conseguirlo (5 minutos)'),
+        h('ol', null,
+          h('li', null, 'Entra en console.cloud.google.com con tu cuenta de Google y crea un proyecto llamado «Ritmo».'),
+          h('li', null, 'Busca «Google Calendar API» y pulsa Habilitar.'),
+          h('li', null, 'Ve a «Pantalla de consentimiento de OAuth»: tipo Externo, pon tu correo y añádete como usuario de prueba.'),
+          h('li', null, `Ve a Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web. En «Orígenes autorizados de JavaScript» pon: ${location.origin}`),
+          h('li', null, 'Copia el «ID de cliente» y pégalo aquí abajo.'))),
+      input,
+      h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '10px' }, onclick: () => {
+        const v = input.value.trim();
+        if (!/\.apps\.googleusercontent\.com$/.test(v)) { toast('Ese ID no parece correcto'); return; }
+        update((x) => (x.settings.googleClientId = v)); redraw(); toast('Guardado. Ahora conecta tu cuenta', { ico: 'check' });
+      } }, 'Guardar ID'))], { 'data-group': 'google' });
+  }
+  if (!G.wasConnected()) {
+    return group('Google Calendar', [
+      h('div', { style: { padding: '16px' } },
+        h('button', { class: 'btn btn-primary btn-block', onclick: async () => {
+          try { await G.connect(); haptic(12); toast('Google Calendar conectado', { ico: 'check' }); Events.clearCache(); const n = new Date(); Events.refreshMonth(n.getFullYear(), n.getMonth()); redraw(); }
+          catch (e) { toast(e.message); }
+        } }, icon('google'), h('span', null, 'Conectar con Google'))),
+      row({ title: h('span', { class: 'muted' }, 'Cambiar ID de cliente'), onClick: () => { update((x) => (x.settings.googleClientId = '')); redraw(); } }),
+    ], { 'data-group': 'google' });
+  }
+  const calName = h('span', { class: 'row-end' }, get().settings.calendarId === 'primary' ? 'Principal' : '…', icon('right'));
+  return group('Google Calendar', [
+    row({ ico: 'google', title: 'Conectado', sub: 'Tus eventos se ven y se crean en Google' }),
+    row({ ico: 'calendar', title: 'Calendario', end: calName, onClick: () => pickCalendar(redraw) }),
+    row({ ico: 'bell', title: 'Cobros en el calendario', sub: 'Aviso de Google antes de cada cobro', end: switchEl(st.subsToCalendar, (v) => { update((x) => (x.settings.subsToCalendar = v), { silent: true }); syncAll(v); toast(v ? 'Avisos creados en Google' : 'Avisos quitados de Google', { ico: 'check' }); }) }),
+    row({ title: h('span', { style: { color: 'var(--danger)' } }, 'Desconectar'), onClick: async () => {
+      if (!(await confirmSheet({ title: '¿Desconectar Google?', message: 'Tus eventos de Google seguirán en Google. Ritmo dejará de mostrarlos.', confirmLabel: 'Desconectar' }))) return;
+      G.disconnect(); Events.clearCache(); redraw(); toast('Google desconectado');
+    } }),
+  ], { 'data-group': 'google' });
+}
+
+async function pickCalendar(redraw) {
+  try {
+    const cals = await G.listCalendars({ interactive: true });
+    const s = openSheet({ title: 'Calendario', body: h('div', { class: 'list' }, ...cals.map((c) => {
+      const sel = get().settings.calendarId === c.id || (c.primary && get().settings.calendarId === 'primary');
+      return h('button', { class: 'row tappable', style: { width: '100%', textAlign: 'left' }, onclick: () => { update((x) => (x.settings.calendarId = c.primary ? 'primary' : c.id)); Events.clearCache(); const n = new Date(); Events.refreshMonth(n.getFullYear(), n.getMonth()); s.close(); redraw(); } },
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, c.name), c.primary ? h('div', { class: 'row-sub' }, 'Principal') : null), sel ? icon('check') : null);
+    })) });
+  } catch (e) { toast(e.message); }
+}
+
+function openCategories() {
+  const body = h('div');
+  const s = openSheet({ title: 'Categorías', body });
+  const ICONS = ['food', 'transport', 'fun', 'bag', 'house', 'health', 'gift', 'book', 'lamp', 'card', 'user', 'sparkle', 'dots'];
+  const draw = () => fill(body, 
+    h('div', { class: 'list' }, ...get().categories.map((c) => h('button', { class: 'row tappable', style: { width: '100%', textAlign: 'left' }, onclick: () => edit(c) },
+      h('div', { class: 'row-ico' }, icon(c.icon)), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, c.name)), h('span', { class: 'row-end' }, icon('right'))))),
+    h('button', { class: 'btn btn-secondary btn-block', style: { marginTop: '12px' }, onclick: () => edit(null) }, icon('plus'), h('span', null, 'Nueva categoría')));
+  draw();
+  function edit(c) {
+    const st = { name: c ? c.name : '', icon: c ? c.icon : 'sparkle' };
+    const name = h('input', { class: 'input input-xl', placeholder: 'Nombre', value: st.name, oninput: (e) => (st.name = e.target.value) });
+    const grid = h('div', { class: 'icon-grid' }, ...ICONS.map((i) => h('button', { class: 'cat', 'aria-pressed': String(st.icon === i), 'aria-label': i, onclick: (e) => { st.icon = i; grid.querySelectorAll('.cat').forEach((b) => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); } }, h('span', { class: 'cat-ico' }, icon(i)))));
+    const foot = [h('button', { class: 'btn btn-primary btn-block', onclick: () => {
+      if (!st.name.trim()) return toast('Ponle un nombre');
+      update((x) => { if (c) Object.assign(x.categories.find((y) => y.id === c.id), { name: st.name.trim(), icon: st.icon }); else x.categories.push({ id: uid(), name: st.name.trim(), icon: st.icon }); });
+      e2.close(); draw();
+    } }, 'Guardar')];
+    if (c) foot.push(h('button', { class: 'btn btn-block btn-ghost', style: { color: 'var(--danger)' }, onclick: async () => {
+      const used = get().expenses.filter((e) => e.categoryId === c.id).length;
+      if (get().categories.length <= 1) return toast('Necesitas al menos una categoría');
+      if (!(await confirmSheet({ title: `¿Borrar «${c.name}»?`, message: used ? `${used} gastos pasarán a «${get().categories.find((x) => x.id !== c.id).name}».` : '' }))) return;
+      update((x) => { x.categories = x.categories.filter((y) => y.id !== c.id); const fallback = x.categories[0].id; x.expenses.forEach((e) => { if (e.categoryId === c.id) e.categoryId = fallback; }); });
+      e2.close(); draw();
+    } }, 'Borrar categoría'));
+    const e2 = openSheet({ title: c ? 'Editar categoría' : 'Nueva categoría', body: [h('div', { style: { marginBottom: '20px' } }, name), h('div', { class: 'field-label' }, 'Icono'), grid], foot });
+  }
+}
+
+async function doExport() {
+  const json = exportData();
+  const name = `ritmo-copia-${new Date().toISOString().slice(0, 10)}.json`;
+  const file = new File([json], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Copia de Ritmo' }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  const a = h('a', { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove();
+  toast('Copia descargada', { ico: 'check' });
+}
+
+function doImport() {
+  const input = h('input', { type: 'file', accept: 'application/json,.json', onchange: async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!(await confirmSheet({ title: '¿Restaurar esta copia?', message: 'Se sustituirán los datos actuales por los del archivo.', confirmLabel: 'Restaurar', danger: false }))) return;
+    try { importData(await f.text()); toast('Datos restaurados', { ico: 'check' }); } catch (err) { toast(err.message || 'Archivo no válido'); }
+  } });
+  input.click();
+}
+
+async function doReset(s) {
+  if (!(await confirmSheet({ title: '¿Borrar todos los datos?', message: 'Tareas, gastos, suscripciones e ideas. Esto no se puede deshacer. Las fotos también se borrarán.', confirmLabel: 'Borrar todo' }))) return;
+  const { deleteBlob } = await import('../core/db.js');
+  get().room.photos.forEach((p) => deleteBlob(p.id));
+  resetAll(); s.close(); toast('Todo borrado');
+}
+
+function installHint() {
+  const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (standalone) return null;
+  return h('section', { class: 'set-group' }, h('div', { class: 'card install' },
+    h('div', { class: 'h3', style: { marginBottom: '6px' } }, 'Instálala en tu iPhone'),
+    h('ol', { class: 'caption muted' },
+      h('li', null, 'Abre esta página en Safari.'),
+      h('li', null, 'Toca el botón Compartir (el cuadrado con la flecha).'),
+      h('li', null, 'Elige «Añadir a pantalla de inicio».'))));
+}
+
+function logoMark() {
+  const el = h('div', { class: 'logo-mark' });
+  el.innerHTML = '<svg viewBox="0 0 1024 1024" width="56" height="56"><rect width="1024" height="1024" rx="230" fill="currentColor"/><circle cx="512" cy="512" r="250" fill="none" stroke="var(--on-ink)" stroke-opacity=".22" stroke-width="30"/><path d="M512 262 A250 250 0 1 1 262 512" fill="none" stroke="var(--on-ink)" stroke-width="64" stroke-linecap="round"/><circle cx="512" cy="512" r="44" fill="var(--on-ink)"/></svg>';
+  return el;
+}
+
+/** Sincroniza los avisos de todas las suscripciones, de una en una. */
+async function syncAll(enabled) { for (const sub of get().subs) await syncSubToCalendar(sub, enabled); }

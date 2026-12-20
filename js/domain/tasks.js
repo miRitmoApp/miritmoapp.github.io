@@ -1,0 +1,98 @@
+// Reglas de las tareas: cuáles tocan cada día, cuáles están hechas, rachas…
+import { get, update } from '../core/store.js';
+import { key, fromKey, isoDow, addDays, todayKey } from '../core/dates.js';
+import { uid } from '../core/dom.js';
+
+export const isRoutine = (t) => !!t.repeat && t.repeat.type !== 'none';
+
+export function appliesOn(t, k) {
+  if (!isRoutine(t)) return false;
+  if (t.startDate && k < t.startDate) return false;
+  const dow = isoDow(fromKey(k));
+  if (t.repeat.type === 'daily') return true;
+  if (t.repeat.type === 'weekdays') return dow <= 5;
+  return (t.repeat.days || []).includes(dow);
+}
+
+export function isDone(t, k = todayKey()) {
+  if (isRoutine(t)) return (get().completions[k] || []).includes(t.id);
+  return !!t.done;
+}
+
+/** Tareas de un día: rutinas que tocan + puntuales de ese día (y las atrasadas si es hoy). */
+export function forDay(k = todayKey()) {
+  const today = todayKey();
+  const { tasks } = get();
+  const out = [];
+  for (const t of tasks) {
+    if (isRoutine(t)) { if (appliesOn(t, k)) out.push({ t, done: isDone(t, k), overdue: false }); continue; }
+    const d = t.date || today;
+    if (d === k) out.push({ t, done: !!t.done, overdue: false });
+    else if (k === today && d < today && (!t.done || (t.doneAt && t.doneAt.slice(0, 10) === today))) out.push({ t, done: !!t.done, overdue: true });
+  }
+  // Pendientes primero (atrasadas arriba), luego por hora de creación; hechas al final
+  return out.sort((a, b) => (a.done - b.done) || (b.overdue - a.overdue) || ((a.t.order ?? 0) - (b.t.order ?? 0)) || a.t.createdAt.localeCompare(b.t.createdAt));
+}
+
+export function upcoming() {
+  const today = todayKey();
+  return get().tasks.filter((t) => !isRoutine(t) && t.date && t.date > today && !t.done).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export const routines = () => get().tasks.filter(isRoutine);
+
+export function toggle(id, k = todayKey(), opts) {
+  update((s) => {
+    const t = s.tasks.find((x) => x.id === id); if (!t) return;
+    if (isRoutine(t)) {
+      const list = s.completions[k] || (s.completions[k] = []);
+      const i = list.indexOf(id);
+      i >= 0 ? list.splice(i, 1) : list.push(id);
+    } else { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; }
+  }, opts);
+}
+
+export function save(data) {
+  update((s) => {
+    if (data.id) Object.assign(s.tasks.find((x) => x.id === data.id) || {}, data);
+    else s.tasks.push({ id: uid(), note: '', date: null, repeat: { type: 'none', days: [] }, done: false, doneAt: null, createdAt: new Date().toISOString(), startDate: todayKey(), ...data });
+  });
+}
+
+export function remove(id) {
+  const s = get(); const idx = s.tasks.findIndex((x) => x.id === id);
+  const snapshot = s.tasks[idx];
+  update((st) => { st.tasks.splice(idx, 1); });
+  return () => update((st) => { st.tasks.splice(Math.min(idx, st.tasks.length), 0, snapshot); });
+}
+
+/** Días seguidos completando una rutina (sin contar hoy si aún no está hecha). */
+export function streak(t) {
+  let n = 0; let d = new Date();
+  if (!isDone(t, key(d))) d = addDays(d, -1);
+  for (let i = 0; i < 400; i++) {
+    const k = key(d);
+    if (t.startDate && k < t.startDate) break;
+    if (appliesOn(t, k)) { if (isDone(t, k)) n++; else break; }
+    d = addDays(d, -1);
+  }
+  return n;
+}
+
+export function repeatLabel(r) {
+  if (!r || r.type === 'none') return '';
+  if (r.type === 'daily') return 'Cada día';
+  if (r.type === 'weekdays') return 'Entre semana';
+  const names = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  const d = [...(r.days || [])].sort();
+  if (d.length === 7) return 'Cada día';
+  if (d.join() === '6,7') return 'Fines de semana';
+  return d.map((x) => names[x - 1]).join(' · ');
+}
+
+/** Limpia marcas de días muy antiguos para que el almacenamiento no crezca sin fin. */
+export function prune() {
+  const limit = key(addDays(new Date(), -400));
+  const c = get().completions;
+  if (Object.keys(c).some((k) => k < limit)) update((s) => { for (const k of Object.keys(s.completions)) if (k < limit) delete s.completions[k]; }, { silent: true });
+}

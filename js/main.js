@@ -1,0 +1,99 @@
+// Punto de entrada: pestañas, navegación entre secciones, tema y modo app.
+import { h, clear, haptic } from './core/dom.js';
+import { get, subscribe } from './core/store.js';
+import { icon } from './ui/icons.js';
+import { closeTopSheet } from './ui/sheet.js';
+import { prune } from './domain/tasks.js';
+import home from './views/home.js';
+import calendar from './views/calendar.js';
+import tasks from './views/tasks.js';
+import money from './views/money.js';
+import room from './views/room.js';
+
+// Para añadir una sección nueva: crea su archivo en /views y añádela aquí.
+const VIEWS = [home, calendar, tasks, money, room];
+const viewEl = document.getElementById('view');
+const tabbar = document.getElementById('tabbar');
+const topbar = document.getElementById('topbar');
+const topTitle = document.getElementById('topbar-title');
+const fabs = h('div', { id: 'fabs' });
+document.getElementById('app').append(fabs);
+
+let current = null;
+const scrollPos = {};
+
+const ctx = {
+  go: (id, params) => navigate(id, params),
+  setFab: (...nodes) => { clear(fabs); fabs.append(...nodes.flat().filter(Boolean)); },
+  rerender: () => render(false),
+  params: {},
+};
+
+function buildTabs() {
+  VIEWS.forEach((v) => tabbar.append(h('button', {
+    class: 'tab', dataset: { id: v.id }, 'aria-label': v.label,
+    onclick: () => { haptic(); if (current && current.id === v.id) window.scrollTo({ top: 0, behavior: 'smooth' }); else navigate(v.id); },
+  }, icon(v.icon), h('span', null, v.label))));
+}
+
+function navigate(id, params = {}, { replace = false } = {}) {
+  const v = VIEWS.find((x) => x.id === id) || home;
+  if (current) scrollPos[current.id] = window.scrollY;
+  current = v; ctx.params = params;
+  [...tabbar.children].forEach((b) => (b.dataset.id === v.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  const url = id === 'home' ? location.pathname : `#${id}`;
+  replace ? history.replaceState({ id }, '', url) : history.pushState({ id }, '', url);
+  render(true);
+  window.scrollTo(0, params.keepScroll ? scrollPos[id] || 0 : 0);
+}
+
+function render(first) {
+  if (!current) return;
+  const y = window.scrollY;
+  const node = current.render({ ...ctx, first });
+  clear(viewEl).append(node);
+  topTitle.textContent = current.title || current.label;
+  if (first) { viewEl.classList.remove('enter'); void viewEl.offsetWidth; viewEl.classList.add('enter'); }
+  else window.scrollTo(0, y);
+  onScroll();
+}
+
+function onScroll() { topbar.classList.toggle('is-scrolled', window.scrollY > 44); }
+window.addEventListener('scroll', onScroll, { passive: true });
+
+// Botón "atrás" (gesto de Android o del navegador): primero cierra hojas abiertas
+window.addEventListener('popstate', (e) => {
+  if (closeTopSheet()) { history.pushState({ id: current.id }, '', location.href); return; }
+  const id = (e.state && e.state.id) || location.hash.slice(1) || 'home';
+  navigate(id, {}, { replace: true });
+});
+
+// Tema
+function applyTheme() {
+  const t = get().settings.theme || 'auto';
+  document.documentElement.dataset.theme = t;
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#000000' : '#FFFFFF'));
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+// Cuando cambian los datos, se vuelve a pintar la sección actual
+let raf;
+subscribe(() => { applyTheme(); cancelAnimationFrame(raf); raf = requestAnimationFrame(() => render(false)); });
+
+// Al volver a abrir la app (por ejemplo, al día siguiente) se actualiza todo
+let lastDay = new Date().toDateString();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (new Date().toDateString() !== lastDay) { lastDay = new Date().toDateString(); }
+  current && current.onResume ? current.onResume(ctx) : render(false);
+});
+
+buildTabs();
+applyTheme();
+prune();
+navigate(location.hash.slice(1) || 'home', {}, { replace: true });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}

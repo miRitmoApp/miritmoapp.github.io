@@ -1,0 +1,87 @@
+// Estado de la app: un único objeto guardado en el iPhone (localStorage).
+// Las fotos van aparte, en IndexedDB (ver db.js), porque pesan mucho.
+const KEY = 'ritmo:v1';
+const SCHEMA = 1;
+
+export const DEFAULT_CATEGORIES = [
+  { id: 'comida', name: 'Comida', icon: 'food' },
+  { id: 'transporte', name: 'Transporte', icon: 'transport' },
+  { id: 'ocio', name: 'Ocio', icon: 'fun' },
+  { id: 'compras', name: 'Compras', icon: 'bag' },
+  { id: 'casa', name: 'Casa', icon: 'house' },
+  { id: 'salud', name: 'Salud', icon: 'health' },
+  { id: 'regalos', name: 'Regalos', icon: 'gift' },
+  { id: 'otros', name: 'Otros', icon: 'dots' },
+];
+
+const defaults = () => ({
+  schema: SCHEMA,
+  settings: {
+    name: '',
+    theme: 'auto',            // auto | light | dark
+    remindDays: 2,            // aviso de cobro: días antes
+    googleClientId: '',
+    calendarId: 'primary',
+    subsToCalendar: true,     // crear los cobros como eventos con aviso en Google Calendar
+    onboarded: false,
+  },
+  tasks: [],                  // { id, title, note, date|null, repeat:{type:'none'|'daily'|'weekdays'|'custom', days:[1..7]}, done:bool, doneAt, createdAt }
+  completions: {},            // { 'AAAA-MM-DD': [idTareaRepetida, …] }
+  expenses: [],               // { id, amount, categoryId, note, date:'AAAA-MM-DD', createdAt }
+  categories: DEFAULT_CATEGORIES,
+  budget: 0,                  // presupuesto mensual opcional
+  subs: [],                   // { id, name, price, cycle:'monthly'|'yearly', day, month, note, gEventId }
+  events: [],                 // eventos guardados solo en el iPhone (sin Google): { id, title, start, end, allDay, location, note }
+  room: { photos: [], ideas: [] }, // photos: { id, caption, createdAt, w, h } · ideas: { id, title, note, type, price, link, done, createdAt }
+});
+
+let state = load();
+const listeners = new Set();
+let saveTimer;
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if (!raw) return defaults();
+    return migrate(raw);
+  } catch (e) { return defaults(); }
+}
+
+function migrate(raw) {
+  const d = defaults();
+  // Rellena cualquier campo nuevo que añadamos en futuras versiones sin perder lo guardado.
+  const merged = { ...d, ...raw, settings: { ...d.settings, ...(raw.settings || {}) }, room: { ...d.room, ...(raw.room || {}) } };
+  merged.schema = SCHEMA;
+  return merged;
+}
+
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.error('No se pudo guardar', e); }
+  }, 120);
+}
+
+export const get = () => state;
+
+/** Cambia el estado. `silent` guarda sin volver a pintar (útil durante animaciones). */
+export function update(mutator, { silent = false } = {}) {
+  mutator(state);
+  persist();
+  if (!silent) emit();
+}
+
+export function emit() { listeners.forEach((fn) => fn(state)); }
+export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+export function exportData() { return JSON.stringify({ app: 'ritmo', exportedAt: new Date().toISOString(), state }, null, 2); }
+export function importData(json) {
+  const parsed = JSON.parse(json);
+  if (!parsed || parsed.app !== 'ritmo' || !parsed.state) throw new Error('El archivo no es una copia de Ritmo');
+  state = migrate(parsed.state);
+  localStorage.setItem(KEY, JSON.stringify(state));
+  emit();
+}
+export function resetAll() { state = defaults(); localStorage.setItem(KEY, JSON.stringify(state)); emit(); }
+
+window.addEventListener('pagehide', () => { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} });
