@@ -73,7 +73,8 @@ function kidHome(kid, ctx) {
       class: 'kid-chip', 'aria-pressed': String(k.id === kid.id), onclick: () => { haptic(); K.setActive(k.id); },
     }, h('span', { class: 'kid-chip-av' }, k.avatar), h('span', null, k.name)))) : null,
     h('div', { class: 'kid-hero' },
-      h('div', { class: 'kid-avatar' }, kid.avatar),
+      h('button', { class: 'kid-avatar kid-avatar-btn', 'aria-label': 'Cambiar avatar', onclick: () => openAvatars(kid.id) }, kid.avatar,
+        K.unlockedCount(kid.earned) > (kid.avatarsSeen || 0) ? h('span', { class: 'kid-avatar-new' }, 'Nuevo') : h('span', { class: 'kid-avatar-edit' }, icon('edit'))),
       h('div', { class: 'kid-hero-main' },
         h('div', { class: 'kid-hello' }, `¡Hola, ${kid.name}!`),
         h('div', { class: 'kid-level' }, h('span', null, lvl.emoji), h('span', null, lvl.name))),
@@ -189,8 +190,10 @@ function afterWin(m) {
   const list = m.kind === 'room' ? K.roomMissions(m.kidId) : K.homeToday(m.kidId);
   const finished = list.every((x) => K.isDone(x));
   const prize = kid.prize && kid.prize.title && kid.stars >= kid.prize.goal && kid.stars - m.stars < kid.prize.goal;
-  if (finished || prize) setTimeout(() => confetti(), 250);
+  const unlock = K.crossed(kid.earned - m.stars, kid.earned);
+  if (finished || prize || unlock) setTimeout(() => confetti(), 250);
   if (prize) setTimeout(() => toast(`🎉 ¡Has conseguido tu premio: ${kid.prize.title}!`), 400);
+  else if (unlock) setTimeout(() => toast(`🎁 ¡Avatares nuevos! ${unlock.list.join(' ')} · Toca tu avatar`, { action: 'Ver', onAction: () => openAvatars(kid.id) }), 400);
 }
 
 function burst(from, text) {
@@ -227,19 +230,45 @@ async function savePhoto(file, { kidId, stage }) {
 }
 
 /* ---------- Perfil ---------- */
+/** Rejilla de avatares: los bloqueados muestran cuántas estrellas faltan. */
+function avatarGrid(earned, current, onPick) {
+  const grid = h('div', { class: 'avatar-grid' });
+  const draw = () => fill(grid, ...K.avatarsFor(earned).map(({ a, at, open }) => open || a === current
+    ? h('button', { class: 'avatar-opt', 'aria-pressed': String(a === current), 'aria-label': a, onclick: () => { current = a; haptic(); onPick(a); draw(); } }, a)
+    : h('button', { class: 'avatar-opt is-locked', 'aria-label': `Bloqueado: ${at} estrellas`, onclick: () => { haptic(6); toast(`Se desbloquea con ${at} ⭐ ganadas`); } },
+      h('span', { class: 'avatar-lock-emoji', 'aria-hidden': 'true' }, a), h('span', { class: 'avatar-lock-at num' }, `${at}⭐`))));
+  draw();
+  return grid;
+}
+
+/** El niño elige su avatar. Los nuevos se desbloquean con estrellas. */
+function openAvatars(kidId) {
+  const kid = K.kidById(kidId);
+  if (!kid) return;
+  K.saveKid(kid.id, { avatarsSeen: K.unlockedCount(kid.earned) }, { silent: true });
+  const next = K.nextUnlock(kid.earned);
+  const head = h('div', { class: 'avatar-next' },
+    next ? [h('div', { class: 'avatar-next-icons' }, ...next.list.map((a) => h('span', null, a))),
+      h('div', { class: 'avatar-next-main' },
+        h('div', { class: 'avatar-next-t' }, `${next.list.length} avatares nuevos a las ${next.at} ⭐`),
+        h('div', { class: 'kid-next-bar' }, h('div', { style: { width: `${Math.min(100, Math.round((kid.earned / next.at) * 100))}%` } })),
+        h('div', { class: 'avatar-next-s' }, `Te ${next.at - kid.earned === 1 ? 'falta' : 'faltan'} ${next.at - kid.earned} ⭐`))]
+      : [h('div', { class: 'avatar-next-icons' }, h('span', null, '🏆')), h('div', { class: 'avatar-next-main' }, h('div', { class: 'avatar-next-t' }, '¡Los tienes todos!'), h('div', { class: 'avatar-next-s' }, 'Eres una leyenda del orden.'))]);
+  const grid = avatarGrid(kid.earned, kid.avatar, (a) => { K.saveKid(kid.id, { avatar: a }); setTimeout(() => sh.close(), 220); });
+  const sh = openSheet({ title: 'Elige tu avatar', body: [head, grid] });
+}
+
 function openKidForm(kid) {
-  const st = { name: kid ? kid.name : '', avatar: kid ? kid.avatar : K.AVATARS[Math.floor(Math.random() * 6)] };
+  const st = { name: kid ? kid.name : '', avatar: kid ? kid.avatar : K.AVATARS[Math.floor(Math.random() * K.AVATARS.length)] };
   const save = h('button', { class: 'btn btn-primary btn-block', disabled: !st.name.trim() }, kid ? 'Guardar' : 'Crear perfil');
   const name = h('input', { class: 'input input-xl', placeholder: 'Su nombre', value: st.name, maxlength: 20, enterkeyhint: 'done', autocapitalize: 'words',
     oninput: (e) => { st.name = e.target.value; save.disabled = !st.name.trim(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } } });
-  const grid = h('div', { class: 'avatar-grid' });
-  const draw = () => fill(grid, ...K.AVATARS.map((a) => h('button', { class: 'avatar-opt', 'aria-pressed': String(a === st.avatar), 'aria-label': a, onclick: () => { st.avatar = a; haptic(); draw(); } }, a)));
-  draw();
+  const grid = avatarGrid(kid ? kid.earned : 0, st.avatar, (a) => { st.avatar = a; });
   save.onclick = () => {
     if (!st.name.trim()) return;
     if (kid) K.saveKid(kid.id, { name: st.name.trim(), avatar: st.avatar });
-    else { K.addKid(st); tab = 'room'; }
+    else { const id = K.addKid(st); K.saveKid(id, { avatarsSeen: 0 }, { silent: true }); tab = 'room'; }
     sh.close();
     if (!kid) { setTimeout(() => confetti(), 300); toast('Perfil creado. Sus misiones se cambian en «Padres»'); }
   };

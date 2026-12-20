@@ -150,9 +150,24 @@ body.kids-mode .view { padding-bottom: calc(var(--safe-bottom) + 48px); }
 .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .avatar-opt { aspect-ratio: 1; border-radius: 18px; background: var(--surface); font-size: 30px; display: grid; place-items: center; transition: transform var(--t) var(--spring), box-shadow var(--t); }
 .avatar-opt[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--text); transform: scale(1.06); background: var(--elevated); }
+.avatar-opt:active { transform: scale(.94); }
+.avatar-opt.is-locked { position: relative; background: var(--surface); }
+.avatar-lock-emoji { filter: grayscale(1) contrast(.6); opacity: .28; transform: translateY(-5px); }
+.avatar-lock-at { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-size: 10.5px; font-weight: 700; color: var(--text-2); letter-spacing: -.01em; }
+.kid-avatar-btn { position: relative; transition: transform var(--t) var(--spring); }
+.kid-avatar-btn:active { transform: scale(.94); }
+.kid-avatar-edit { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; box-shadow: 0 0 0 2.5px var(--surface); }
+.kid-avatar-edit svg { width: 12px; height: 12px; stroke-width: 2.4; }
+.kid-avatar-new { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 2px 7px; border-radius: var(--r-full); background: var(--text); color: var(--bg); font-size: 10.5px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 0 0 2.5px var(--surface); animation: kid-pop 1.6s var(--spring) infinite; }
+@keyframes kid-pop { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.1); } }
+.avatar-next { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: var(--r-lg); background: var(--surface); margin-bottom: 16px; }
+.avatar-next-icons { display: flex; font-size: 30px; }
+.avatar-next-icons span + span { margin-left: -6px; }
+.avatar-next-t { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.avatar-next-s { font-size: 13px; color: var(--text-2); margin-top: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kids-hero-emoji span, .prize-card.is-got .prize-emoji { animation: none; }
+  .kids-hero-emoji span, .prize-card.is-got .prize-emoji, .kid-avatar-new { animation: none; }
   .confetti { display: none; }
 }
 

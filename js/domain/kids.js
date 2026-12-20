@@ -9,7 +9,24 @@ import { get, update } from '../core/store.js';
 import { uid } from '../core/dom.js';
 import { todayKey, key, weekKey } from '../core/dates.js';
 
-export const AVATARS = ['🦊', '🐼', '🦁', '🐸', '🐙', '🦄', '🐯', '🐰', '🐨', '🐶', '🐱', '🦖'];
+/** Avatares del principio: sencillos, con alguno guay. */
+export const AVATARS = ['🐛', '🐌', '🐭', '🐷', '🐔', '🐟', '🐸', '🐢', '🐰', '🐶', '🐱', '🦊'];
+/** Se desbloquean al ganar estrellas (las ganadas en total: canjear el premio no los quita). */
+export const UNLOCKS = [
+  { at: 45, list: ['🐼', '🐨'] },
+  { at: 90, list: ['🦁', '🐯'] },
+  { at: 150, list: ['🐙', '🦄'] },
+  { at: 220, list: ['🦈', '🦖'] },
+  { at: 300, list: ['🦅', '🦍'] },
+  { at: 400, list: ['🤖', '👽'] },
+  { at: 500, list: ['🐉', '🦸'] },
+];
+/** Todos los avatares con su estado para un niño: [{ a, at, open }] */
+export const avatarsFor = (earned = 0) => [...AVATARS.map((a) => ({ a, at: 0, open: true })), ...UNLOCKS.flatMap((u) => u.list.map((a) => ({ a, at: u.at, open: earned >= u.at })))];
+export const unlockedCount = (earned = 0) => UNLOCKS.filter((u) => earned >= u.at).length;
+export const nextUnlock = (earned = 0) => UNLOCKS.find((u) => earned < u.at) || null;
+/** El desbloqueo que se acaba de cruzar al pasar de `from` a `to` estrellas, si hay. */
+export const crossed = (from, to) => UNLOCKS.find((u) => from < u.at && to >= u.at) || null;
 
 export const ZONES = [
   { id: 'bed', emoji: '🛏️', label: 'Cama' },
