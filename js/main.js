@@ -4,7 +4,7 @@ import { get, subscribe } from './core/store.js';
 import { icon } from './ui/icons.js';
 import { closeTopSheet } from './ui/sheet.js';
 import { prune } from './domain/tasks.js';
-import { handleRedirect, autoRenew } from './services/google.js';
+import { handleRedirect, autoRenew, ensureAccountHint } from './services/google.js';
 import { toast } from './ui/toast.js';
 import home from './views/home.js';
 import calendar from './views/calendar.js';
@@ -103,6 +103,9 @@ const g = handleRedirect();
 if (g && g.ok && !g.silent) setTimeout(() => toast('Google Calendar conectado', { ico: 'check' }), 400);
 if (g && !g.ok && g.message) setTimeout(() => toast(g.message), 400);
 if (!g) autoRenew();
+ensureAccountHint();
+// Pide al navegador que no borre los datos de Ritmo cuando le falte espacio
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 buildTabs();
 applyTheme();

@@ -42,6 +42,7 @@ async function client() {
         if (r.error) return p.reject(new Error(r.error_description || 'Google no dio permiso'));
         localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }));
         localStorage.setItem('ritmo:gconnected', '1');
+        rememberAccount();
         p.resolve(r.access_token);
       },
       error_callback: (e) => { if (pending) { const p = pending; pending = null; p.reject(new Error(e && e.type === 'popup_closed' ? 'Has cerrado la ventana de Google' : 'No se pudo abrir Google')); } },
@@ -61,6 +62,9 @@ function redirectAuth(silent) {
   localStorage.setItem('ritmo:gstate', JSON.stringify({ state, back: sessionStorage.getItem('ritmo:view') || '', silent, at: Date.now() }));
   const p = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(), response_type: 'token', scope: SCOPE, include_granted_scopes: 'true', state });
   if (silent) p.set('prompt', 'none');
+  // Con varias cuentas de Google en el teléfono, sin esto la renovación silenciosa falla y hay que reconectar
+  const hint = localStorage.getItem('ritmo:ghint');
+  if (hint) p.set('login_hint', hint);
   location.href = `https://accounts.google.com/o/oauth2/v2/auth?${p}`;
   return new Promise(() => {}); // la página se va a Google
 }
@@ -78,17 +82,29 @@ export function handleRedirect() {
   if (q.get('access_token')) {
     localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: q.get('access_token'), exp: Date.now() + (+q.get('expires_in') || 3600) * 1000 }));
     localStorage.setItem('ritmo:gconnected', '1');
+    localStorage.removeItem('ritmo:gsilentfail');
+    setTimeout(rememberAccount, 0);
     return { ok: true, silent: saved.silent, back };
   }
   if (saved.silent) { localStorage.setItem('ritmo:gsilentfail', String(Date.now())); return { ok: false, silent: true, back }; }
   return { ok: false, back, message: q.get('error') === 'access_denied' ? 'No diste permiso a Google' : 'Google no pudo conectar' };
 }
 
-/** Si el permiso caducó (dura 1 hora), lo renueva en segundo plano al abrir la app. */
+/** Guarda qué cuenta de Google se usó (su calendario principal se llama como su correo), solo en este teléfono. */
+async function rememberAccount() {
+  try {
+    const c = await call('/users/me/calendarList/primary');
+    if (c && /@/.test(c.id || '')) localStorage.setItem('ritmo:ghint', c.id);
+  } catch (e) {}
+}
+
+/** Si el permiso caducó (dura 1 hora), lo renueva solo al abrir o volver a la app (con o sin instalar). */
 export function autoRenew() {
-  if (!useRedirect() || !isConfigured() || !wasConnected() || saved()) return false;
+  if (!isConfigured() || !wasConnected() || saved()) return false;
+  if (!navigator.onLine) return false;
   const last = +localStorage.getItem('ritmo:gsilentfail') || 0;
-  if (Date.now() - last < 30 * 60000) return false;
+  if (Date.now() - last < 10 * 60000) return false;
+  // Si aún no se sabe la cuenta (conexiones de antes), se intenta igual
   redirectAuth(true);
   return true;
 }
@@ -178,8 +194,11 @@ export async function endSeriesBefore(ev, opts = {}) {
 export function disconnect() {
   const t = saved();
   try { if (t && window.google) google.accounts.oauth2.revoke(t); } catch (e) {}
-  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('ritmo:gconnected');
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('ritmo:gconnected'); localStorage.removeItem('ritmo:ghint');
 }
+
+/** Conexiones de antes: apunta la cuenta en cuanto haya permiso, para que la renovación no falle. */
+export function ensureAccountHint() { if (saved() && !localStorage.getItem('ritmo:ghint')) rememberAccount(); }
 
 const pad = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

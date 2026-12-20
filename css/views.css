@@ -387,3 +387,10 @@ a.item-shop { text-decoration: none; color: var(--text); }
 @keyframes rit-mic { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 35%, transparent); } 50% { box-shadow: 0 0 0 10px transparent; } }
 .rit-examples { text-align: center; margin: 12px 8px 4px; line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .rit *, .rit-mic { animation: none !important; } }
+
+/* Aviso para instalar la app */
+.install-card { margin-bottom: var(--s4); }
+.install-card-head { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.install-card-head .row-sub { white-space: normal; line-height: 1.4; margin-top: 2px; }
+.install-card-actions { display: flex; gap: 8px; margin-top: 14px; }
+.install-card-actions .btn { flex: 1; }

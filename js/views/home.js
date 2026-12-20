@@ -13,6 +13,8 @@ import { taskRow } from './tasks.js';
 import { openSettings } from './settings.js';
 import { roomSummary } from './room.js';
 import { ritCard } from './rit.js';
+import { isMobile, isInstalled, isInAppBrowser, isIOS, isAndroid } from '../core/device.js';
+import { openSheet } from '../ui/sheet.js';
 
 export default {
   id: 'home', label: 'Inicio', icon: 'home', title: 'Hoy',
@@ -42,6 +44,7 @@ export default {
           h('div', { class: 'muted caption' }, heroLine(done, total))),
         icon('right', 'hero-chev')),
 
+      installCard(ctx),
       // Rit, el asistente: le dictas y lo apunta donde toca
       ritCard(),
 
@@ -52,6 +55,37 @@ export default {
       chargesCard(ctx));
   },
 };
+
+/* Si se usa desde el navegador y no instalada, Google se desconecta cada hora y los datos pueden perderse.
+   Se avisa en Inicio con los pasos para instalarla. */
+function installCard(ctx) {
+  if (!isMobile || isInstalled()) return null;
+  const snooze = +localStorage.getItem('ritmo:installSnooze') || 0;
+  if (!isInAppBrowser && Date.now() < snooze) return null;
+  return h('div', { class: 'card install-card' },
+    h('div', { class: 'install-card-head' },
+      h('div', { class: 'row-ico' }, icon('download')),
+      h('div', { class: 'row-main' },
+        h('div', { class: 'row-title' }, isInAppBrowser ? 'Ábrela fuera de esta app' : 'Instala Ritmo en tu teléfono'),
+        h('div', { class: 'row-sub' }, isInAppBrowser
+          ? `Estás dentro de otra app y aquí no se guarda nada. Ábrela en ${isIOS ? 'Safari' : 'Chrome'} e instálala.`
+          : 'Desde el navegador, Google se desconecta cada hora y tus datos se pueden borrar. Instalada, no.'))),
+    h('div', { class: 'install-card-actions' },
+      h('button', { class: 'btn btn-primary', onclick: () => openInstallSteps() }, 'Ver cómo'),
+      isInAppBrowser ? null : h('button', { class: 'btn btn-ghost', onclick: () => { localStorage.setItem('ritmo:installSnooze', String(Date.now() + 3 * 86400000)); ctx.rerender(); } }, 'Ahora no')));
+}
+
+function openInstallSteps() {
+  const step = (n, ...t) => h('li', { class: 'nh-step' }, h('span', { class: 'nh-n num' }, String(n)), h('div', { class: 'nh-main' }, h('div', { class: 'nh-text' }, ...t)));
+  const b = (t) => h('b', null, t);
+  const steps = isAndroid
+    ? [step(1, 'Abre ', b('miritmoapp.github.io'), ' en ', b('Chrome'), '.'), step(2, 'Toca el menú ', b('⋮'), ' (arriba a la derecha).'), step(3, 'Elige ', b('Instalar aplicación'), ' o ', b('Añadir a pantalla de inicio'), '.'), step(4, 'Abre Ritmo siempre ', b('desde el icono'), ' y conecta Google ahí.')]
+    : [step(1, 'Abre ', b('miritmoapp.github.io'), ' en ', b('Safari'), '.'), step(2, 'Toca ', b('Compartir'), ' (el cuadrado con la flecha).'), step(3, 'Elige ', b('Añadir a pantalla de inicio'), '.'), step(4, 'Abre Ritmo siempre ', b('desde el icono'), ' y conecta Google ahí.')];
+  openSheet({ title: 'Instalar Ritmo', body: [
+    h('p', { class: 'small muted', style: { margin: '0 4px 6px' } }, 'Así Google no se desconecta y tus datos (tareas, perfiles de niños, fotos…) se quedan guardados.'),
+    h('ol', { class: 'nh-steps' }, ...steps),
+    h('div', { class: 'nh-done' }, icon('check'), h('span', null, 'Ojo: lo que hayas apuntado en el navegador no pasa solo a la app instalada. Si tienes algo, haz una copia en Ajustes › Hacer copia de seguridad y restáurala en la app.'))] });
+}
 
 function heroLine(done, total) {
   if (!total) return 'Añade tus tareas de hoy';
