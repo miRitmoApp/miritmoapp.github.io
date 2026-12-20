@@ -42,6 +42,8 @@ const defaults = () => ({
   room: { photos: [], ideas: [], steps: [], planId: null, planDismissed: false },
   // Modo niños (ver domain/kids.js): perfiles, misiones con estrellas y fotos del cuarto.
   kids: { list: [], missions: [], log: {}, photos: [], weeks: {}, active: null, pin: null, locked: false, email: '', recovery: null },
+  // Racha 🔥 del modo normal: días seguidos abriendo Ritmo (ver domain/streak.js)
+  streak: { count: 0, best: 0, last: null, days: [] },
 });
 
 /** ¿Es la primera vez que se abre Ritmo en este teléfono? (antes de crear nada) */

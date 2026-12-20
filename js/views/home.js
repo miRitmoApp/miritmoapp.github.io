@@ -12,6 +12,7 @@ import { openEventForm, eventTimeLabel, offlineNote } from './event-sheet.js';
 import { taskRow } from './tasks.js';
 import { openSettings } from './settings.js';
 import { roomSummary } from '../domain/room.js';
+import { streakPill } from './streak.js';
 import { openSearch } from './search.js';
 import { weekCard } from './week.js';
 import { reviewCard } from './review.js';
@@ -41,6 +42,7 @@ export default {
       h('div', { class: 'home-head' },
         h('div', null, h('div', { class: 'eyebrow' }, longDate(now)), h('h1', { class: 'h1' }, `${greeting(now)}${name}`)),
         h('div', { class: 'home-actions' },
+          streakPill(),
           h('button', { class: 'icon-btn filled', 'aria-label': 'Buscar', onclick: () => { haptic(); openSearch({ go: ctx.go }); } }, icon('search')),
           h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear')))),
 

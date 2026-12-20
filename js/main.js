@@ -15,6 +15,10 @@ import * as Events from './domain/events.js';
 import * as Backup from './services/backup.js';
 import { initNews } from './views/news.js';
 
+import { stopTour } from './ui/tour.js';
+import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
+import { announceCheckIn } from './views/streak.js';
+
 // Las secciones grandes (Habitación y modo niños) se cargan la primera vez que se abren: así Ritmo arranca antes.
 const lazy = (meta, load) => ({ ...meta, lazy: load });
 const room = lazy({ id: 'room', label: 'Habitación', icon: 'room', title: 'Mi habitación' }, () => import('./views/room.js'));
@@ -25,9 +29,6 @@ async function ensureLoaded(v) {
   await v._loading;
   return v;
 }
-import { stopTour } from './ui/tour.js';
-import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
-
 // Para añadir una sección nueva: crea su archivo en /views y añádela aquí.
 const VIEWS = [home, calendar, tasks, money, room, kids]; // las que tienen hidden: true no salen en la barra
 const viewEl = document.getElementById('view');
@@ -122,6 +123,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (autoRenew()) return; // el permiso de Google caducó: se renueva y vuelve solo
   if (new Date().toDateString() !== lastDay) { lastDay = new Date().toDateString(); }
+  if (!isKidsLocked()) announceCheckIn(); // racha 🔥: cuenta el día si es la primera vez que entras hoy
   current && current.onResume ? current.onResume(ctx) : render(false);
   background();
 });
@@ -151,6 +153,7 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 
 buildTabs();
 applyTheme();
+if (!isKidsLocked()) announceCheckIn(); // racha 🔥 del día
 prune();
 pruneKids();
 initNews(isFirstRun);

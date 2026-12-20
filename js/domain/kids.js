@@ -4,10 +4,12 @@
 // kids.log:      { 'AAAA-MM-DD': [idMisiónDeCasa, …] }   (las de casa se repiten; las del cuarto usan done)
 // kids.photos:   { id, kidId, stage:'before'|'after', week:'AAAA-MM-DD' (lunes), createdAt }
 // Las misiones del cuarto se reinician solas cada día: done solo cuenta si doneDay es hoy.
+// kid.streak:   { count, best, last:'AAAA-MM-DD' (último día encendido), shields, days:[…], got:[…] (premios de esta racha), undo }
+// kid.streakAvatars: avatares exclusivos ganados con la racha (no se pierden)
 // kids.weeks:    { idNiño: { 'AAAA-MM-DD' (lunes): { days: ['AAAA-MM-DD', …] } } }  días con el cuarto ordenado, para el álbum
 import { get, update } from '../core/store.js';
 import { uid } from '../core/dom.js';
-import { todayKey, key, weekKey } from '../core/dates.js';
+import { todayKey, key, weekKey, fromKey, addDays, diffDays } from '../core/dates.js';
 
 /** Avatares del principio: sencillos, con alguno guay. */
 export const AVATARS = ['🐛', '🐌', '🐭', '🐷', '🐔', '🐟', '🐸', '🐢', '🐰', '🐶', '🐱', '🦊'];
@@ -21,8 +23,12 @@ export const UNLOCKS = [
   { at: 400, list: ['🤖', '👽'] },
   { at: 500, list: ['🐉', '🦸'] },
 ];
-/** Todos los avatares con su estado para un niño: [{ a, at, open }] */
-export const avatarsFor = (earned = 0) => [...AVATARS.map((a) => ({ a, at: 0, open: true })), ...UNLOCKS.flatMap((u) => u.list.map((a) => ({ a, at: u.at, open: earned >= u.at })))];
+/** Todos los avatares con su estado para un niño: [{ a, at, open, streak? }] (los de racha, al final) */
+export const avatarsFor = (earned = 0, got = []) => [
+  ...AVATARS.map((a) => ({ a, at: 0, open: true })),
+  ...UNLOCKS.flatMap((u) => u.list.map((a) => ({ a, at: u.at, open: earned >= u.at }))),
+  ...STREAK_REWARDS.filter((r) => r.avatar).map((r) => ({ a: r.avatar, at: r.at, open: got.includes(r.avatar), streak: true })),
+];
 export const unlockedCount = (earned = 0) => UNLOCKS.filter((u) => earned >= u.at).length;
 export const nextUnlock = (earned = 0) => UNLOCKS.find((u) => earned < u.at) || null;
 /** El desbloqueo que se acaba de cruzar al pasar de `from` a `to` estrellas, si hay. */
@@ -96,6 +102,96 @@ export const homeToday = (kidId, d = new Date()) => homeMissions(kidId).filter((
 export const doneToday = (m, k = todayKey()) => (state().log[k] || []).includes(m.id);
 export const isDone = (m) => (m.kind === 'room' ? !!m.done && (m.doneDay || (m.doneAt ? key(new Date(m.doneAt)) : '')) === todayKey() : doneToday(m));
 
+/* ---------- Racha 🔥 ----------
+   Un día cuenta si hace al menos el 60 % de sus misiones de ese día (las del cuarto + las de casa de hoy).
+   Si un día se le olvida, un escudo 🛡️ lo salva; sin escudos, la racha vuelve a empezar.
+   Al llegar a ciertos días gana premios: estrellas, escudos y avatares exclusivos. */
+export const STREAK_PCT = 0.6;
+export const MAX_SHIELDS = 3;
+export const STREAK_REWARDS = [
+  { at: 3, stars: 2 },
+  { at: 5, shields: 1 },
+  { at: 7, stars: 5 },
+  { at: 10, avatar: '🦩', stars: 5 },
+  { at: 14, shields: 1, stars: 5 },
+  { at: 20, avatar: '🦚', stars: 10 },
+  { at: 30, avatar: '🐳', stars: 15, shields: 1 },
+];
+/** Premio de un día concreto (después de 30, cada 10 días: +10 ⭐ y un escudo). */
+export const rewardAt = (n) => STREAK_REWARDS.find((r) => r.at === n) || (n > 30 && n % 10 === 0 ? { at: n, stars: 10, shields: 1 } : null);
+export const nextReward = (n) => STREAK_REWARDS.find((r) => r.at > n) || { at: (Math.floor(n / 10) + 1) * 10, stars: 10, shields: 1 };
+export const rewardText = (r) => [r.avatar ? `avatar ${r.avatar}` : '', r.stars ? `+${r.stars} ⭐` : '', r.shields ? `+${r.shields} 🛡️` : ''].filter(Boolean).join(' · ');
+
+const emptyStreak = () => ({ count: 0, best: 0, last: null, shields: 0, days: [], got: [] });
+function todayCount(s, kidId, k = todayKey()) {
+  const d = fromKey(k);
+  const room = s.kids.missions.filter((m) => m.kidId === kidId && m.kind === 'room');
+  const home = s.kids.missions.filter((m) => m.kidId === kidId && m.kind === 'home' && (m.days && m.days.length ? m.days : ALL_DAYS).includes(isoDow(d)));
+  const log = s.kids.log[k] || [];
+  const done = room.filter((m) => m.done && (m.doneDay || (m.doneAt ? key(new Date(m.doneAt)) : '')) === k).length + home.filter((m) => log.includes(m.id)).length;
+  const total = room.length + home.length;
+  return { done, total, need: total ? Math.max(1, Math.ceil(total * STREAK_PCT)) : 0 };
+}
+
+/** Cómo va la racha de un niño ahora mismo (sin cambiar nada). */
+export function streakOf(kidId) {
+  const kid = kidById(kidId);
+  const st = { ...emptyStreak(), ...((kid && kid.streak) || {}) };
+  const today = todayKey();
+  const { done, total, need } = todayCount(get(), kidId, today);
+  const litToday = st.last === today;
+  const gap = st.last ? diffDays(fromKey(st.last), fromKey(today)) - 1 : 0; // días olvidados desde el último encendido (sin contar hoy)
+  const missed = litToday ? 0 : Math.max(0, gap);
+  const alive = st.last && (litToday || missed <= st.shields);
+  const count = alive ? st.count : 0;
+  return {
+    count, best: Math.max(st.best || 0, count), shields: st.shields || 0, litToday, done, total, need,
+    left: Math.max(0, need - done), shieldsNeeded: alive && !litToday ? missed : 0,
+    days: st.days || [], next: nextReward(count), avatars: (kid && kid.streakAvatars) || [],
+  };
+}
+
+let streakEvent = null;
+/** El último cambio de racha (para celebrarlo en pantalla). Se lee una vez. */
+export const takeStreakEvent = () => { const e = streakEvent; streakEvent = null; return e; };
+
+/** Se llama dentro de update() después de marcar o desmarcar: enciende o apaga el día de hoy. */
+function syncStreak(s, kid) {
+  const today = todayKey();
+  const st = kid.streak = { ...emptyStreak(), ...(kid.streak || {}) };
+  const { done, need, total } = todayCount(s, kid.id, today);
+  const lit = total > 0 && done >= need;
+  if (lit && st.last !== today) {
+    const prev = { count: st.count, best: st.best, last: st.last, shields: st.shields, days: [...st.days], got: [...st.got] };
+    const gap = st.last ? diffDays(fromKey(st.last), fromKey(today)) - 1 : null;
+    let used = 0;
+    if (gap === 0) st.count += 1;
+    else if (gap != null && gap <= st.shields) { used = gap; st.shields -= gap; st.count += 1; }
+    else { st.count = 1; st.got = []; }
+    st.last = today;
+    st.best = Math.max(st.best || 0, st.count);
+    st.days = [...st.days.filter((d) => d !== today), today].slice(-60);
+    // Premio del día que se alcanza (una vez por racha)
+    const r = rewardAt(st.count);
+    const granted = { stars: 0, shields: 0, avatar: null };
+    if (r && !st.got.includes(r.at)) {
+      st.got.push(r.at);
+      if (r.stars) { granted.stars = r.stars; kid.stars = (kid.stars || 0) + r.stars; kid.earned = (kid.earned || 0) + r.stars; }
+      if (r.shields) { const before = st.shields; st.shields = Math.min(MAX_SHIELDS, st.shields + r.shields); granted.shields = st.shields - before; }
+      if (r.avatar && !(kid.streakAvatars || []).includes(r.avatar)) { granted.avatar = r.avatar; kid.streakAvatars = [...(kid.streakAvatars || []), r.avatar]; }
+    }
+    st.undo = { day: today, prev, granted };
+    streakEvent = { type: 'lit', kidId: kid.id, count: st.count, used, reward: r && (granted.stars || granted.shields || granted.avatar) ? { ...r, ...granted } : null, restarted: gap != null && gap > 0 && !used && prev.count > 0 ? prev.count : 0 };
+  } else if (!lit && st.last === today && st.undo && st.undo.day === today) {
+    // Ha desmarcado y ya no llega: se apaga el día de hoy y se devuelve lo ganado
+    const { prev, granted } = st.undo;
+    if (granted.stars) { kid.stars = Math.max(0, (kid.stars || 0) - granted.stars); kid.earned = Math.max(0, (kid.earned || 0) - granted.stars); }
+    if (granted.avatar) { kid.streakAvatars = (kid.streakAvatars || []).filter((a) => a !== granted.avatar); if (kid.avatar === granted.avatar) kid.avatar = AVATARS[0]; }
+    Object.assign(st, prev); delete st.undo;
+    streakEvent = { type: 'off', kidId: kid.id };
+  }
+}
+
 /** Crea un perfil con unas misiones de ejemplo para que no empiece vacío. */
 export function addKid({ name, avatar }) {
   const id = uid();
@@ -153,6 +249,7 @@ export function toggle(m) {
     delta = nowDone ? mm.stars : -mm.stars;
     kid.stars = Math.max(0, (kid.stars || 0) + delta);
     kid.earned = Math.max(0, (kid.earned || 0) + delta);
+    syncStreak(s, kid);
   });
   return delta;
 }

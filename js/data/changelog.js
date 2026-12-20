@@ -2,7 +2,7 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
-    version: '2.2.0', date: '2026-12-20', title: 'Ritmo, más tuyo cada día',
+    version: '2.3.0', date: '2026-12-20', title: 'Ritmo, más tuyo cada día',
     items: [
       { emoji: '🔎', title: 'Buscador', text: 'Encuentra eventos, tareas, gastos y suscripciones a la vez. Toca la lupa de Inicio.' },
       { emoji: '🌙', title: 'Cierra tu día', text: 'Por la noche, repasa lo que has hecho y pasa lo pendiente a mañana con un toque.' },
@@ -12,6 +12,10 @@ export const CHANGELOG = [
       { emoji: '🎙️', title: 'Abre a Rit al instante', text: 'Accesos rápidos desde el icono y un atajo para hablarle con la voz. Mira en Ajustes.' },
       { emoji: '⚡', title: 'Más rápida', text: 'Ritmo abre antes: las partes grandes se cargan solo cuando entras en ellas.' },
     ],
+  },
+  {
+    version: '2.2.0', date: '2026-12-20', title: 'Racha',
+    items: [{ emoji: '🔥', title: 'Tu racha', text: 'Cada día que entras en Ritmo, tu racha sube. En el modo niños, al hacer sus misiones.' }],
   },
   {
     version: '2.1.0', date: '2026-12-20', title: 'Tutorial de primera vez',
