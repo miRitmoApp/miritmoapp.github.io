@@ -16,7 +16,7 @@ import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
 import { relDay, hhmm } from '../core/dates.js';
 
-export const VERSION = '2.4.0';
+export const VERSION = '2.4.1';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -30,7 +30,7 @@ export function openSettings(focus) {
       segmented([1, 2, 3, 7].map((n) => ({ value: n, label: n === 1 ? '1 día' : `${n} días` })), get().settings.remindDays, (v) => { update((st) => (st.settings.remindDays = v)); if (Events.googleOn() && get().settings.subsToCalendar) syncAll(true); }))]),
     group('Notificaciones', [row({ ico: 'bell', title: 'Configurar notificaciones', sub: '¿Te llegan avisos repetidos? Arréglalo en 4 pasos', onClick: () => openNotifHelp() })]),
     group('Atajos', [row({ ico: 'mic', title: 'Abrir a Rit con la voz', sub: isAndroid ? 'Accesos rápidos desde el icono de Ritmo' : 'Con Siri y un atajo de tu iPhone', onClick: () => openShortcutsHelp() })]),
-    group('Ayuda', [row({ ico: 'user', title: 'Información del teléfono', sub: 'Si algo falla, haz una captura y mándasela a Victor', onClick: () => openDeviceInfo() }), row({ ico: 'gift', title: 'Novedades', sub: `Lo nuevo de la versión ${VERSION} y anteriores`, onClick: () => openNews({ all: true }) }), row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
+    group('Ayuda', [row({ ico: 'user', title: 'Información del teléfono', sub: 'Si algo falla, avisa al desarrollador', onClick: () => openDeviceInfo() }), row({ ico: 'gift', title: 'Novedades', sub: `Lo nuevo de la versión ${VERSION} y anteriores`, onClick: () => openNews({ all: true }) }), row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
       resetTours(); s.close(); haptic(10);
       let v = 'home'; try { v = sessionStorage.getItem('ritmo:view') || 'home'; } catch (e) {}
       scheduleTour(v, { delay: 450 });
@@ -311,6 +311,9 @@ function openShortcutsHelp() {
   openSheet({ title: 'Abrir a Rit con la voz', body });
 }
 
+/* Contacto del desarrollador (en Información del teléfono). Vacío = no se muestra. */
+const DEV_PHONE = '+34 657 15 01 21';
+
 /* ---------- Información del teléfono (para averiguar fallos, como datos que se borran) ---------- */
 async function openDeviceInfo() {
   const st = get().settings;
@@ -341,5 +344,21 @@ async function openDeviceInfo() {
     warn.length ? h('div', { class: 'card info-warn' }, ...warn.map((w) => h('p', null, w))) : h('div', { class: 'nh-done', style: { marginBottom: '14px' } }, icon('check'), h('span', null, 'Todo bien: Ritmo puede guardar tus datos en este teléfono.')),
     h('div', { class: 'list' }, ...items.map(([k, v]) => h('div', { class: 'row' }, h('div', { class: 'row-main' }, h('div', { class: 'row-sub' }, k), h('div', { class: 'row-title wrap' }, v))))),
     h('button', { class: 'btn btn-secondary btn-block', style: { marginTop: '14px' }, onclick: async () => { try { await navigator.clipboard.writeText(text); toast('Copiado', { ico: 'check' }); } catch (e) { toast('Haz una captura de pantalla'); } } }, 'Copiar la información'),
+    ...devContact(text),
   ] });
+}
+
+function devContact(info) {
+  if (!DEV_PHONE) return [];
+  const digits = DEV_PHONE.replace(/[^\d]/g, '');
+  const msg = `Hola, tengo un problema con Ritmo:\n\n(cuéntalo aquí)\n\n${info}`;
+  return [
+    h('div', { class: 'section-title', style: { marginTop: '26px' } }, 'Hablar con el desarrollador'),
+    h('p', { class: 'small muted', style: { margin: '0 4px 10px' } }, 'Escríbele por WhatsApp (se envía esta información para que lo arregle antes) o llámale.'),
+    h('div', { class: 'list' },
+      h('a', { class: 'row tappable', style: { textDecoration: 'none', color: 'inherit' }, href: `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`, target: '_blank', rel: 'noopener' },
+        h('div', { class: 'row-ico' }, icon('chat')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Escribir por WhatsApp'), h('div', { class: 'row-sub' }, DEV_PHONE)), h('span', { class: 'row-end' }, icon('right'))),
+      h('a', { class: 'row tappable', style: { textDecoration: 'none', color: 'inherit' }, href: `tel:+${digits}` },
+        h('div', { class: 'row-ico' }, icon('phone')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Llamar'), h('div', { class: 'row-sub' }, DEV_PHONE)), h('span', { class: 'row-end' }, icon('right')))),
+  ];
 }
