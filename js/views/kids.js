@@ -106,7 +106,7 @@ function roomTab(kid) {
   // Solo las fotos de esta semana: las de semanas anteriores van al álbum
   const photos = thisWeek(kid.id);
   const before = latest(photos, 'before'), after = latest(photos, 'after');
-  const weeks = K.album(kid.id).map((w) => ({ ...w, meta: w.total ? `⭐ ${w.done} de ${w.total} misiones` : null }));
+  const weeks = K.album(kid.id).map((w) => ({ ...w, meta: w.days ? `🛏️ Ordenado ${w.days.length} de 7 días` : w.total ? `⭐ ${w.done} de ${w.total} misiones` : null }));
   const album = albumSection(weeks, { title: '📒 Mi álbum', subtitle: 'Tus antes y después de cada semana', firstLabel: 'Mira cuánto has cambiado' });
   if (!list.length) return [emptyKid('🛏️', 'Aún no hay misiones', 'Pide a tus padres que te pongan misiones para tu cuarto.'), ...album];
   const done = list.filter((m) => K.isDone(m)).length;
@@ -119,11 +119,11 @@ function roomTab(kid) {
       icon('camera')),
     h('div', { class: 'mission-progress' },
       h('div', { class: 'mission-progress-bar' }, h('div', { style: { width: `${(done / list.length) * 100}%` } })),
-      h('div', { class: 'mission-progress-text num' }, `${done} de ${list.length}`)),
+      h('div', { class: 'mission-progress-text num' }, `Hoy: ${done} de ${list.length}`)),
     all ? h('div', { class: 'kid-win' },
       h('div', { class: 'kid-win-emoji' }, '🎉'),
       h('div', { class: 'kid-win-title' }, '¡Cuarto ordenado!'),
-      h('p', null, after ? 'Mira qué cambio. ¡Eres un crack! El lunes empiezan misiones nuevas.' : 'Haz una foto para ver el antes y el después.'),
+      h('p', null, after ? 'Mira qué cambio. ¡Eres un crack! Mañana, otra vez.' : 'Haz una foto para ver el antes y el después.'),
       !after ? h('button', { class: 'btn btn-primary', onclick: () => pickPhoto(kid.id, 'after') }, icon('camera'), 'Foto del después') : null) : null,
     ...K.ZONES.map((z) => {
       const ms = list.filter((m) => m.zone === z.id);
@@ -294,7 +294,7 @@ function parentsBody(kid, redraw, sh) {
     h('div', { class: 'section-title' }, '📸 Fotos de esta semana'),
     h('div', { class: 'parent-photos' },
       photoSlot(kid, 'before', photos, after), photoSlot(kid, 'after', photos, after)),
-    h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, 'Cada lunes las misiones del cuarto empiezan de nuevo y las fotos pasan a su álbum.'),
+    h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, 'Las misiones del cuarto empiezan de nuevo cada día. Cada lunes las fotos pasan a su álbum.'),
 
     h('div', { class: 'section-title' }, `🛏️ Misiones del cuarto · ${room.length}`),
     h('div', { class: 'list' }, ...room.map((m) => parentRow(m, after)), h('button', { class: 'row tappable add-row', onclick: () => openMissionForm({ kidId: kid.id, kind: 'room' }, after) }, h('div', { class: 'row-ico' }, icon('plus')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Añadir misión del cuarto')))),
@@ -364,7 +364,7 @@ function openMissionForm(m, after) {
   const st = { title: m.title || '', emoji: m.emoji || (m.kind === 'room' ? '🛏️' : '⭐'), zone: m.zone || 'bed', stars: m.stars || (m.kind === 'room' ? 1 : 2), days: m.days && m.days.length ? [...m.days] : [1, 2, 3, 4, 5, 6, 7] };
   const save = h('button', { class: 'btn btn-primary btn-block', disabled: !st.title.trim() }, editing ? 'Guardar' : 'Añadir misión');
   const emojiEl = h('span', { class: 'mission-form-emoji' }, st.emoji);
-  const title = h('input', { class: 'input input-xl', placeholder: m.kind === 'room' ? 'Ej.: Juguetes a su caja' : 'Ej.: Poner la mesa', value: st.title, maxlength: 40,
+  const title = h('input', { class: 'input input-xl', placeholder: m.kind === 'room' ? 'Ej.: Despejar el escritorio' : 'Ej.: Poner la mesa', value: st.title, maxlength: 40,
     oninput: (e) => { st.title = e.target.value; save.disabled = !st.title.trim(); } });
   const ideas = h('div', { class: 'wrap-chips' });
   const zoneBox = h('div');

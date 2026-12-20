@@ -3,8 +3,8 @@
 // kids.missions: { id, kidId, kind:'room'|'home', zone, emoji, title, stars, days:[1..7] (solo casa), done, doneAt, createdAt }
 // kids.log:      { 'AAAA-MM-DD': [idMisiónDeCasa, …] }   (las de casa se repiten; las del cuarto usan done)
 // kids.photos:   { id, kidId, stage:'before'|'after', week:'AAAA-MM-DD' (lunes), createdAt }
-// Las misiones del cuarto se reinician solas cada lunes: done solo cuenta si doneWeek es la semana actual.
-// kids.weeks:    { idNiño: { 'AAAA-MM-DD': { done, total } } }  resumen de cada semana para el álbum
+// Las misiones del cuarto se reinician solas cada día: done solo cuenta si doneDay es hoy.
+// kids.weeks:    { idNiño: { 'AAAA-MM-DD' (lunes): { days: ['AAAA-MM-DD', …] } } }  días con el cuarto ordenado, para el álbum
 import { get, update } from '../core/store.js';
 import { uid } from '../core/dom.js';
 import { todayKey, key, weekKey } from '../core/dates.js';
@@ -15,7 +15,7 @@ export const ZONES = [
   { id: 'bed', emoji: '🛏️', label: 'Cama' },
   { id: 'toys', emoji: '🧸', label: 'Juguetes' },
   { id: 'clothes', emoji: '👕', label: 'Ropa' },
-  { id: 'desk', emoji: '✏️', label: 'Mesa' },
+  { id: 'desk', emoji: '🗂️', label: 'Escritorio' },
   { id: 'floor', emoji: '🧹', label: 'Suelo' },
 ];
 export const zoneOf = (id) => ZONES.find((z) => z.id === id) || ZONES[0];
@@ -23,17 +23,17 @@ export const zoneOf = (id) => ZONES.find((z) => z.id === id) || ZONES[0];
 /** Ideas para el cuarto, por zona. Frases cortas que un niño entiende solo. */
 export const ROOM_IDEAS = {
   bed: [['🛏️', 'Estirar el edredón'], ['🧸', 'Peluches encima de la cama'], ['💤', 'Pijama debajo de la almohada']],
-  toys: [['📦', 'Juguetes a su caja'], ['🧩', 'Recoger los del suelo'], ['📚', 'Libros a la estantería']],
+  toys: [['🧩', 'Recoger los juguetes del suelo'], ['📚', 'Libros a la estantería'], ['🧸', 'Peluches en su sitio']],
   clothes: [['🧺', 'Ropa sucia al cesto'], ['👟', 'Zapatos en fila'], ['🧥', 'Chaqueta en la percha']],
-  desk: [['✏️', 'Lápices a su bote'], ['🗑️', 'Papeles a la papelera'], ['🎒', 'Mochila preparada']],
+  desk: [['🗂️', 'Despejar el escritorio'], ['🎒', 'Mochila preparada para mañana'], ['🗑️', 'Papeles a la papelera']],
   floor: [['✨', 'Nada tirado en el suelo'], ['🧹', 'Barrer con ayuda']],
 };
 
 /** Ideas para ayudar en casa. */
 export const HOME_IDEAS = [
-  ['🍽️', 'Poner la mesa'], ['🧽', 'Quitar la mesa'], ['🪴', 'Regar las plantas'], ['🐶', 'Dar de comer a la mascota'],
-  ['🧺', 'Llevar la ropa al cesto'], ['🛒', 'Guardar la compra'], ['🦷', 'Lavarme los dientes'], ['🎒', 'Preparar la mochila'],
-  ['🛁', 'Recoger el baño'], ['🗑️', 'Sacar la basura con papá o mamá'], ['🛏️', 'Hacer la cama'], ['👕', 'Doblar mi ropa'],
+  ['🍽️', 'Poner la mesa'], ['👕', 'Ayudar a doblar la ropa'], ['🧽', 'Quitar la mesa'], ['🧦', 'Emparejar los calcetines'],
+  ['🍳', 'Ayudar a hacer la cena'], ['🍴', 'Vaciar el lavavajillas'], ['🛒', 'Guardar la compra'], ['🐶', 'Dar de comer a la mascota'],
+  ['🧺', 'Llevar la ropa sucia al cesto'], ['🛁', 'Recoger el baño'], ['🗑️', 'Sacar la basura con papá o mamá'], ['🦷', 'Lavarme los dientes'],
 ];
 
 export const LEVELS = [
@@ -66,7 +66,7 @@ export const homeMissions = (kidId) => state().missions.filter((m) => m.kidId ==
 /** Misiones de casa que tocan hoy. */
 export const homeToday = (kidId, d = new Date()) => homeMissions(kidId).filter((m) => (m.days && m.days.length ? m.days : ALL_DAYS).includes(isoDow(d)));
 export const doneToday = (m, k = todayKey()) => (state().log[k] || []).includes(m.id);
-export const isDone = (m) => (m.kind === 'room' ? !!m.done && (m.doneWeek || weekKey(new Date(m.doneAt || Date.now()))) === weekKey() : doneToday(m));
+export const isDone = (m) => (m.kind === 'room' ? !!m.done && (m.doneDay || (m.doneAt ? key(new Date(m.doneAt)) : '')) === todayKey() : doneToday(m));
 
 /** Crea un perfil con unas misiones de ejemplo para que no empiece vacío. */
 export function addKid({ name, avatar }) {
@@ -75,9 +75,9 @@ export function addKid({ name, avatar }) {
   update((s) => {
     s.kids.list.push({ id, name: name.trim(), avatar, stars: 0, earned: 0, prize: { title: '', goal: 30 }, createdAt: now });
     s.kids.active = id;
-    const room = [['bed', 0], ['toys', 0], ['clothes', 0], ['desk', 0], ['floor', 0]];
+    const room = [['bed', 0], ['clothes', 0], ['desk', 0], ['desk', 1], ['floor', 0]];
     room.forEach(([z, i], n) => { const [emoji, title] = ROOM_IDEAS[z][i]; s.kids.missions.push({ id: uid(), kidId: id, kind: 'room', zone: z, emoji, title, stars: 1, done: false, createdAt: new Date(Date.now() + n).toISOString() }); });
-    [0, 2, 6].forEach((i, n) => { const [emoji, title] = HOME_IDEAS[i]; s.kids.missions.push({ id: uid(), kidId: id, kind: 'home', emoji, title, stars: 2, days: [...ALL_DAYS], createdAt: new Date(Date.now() + 10 + n).toISOString() }); });
+    [0, 1, 2].forEach((i, n) => { const [emoji, title] = HOME_IDEAS[i]; s.kids.missions.push({ id: uid(), kidId: id, kind: 'home', emoji, title, stars: 2, days: [...ALL_DAYS], createdAt: new Date(Date.now() + 10 + n).toISOString() }); });
   });
   return id;
 }
@@ -107,11 +107,14 @@ export function toggle(m) {
     let nowDone;
     if (mm.kind === 'room') {
       nowDone = !isDone(mm);
-      mm.done = nowDone; mm.doneAt = nowDone ? new Date().toISOString() : null; mm.doneWeek = nowDone ? weekKey() : null;
-      // resumen de la semana para el álbum
+      mm.done = nowDone; mm.doneAt = nowDone ? new Date().toISOString() : null; mm.doneDay = nowDone ? k : null; delete mm.doneWeek;
+      // resumen de la semana para el álbum: días con el cuarto entero ordenado
       const room = s.kids.missions.filter((x) => x.kidId === mm.kidId && x.kind === 'room');
-      const w = (s.kids.weeks[mm.kidId] || (s.kids.weeks[mm.kidId] = {}));
-      w[weekKey()] = { done: room.filter((x) => isDone(x)).length, total: room.length };
+      const all = room.every((x) => isDone(x));
+      const weeks = (s.kids.weeks[mm.kidId] || (s.kids.weeks[mm.kidId] = {}));
+      const w = weeks[weekKey()] && weeks[weekKey()].days ? weeks[weekKey()] : (weeks[weekKey()] = { days: [] });
+      w.days = w.days.filter((d) => d !== k);
+      if (all) w.days.push(k);
     }
     else {
       const list = s.kids.log[k] || (s.kids.log[k] = []);
@@ -142,7 +145,7 @@ export function removeMission(id) {
 
 /** Vuelve a dejar el cuarto por hacer (las estrellas ganadas se quedan). */
 export function restartRoom(kidId) {
-  update((s) => { s.kids.missions.forEach((m) => { if (m.kidId === kidId && m.kind === 'room') { m.done = false; m.doneAt = null; m.doneWeek = null; } }); });
+  update((s) => { s.kids.missions.forEach((m) => { if (m.kidId === kidId && m.kind === 'room') { m.done = false; m.doneAt = null; m.doneDay = null; } }); });
 }
 
 /** Semanas con fotos de un niño, de la más reciente a la más antigua: [{ week, before, after, done, total }] */
@@ -161,8 +164,18 @@ export function redeem(kidId) {
 }
 
 /** Borra marcas de casa de hace más de 60 días. */
+// Ideas que se han quitado y su sustituta, para perfiles que ya existían.
+const RENAMED = {
+  'Juguetes a su caja': { zone: 'desk', emoji: '🗂️', title: 'Despejar el escritorio' },
+  'Lápices a su bote': { zone: 'desk', emoji: '🎒', title: 'Mochila preparada para mañana' },
+  'Regar las plantas': { emoji: '👕', title: 'Ayudar a doblar la ropa' },
+};
+
 export function prune() {
   const lim = new Date(); lim.setDate(lim.getDate() - 60);
   const cut = key(lim);
-  update((s) => { Object.keys(s.kids.log).forEach((k) => { if (k < cut) delete s.kids.log[k]; }); }, { silent: true });
+  update((s) => {
+    Object.keys(s.kids.log).forEach((k) => { if (k < cut) delete s.kids.log[k]; });
+    s.kids.missions.forEach((m) => { const n = RENAMED[m.title]; if (n && !s.kids.missions.some((x) => x.kidId === m.kidId && x.title === n.title)) Object.assign(m, n); });
+  }, { silent: true });
 }
