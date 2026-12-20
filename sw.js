@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-2.4.4';
+const VERSION = 'ritmo-2.4.3';
 const SHELL = [
   './',
   './css/base.css',
@@ -8,7 +8,6 @@ const SHELL = [
   './css/tokens.css',
   './css/views.css',
   './css/kids.css',
-  './css/accent.css',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
