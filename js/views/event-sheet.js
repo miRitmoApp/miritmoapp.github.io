@@ -61,9 +61,27 @@ function eventFields(init) {
 function defaultHour() { const d = new Date(); d.setMinutes(0); d.setHours(Math.min(d.getHours() + 1, 23)); return hhmm(d); }
 function plusHour(t, mins = 60) { const [hh, mm] = t.split(':').map(Number); const m = Math.min(hh * 60 + mm + mins, 23 * 60 + 59); return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; }
 function durationMin(a, b) { const f = (t) => { const [x, y] = t.split(':').map(Number); return x * 60 + y; }; const d = f(b) - f(a); return d > 0 ? d : 60; }
+/** Para un evento que se repite: ¿qué días borrar? */
+function askScope(ev) {
+  return new Promise((resolve) => {
+    let picked = null;
+    const opt = (scope, title, sub, danger) => h('button', { class: 'row tappable scope-opt', onclick: () => { picked = scope; sh.close(); } },
+      h('div', { class: 'row-main' }, h('div', { class: 'row-title', style: danger ? { color: 'var(--danger)' } : null }, title), h('div', { class: 'row-sub' }, sub)));
+    const sh = openSheet({ title: 'Este evento se repite', onClose: () => setTimeout(() => resolve(picked), 0), body: [
+      h('p', { class: 'small muted', style: { margin: '0 4px 14px' } }, `«${ev.title}». ¿Qué días quieres borrar? También se borrarán de Google Calendar.`),
+      h('div', { class: 'list' },
+        opt('one', 'Solo este día', relDay(ev.start) === 'Hoy' ? 'Hoy' : dayMonth(ev.start)),
+        opt('following', 'Este y los siguientes', 'Los días anteriores se quedan'),
+        opt('all', 'Todos los días', 'Se borra entero, también los pasados', true))] });
+  });
+}
+
 function rruleLabel(r) {
   if (!r) return '';
-  if (r.includes('DAILY')) return 'Se repite cada día';
+  if (r.includes('DAILY')) return /INTERVAL=(\d+)/.test(r) && RegExp.$1 !== '1' ? `Se repite cada ${RegExp.$1} días` : 'Se repite cada día';
+  if (r.includes('YEARLY')) return 'Se repite cada año';
+  if (/BYDAY=MO,TU,WE,TH,FR(;|$)/.test(r)) return 'Se repite entre semana';
+  if (/BYDAY=\w\w,/.test(r)) { const n = { MO: 'L', TU: 'M', WE: 'X', TH: 'J', FR: 'V', SA: 'S', SU: 'D' }; return `Se repite ${/BYDAY=([\w,]+)/.exec(r)[1].split(',').map((d) => n[d] || d).join(' · ')}`; }
   if (r.includes('MONTHLY')) return 'Se repite cada mes';
   const m = /BYDAY=(\w\w)/.exec(r);
   if (m) return `Se repite cada ${({ MO: 'lunes', TU: 'martes', WE: 'miércoles', TH: 'jueves', FR: 'viernes', SA: 'sábado', SU: 'domingo' })[m[1]]}`;
@@ -90,6 +108,12 @@ export function openEventForm({ event, date } = {}) {
   const saveBtn = h('button', { class: 'btn btn-primary btn-block', onclick: async () => { saveBtn.disabled = true; if (await saveEvent(f.read(), event)) s.close(); else saveBtn.disabled = false; } }, event ? 'Guardar cambios' : 'Añadir evento');
   const foot = [saveBtn];
   if (event) foot.push(h('button', { class: 'btn btn-block btn-ghost', style: { color: 'var(--danger)' }, onclick: async () => {
+    if (event.recurring && event.seriesId) {
+      const scope = await askScope(event);
+      if (!scope) return;
+      try { await Events.removeRecurring(event, scope); s.close(); haptic(12); toast(scope === 'one' ? 'Borrado este día' : scope === 'all' ? 'Borrados todos los días' : 'Borrado desde este día', { ico: 'check' }); } catch (e) { toast(e.message); }
+      return;
+    }
     if (!(await confirmSheet({ title: '¿Borrar este evento?', message: event.source === 'google' ? 'También se borrará de Google Calendar.' : '' }))) return;
     try { const undo = await Events.remove(event); s.close(); toast('Evento borrado', undo ? { action: 'Deshacer', onAction: undo } : {}); } catch (e) { toast(e.message); }
   } }, 'Borrar evento'));

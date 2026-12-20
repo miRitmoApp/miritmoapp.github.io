@@ -156,6 +156,24 @@ export const createEvent = (ev, opts = {}) => call(`/calendars/${calId()}/events
 export const updateEvent = (id, ev, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'PATCH', body: toGoogle(ev, true) }).then(fromGoogle);
 export const deleteEvent = (id, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'DELETE' }).catch((e) => { if (!/410|404|deleted|ya no existe/i.test(e.message)) throw e; });
 
+/* ---------- Eventos que se repiten ---------- */
+const until = (ev) => {
+  // Último momento antes de esta repetición, en el formato que pide Google
+  const p = (n) => String(n).padStart(2, '0');
+  if (ev.allDay) { const d = new Date(ev.start); d.setDate(d.getDate() - 1); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`; }
+  const d = new Date(ev.start.getTime() - 1000);
+  return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+};
+
+/** Borra la repetición de este día y todas las siguientes (las anteriores se quedan). */
+export async function endSeriesBefore(ev, opts = {}) {
+  const master = await call(`/calendars/${calId()}/events/${encodeURIComponent(ev.seriesId)}`, opts);
+  const first = new Date(master.start.date ? `${master.start.date}T00:00:00` : master.start.dateTime);
+  if (ev.start <= first) return deleteEvent(ev.seriesId, opts);
+  const recurrence = (master.recurrence || []).map((r) => (r.startsWith('RRULE:') ? `${r.replace(/;(UNTIL|COUNT)=[^;]*/g, '')};UNTIL=${until(ev)}` : r));
+  return call(`/calendars/${calId()}/events/${encodeURIComponent(ev.seriesId)}`, { ...opts, method: 'PATCH', body: { recurrence } });
+}
+
 export function disconnect() {
   const t = saved();
   try { if (t && window.google) google.accounts.oauth2.revoke(t); } catch (e) {}
@@ -188,7 +206,7 @@ function toGoogle(ev, patch = false) {
 function fromGoogle(g) {
   const allDay = !!(g.start && g.start.date);
   const parse = (x) => (x.date ? new Date(x.date + 'T00:00:00') : new Date(x.dateTime));
-  return { id: g.id, title: g.summary || '(Sin título)', start: parse(g.start), end: parse(g.end), allDay, location: g.location || '', note: g.description || '', link: g.htmlLink, recurring: !!g.recurringEventId, source: 'google' };
+  return { id: g.id, title: g.summary || '(Sin título)', start: parse(g.start), end: parse(g.end), allDay, location: g.location || '', note: g.description || '', link: g.htmlLink, recurring: !!g.recurringEventId, seriesId: g.recurringEventId || null, source: 'google' };
 }
 
 export { update as _update };

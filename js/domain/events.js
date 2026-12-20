@@ -91,4 +91,36 @@ export async function remove(ev) {
   return () => update((s) => s.events.splice(idx, 0, snap));
 }
 
+/** Borra un evento que se repite: 'one' solo ese día, 'following' ese y los siguientes, 'all' todos. */
+export async function removeRecurring(ev, scope) {
+  if (scope === 'one') return remove(ev);
+  if (scope === 'all') await G.deleteEvent(ev.seriesId || ev.id, { interactive: true });
+  else await G.endSeriesBefore(ev, { interactive: true });
+  await reloadAround(ev.start);
+  return null;
+}
+
+/** Borra varios eventos de golpe (los días que se eligen en «Borrar eventos»). onStep(hechos, total) */
+export async function removeMany(list, onStep = () => {}) {
+  const local = new Set(list.filter((e) => e.source === 'local').map((e) => e.id));
+  if (local.size) update((s) => { s.events = s.events.filter((e) => !local.has(e.id)); });
+  let done = local.size; onStep(done, list.length);
+  const failed = [];
+  for (const e of list.filter((x) => x.source === 'google')) {
+    try { await G.deleteEvent(e.id, { interactive: true }); } catch (err) { failed.push(e); }
+    done += 1; onStep(done, list.length);
+  }
+  const months = [...new Set(list.map((e) => mkey(e.start.getFullYear(), e.start.getMonth())))];
+  if (googleOn()) for (const e of list) { const k = mkey(e.start.getFullYear(), e.start.getMonth()); if (cache[k]) cache[k] = cache[k].filter((x) => x.id !== e.id || failed.includes(e)); }
+  saveCache(); emit();
+  months.forEach((k) => { const [y, m] = k.split('-').map(Number); refreshMonth(y, m - 1); });
+  return failed.length;
+}
+
+async function reloadAround(d) {
+  clearCache(); emit();
+  await refreshMonth(d.getFullYear(), d.getMonth());
+  const n = new Date(); if (n.getMonth() !== d.getMonth() || n.getFullYear() !== d.getFullYear()) await refreshMonth(n.getFullYear(), n.getMonth());
+}
+
 export function clearCache() { cache = {}; localStorage.removeItem(CACHE); }
