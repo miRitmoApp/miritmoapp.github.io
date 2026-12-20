@@ -549,3 +549,6 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -4px 6px 0; min-height: 44px; }
 .home-top .eyebrow { margin: 0; }
 .home-head .home-actions { margin: 0; }
+.info-warn { margin-bottom: 14px; padding: 14px 16px; background: var(--ink); color: var(--on-ink); }
+.info-warn p { font-size: 15px; line-height: 1.4; }
+.info-warn p + p { margin-top: 8px; }

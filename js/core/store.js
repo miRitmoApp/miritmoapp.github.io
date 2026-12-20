@@ -28,6 +28,7 @@ const defaults = () => ({
     reviewedDay: '',          // día (AAAA-MM-DD) en que se cerró el día por la noche
     driveBackup: false,       // copia automática en Google Drive
     backup: null,             // { lastAt, lastKind: 'file'|'drive', lastHash }
+    since: Date.now(),        // desde cuándo hay datos en este teléfono (sirve para ver si el móvil los borra)
   },
   tasks: [],                  // { id, title, note, date|null, repeat:{type:'none'|'daily'|'weekdays'|'custom', days:[1..7]}, done:bool, doneAt, createdAt }
   completions: {},            // { 'AAAA-MM-DD': [idTareaRepetida, …] }
@@ -72,7 +73,36 @@ function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.error('No se pudo guardar', e); }
+    mirror();
   }, 120);
+}
+
+/* Copia de seguridad interna: además de localStorage, el estado se guarda en IndexedDB (donde están las fotos).
+   Algunos móviles y navegadores borran uno y no el otro; si al abrir falta, se recupera de aquí. */
+const MIRROR = '__ritmo_state__';
+let mirrorTimer, mirrorReady = false; // no se escribe hasta mirar si hay que recuperar (para no pisar la copia)
+function mirror() {
+  if (!mirrorReady) return;
+  clearTimeout(mirrorTimer);
+  mirrorTimer = setTimeout(async () => {
+    try { const { putBlob } = await import('./db.js'); await putBlob(MIRROR, JSON.stringify({ at: Date.now(), state })); } catch (e) {}
+  }, 1500);
+}
+
+/** Al abrir: si los datos han desaparecido pero queda la copia interna, se recuperan. Devuelve true si recuperó. */
+export async function recoverIfLost() {
+  if (!isFirstRun) { mirrorReady = true; mirror(); return false; }
+  try {
+    const { getBlob } = await import('./db.js');
+    const raw = await getBlob(MIRROR);
+    if (!raw) return false;
+    const saved = JSON.parse(typeof raw === 'string' ? raw : await raw.text());
+    if (!saved || !saved.state) return false;
+    state = migrate(saved.state);
+    localStorage.setItem(KEY, JSON.stringify(state));
+    emit();
+    return true;
+  } catch (e) { return false; } finally { mirrorReady = true; mirror(); }
 }
 
 export const get = () => state;
@@ -93,8 +123,9 @@ export function importData(json) {
   if (!parsed || parsed.app !== 'ritmo' || !parsed.state) throw new Error('El archivo no es una copia de Ritmo');
   state = migrate(parsed.state);
   localStorage.setItem(KEY, JSON.stringify(state));
+  mirror();
   emit();
 }
-export function resetAll() { state = defaults(); localStorage.setItem(KEY, JSON.stringify(state)); emit(); }
+export function resetAll() { state = defaults(); localStorage.setItem(KEY, JSON.stringify(state)); mirror(); emit(); }
 
 window.addEventListener('pagehide', () => { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} });

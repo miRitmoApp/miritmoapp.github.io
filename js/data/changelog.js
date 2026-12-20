@@ -2,6 +2,16 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.4.0', date: '2026-12-20', title: 'Tus datos, a salvo',
+    items: [
+      { emoji: '🛟', title: 'Si el teléfono borra Ritmo, se recupera', text: 'Ritmo guarda una copia interna y, si un día faltan tus datos, los recupera solo al abrir.' },
+      { emoji: '🧸', title: 'El modo niños te espera', text: 'Si sales de Ritmo estando en el modo niños, al volver sigue ahí.' },
+      { emoji: '👆', title: 'Tutorial sin repetirse', text: 'En Android, el botón «atrás» cierra el tutorial y ya no vuelve a salir.' },
+      { emoji: '📅', title: 'Al calendario del teléfono', text: 'Los eventos guardados solo en Ritmo se pueden añadir al calendario del móvil.' },
+      { emoji: '🔧', title: 'Información del teléfono', text: 'En Ajustes › Ayuda, por si algo falla y hay que averiguar por qué.' },
+    ],
+  },
+  {
     version: '2.3.0', date: '2026-12-20', title: 'Ritmo, más tuyo cada día',
     items: [
       { emoji: '🔎', title: 'Buscador', text: 'Encuentra eventos, tareas, gastos y suscripciones a la vez. Toca la lupa de Inicio.' },

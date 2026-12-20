@@ -117,9 +117,11 @@ export function openEventForm({ event, date } = {}) {
     if (!(await confirmSheet({ title: '¿Borrar este evento?', message: event.source === 'google' ? 'También se borrará de Google Calendar.' : '' }))) return;
     try { const undo = await Events.remove(event); s.close(); toast('Evento borrado', undo ? { action: 'Deshacer', onAction: undo } : {}); } catch (e) { toast(e.message); }
   } }, 'Borrar evento'));
+  // Eventos guardados solo en Ritmo: se pueden pasar al calendario del teléfono (Samsung, Xiaomi, iPhone…)
+  const toPhone = event && event.source !== 'google' ? h('button', { class: 'btn btn-secondary btn-block', style: { marginTop: '6px' }, onclick: () => addToPhoneCalendar(f.read()) }, icon('calendar'), h('span', null, 'Añadir al calendario del teléfono')) : null;
   const s = openSheet({
     title: event ? 'Editar evento' : 'Nuevo evento',
-    body: [f.el, !event && !Events.googleOn() ? h('p', { class: 'small faint', style: { margin: '4px 4px 8px' } }, 'Se guardará en Ritmo. Conecta Google Calendar en Ajustes para que vaya a tu calendario.') : null],
+    body: [f.el, toPhone, !event && !Events.googleOn() ? h('p', { class: 'small faint', style: { margin: '4px 4px 8px' } }, 'Se guardará en Ritmo. Conecta Google Calendar en Ajustes para que vaya a tu calendario.') : null],
     foot,
   });
   if (!event) setTimeout(() => f.focusTitle(), 420);
@@ -209,4 +211,23 @@ export function offlineNote(month = new Date()) {
   return h('div', { class: 'offline-note', role: 'status' }, icon('offline'),
     h('span', null, at ? `Sin conexión · actualizado ${ago(at)}` : 'Sin conexión · este mes no está guardado todavía'),
     n ? h('b', null, `${n} por subir`) : null);
+}
+
+/** Crea un archivo de calendario (.ics) con el evento: el teléfono lo abre con su app de calendario para guardarlo. */
+export function addToPhoneCalendar(ev) {
+  const p2 = (n) => String(n).padStart(2, '0');
+  const utc = (d) => `${d.getUTCFullYear()}${p2(d.getUTCMonth() + 1)}${p2(d.getUTCDate())}T${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}00Z`;
+  const day = (d) => `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`;
+  const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ritmo//ES', 'BEGIN:VEVENT',
+    `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@ritmo`, `DTSTAMP:${utc(new Date())}`,
+    ev.allDay ? `DTSTART;VALUE=DATE:${day(ev.start)}` : `DTSTART:${utc(ev.start)}`,
+    ev.allDay ? `DTEND;VALUE=DATE:${day(ev.end)}` : `DTEND:${utc(ev.end)}`,
+    `SUMMARY:${esc(ev.title || 'Evento')}`, ev.location ? `LOCATION:${esc(ev.location)}` : null, ev.rrule ? ev.rrule : null,
+    'END:VEVENT', 'END:VCALENDAR'].filter(Boolean);
+  const file = new File([lines.join('\r\n')], `${(ev.title || 'evento').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'evento'}.ics`, { type: 'text/calendar' });
+  const url = URL.createObjectURL(file);
+  const a = h('a', { href: url, download: file.name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast('Ábrelo y elige tu calendario para guardarlo', { duration: 3500 });
 }

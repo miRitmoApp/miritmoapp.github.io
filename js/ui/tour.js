@@ -12,6 +12,8 @@ const markSeen = (id) => update((s) => { s.settings.tours = { ...(s.settings.tou
 export const resetTours = () => update((s) => { s.settings.tours = {}; }, { silent: true });
 /** Cierra el tutorial abierto sin darlo por visto (por ejemplo, si se cambia de sección). */
 export const stopTour = () => running && running.cancel();
+/** Cierra el tutorial dándolo por visto (como «Saltar»). Lo usa el botón «atrás» de Android. */
+export const skipTour = () => { if (!running) return false; running.skip(); return true; };
 
 const find = (sel) => (typeof sel === 'function' ? sel() : sel ? document.querySelector(sel) : null);
 const visible = (el) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
@@ -112,7 +114,12 @@ export function startTour(id, steps, { force = false, onEnd } = {}) {
   window.addEventListener('resize', measure);
   window.addEventListener('scroll', measure, true);
   ticker = setInterval(measure, 300);
-  running = { id, cancel: () => close(false) };
+  running = { id, cancel: () => close(false), skip: () => close(true) };
+  // Se da por visto nada más salir: si se cierra la app a medias (o con «atrás» en Android), no vuelve a salir.
+  // Se puede ver otra vez desde Ajustes › Ayuda.
+  markSeen(id);
+  // Una entrada en el historial para que «atrás» de Android cierre el tutorial en vez de salir de la app
+  try { history.pushState(history.state, '', location.href); } catch (e) {}
   show();
   setTimeout(() => next.focus({ preventScroll: true }), 400);
   return true;

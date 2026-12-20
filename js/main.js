@@ -1,6 +1,6 @@
 // Punto de entrada: pestañas, navegación entre secciones, tema y modo app.
 import { h, clear, haptic } from './core/dom.js';
-import { get, subscribe, isFirstRun } from './core/store.js';
+import { get, subscribe, isFirstRun, recoverIfLost } from './core/store.js';
 import { icon } from './ui/icons.js';
 import { closeTopSheet } from './ui/sheet.js';
 import { prune } from './domain/tasks.js';
@@ -15,7 +15,7 @@ import * as Events from './domain/events.js';
 import * as Backup from './services/backup.js';
 import { initNews } from './views/news.js';
 
-import { stopTour } from './ui/tour.js';
+import { stopTour, skipTour } from './ui/tour.js';
 import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
 import { announceCheckIn } from './views/streak.js';
 
@@ -71,6 +71,8 @@ function navigate(id, params = {}, { replace = false } = {}) {
   const url = location.pathname;
   replace ? history.replaceState({ id }, '', url) : history.pushState({ id }, '', url);
   try { sessionStorage.setItem('ritmo:view', id); } catch (e) {}
+  // Si se sale de la app estando en el modo niños, al volver (aunque el teléfono la haya cerrado) sigue en él
+  try { v.id === 'kids' ? localStorage.setItem('ritmo:inKids', '1') : localStorage.removeItem('ritmo:inKids'); } catch (e) {}
   render(true);
   window.scrollTo(0, params.keepScroll ? scrollPos[id] || 0 : 0);
 }
@@ -97,6 +99,8 @@ window.addEventListener('scroll', onScroll, { passive: true });
 
 // Botón "atrás" (gesto de Android o del navegador): primero cierra hojas abiertas
 window.addEventListener('popstate', (e) => {
+  // En Android, «atrás» con el tutorial abierto lo cierra como «Saltar» (así no vuelve a salir cada vez)
+  if (skipTour()) return;
   if (closeTopSheet()) { history.pushState({ id: current.id }, '', location.href); return; }
   const id = (e.state && e.state.id) || 'home';
   // En modo niños con código, "atrás" no saca de él
@@ -164,7 +168,8 @@ try { startView = known(location.hash.slice(1)) || known(g && g.back) || known(s
 // Accesos rápidos (mantener pulsado el icono en Android, o el atajo de Siri): ?abrir=rit|tarea|gasto|buscar
 const action = new URLSearchParams(location.search).get('abrir');
 if (action && !isKidsLocked()) startView = { tarea: 'tasks', gasto: 'money' }[action] || 'home';
-navigate(isKidsLocked() ? 'kids' : startView || 'home', {}, { replace: true });
+const backToKids = (() => { try { return localStorage.getItem('ritmo:inKids') === '1' && get().kids.list.length > 0; } catch (e) { return false; } })();
+navigate(isKidsLocked() || (backToKids && !action) ? 'kids' : startView || 'home', {}, { replace: true });
 if (action && !isKidsLocked()) setTimeout(() => quickAction(action), 350);
 
 async function quickAction(a) {
@@ -177,6 +182,8 @@ async function quickAction(a) {
 // Vuelta de Google tras activar la copia en Drive: se termina de activar y se hace la primera copia
 Backup.resumeEnable().then((r) => { if (r) toast(r.ok ? 'Copia automática activada' : r.message, r.ok ? { ico: 'check' } : {}); });
 background(4000);
+// Si el teléfono borró los datos de Ritmo pero queda la copia interna, se recuperan solos
+recoverIfLost().then((ok) => { if (ok) { toast('Hemos recuperado tus datos', { ico: 'check' }); if (isKidsLocked() && current && current.id !== 'kids') navigate('kids', {}, { replace: true }); } });
 // Con Ritmo ya en pantalla, se preparan las secciones grandes para que al tocarlas abran al instante
 (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => { ensureLoaded(room).catch(() => {}); ensureLoaded(kids).catch(() => {}); }, { timeout: 6000 });
 

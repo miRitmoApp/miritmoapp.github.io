@@ -8,7 +8,7 @@ import { toast } from '../ui/toast.js';
 import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
-import { isIOS, isAndroid } from '../core/device.js';
+import { isIOS, isAndroid, isInstalled, isInAppBrowser, browserName } from '../core/device.js';
 import { resetTours } from '../ui/tour.js';
 import { scheduleTour } from '../ui/tours.js';
 import * as Backup from '../services/backup.js';
@@ -16,7 +16,7 @@ import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
 import { relDay, hhmm } from '../core/dates.js';
 
-export const VERSION = '2.3.0';
+export const VERSION = '2.4.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -30,7 +30,7 @@ export function openSettings(focus) {
       segmented([1, 2, 3, 7].map((n) => ({ value: n, label: n === 1 ? '1 día' : `${n} días` })), get().settings.remindDays, (v) => { update((st) => (st.settings.remindDays = v)); if (Events.googleOn() && get().settings.subsToCalendar) syncAll(true); }))]),
     group('Notificaciones', [row({ ico: 'bell', title: 'Configurar notificaciones', sub: '¿Te llegan avisos repetidos? Arréglalo en 4 pasos', onClick: () => openNotifHelp() })]),
     group('Atajos', [row({ ico: 'mic', title: 'Abrir a Rit con la voz', sub: isAndroid ? 'Accesos rápidos desde el icono de Ritmo' : 'Con Siri y un atajo de tu iPhone', onClick: () => openShortcutsHelp() })]),
-    group('Ayuda', [row({ ico: 'gift', title: 'Novedades', sub: `Lo nuevo de la versión ${VERSION} y anteriores`, onClick: () => openNews({ all: true }) }), row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
+    group('Ayuda', [row({ ico: 'user', title: 'Información del teléfono', sub: 'Si algo falla, haz una captura y mándasela a Victor', onClick: () => openDeviceInfo() }), row({ ico: 'gift', title: 'Novedades', sub: `Lo nuevo de la versión ${VERSION} y anteriores`, onClick: () => openNews({ all: true }) }), row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
       resetTours(); s.close(); haptic(10);
       let v = 'home'; try { v = sessionStorage.getItem('ritmo:view') || 'home'; } catch (e) {}
       scheduleTour(v, { delay: 450 });
@@ -86,6 +86,7 @@ function googleGroup(redraw) {
           catch (e) { toast(e.message); }
         } }, icon('google'), h('span', null, 'Conectar con Google'))),
       h('p', { class: 'small faint', style: { padding: '0 16px 14px' } }, 'Se abrirá Google para que elijas tu cuenta. Como la app es personal, Google te avisará de que «no está verificada»: pulsa «Continuar».'),
+      isAndroid ? h('p', { class: 'small faint', style: { padding: '0 16px 14px' } }, 'En Android, el calendario del teléfono suele ser el de tu cuenta de Google: conéctala aquí y verás los mismos eventos en Ritmo y en tu calendario.') : null,
     ], { 'data-group': 'google' });
   }
   const calName = h('span', { class: 'row-end' }, get().settings.calendarId === 'primary' ? 'Principal' : '…', icon('right'));
@@ -308,4 +309,37 @@ function openShortcutsHelp() {
     h('p', { class: 'small faint', style: { margin: '14px 4px 0' } }, 'Ritmo tiene que estar instalada en la pantalla de inicio. Si al probarlo se abre Safari en vez de Ritmo, Apple no deja abrir apps web desde Siri en tu versión de iOS.'),
   ];
   openSheet({ title: 'Abrir a Rit con la voz', body });
+}
+
+/* ---------- Información del teléfono (para averiguar fallos, como datos que se borran) ---------- */
+async function openDeviceInfo() {
+  const st = get().settings;
+  let persisted = null, quota = null;
+  try { persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; } catch (e) {}
+  try { if (navigator.storage && navigator.storage.estimate) quota = (await navigator.storage.estimate()).quota; } catch (e) {}
+  const gb = (n) => (n >= 1073741824 ? `${(n / 1073741824).toFixed(1).replace('.', ',')} GB` : `${Math.round(n / 1048576)} MB`);
+  const since = st.since ? new Date(st.since) : null;
+  const items = [
+    ['Versión de Ritmo', VERSION],
+    ['Teléfono', isIOS ? 'iPhone' : isAndroid ? 'Android' : 'Ordenador u otro'],
+    ['Navegador', browserName()],
+    ['Abierta', isInstalled() ? 'Desde el icono (instalada)' : isInAppBrowser ? 'Dentro de otra app' : 'En el navegador'],
+    ['Guardado permanente', persisted == null ? 'No se sabe' : persisted ? 'Sí' : 'No'],
+    ['Espacio para Ritmo', quota ? gb(quota) : 'No se sabe'],
+    ['Datos guardados desde', since ? `${relDay(since, { withDate: true })}, ${hhmm(since)}` : 'No se sabe'],
+    ['Google Calendar', G.wasConnected() ? 'Conectado' : 'Sin conectar'],
+    ['Copia automática', Backup.driveOn() ? 'Activada' : 'Desactivada'],
+  ];
+  // Pistas de por qué se pueden borrar los datos
+  const warn = [];
+  if (isInAppBrowser) warn.push('Está abierta dentro de otra app. Ahí no se guarda nada: ábrela desde el icono de Ritmo.');
+  else if (!isInstalled() && (isIOS || isAndroid)) warn.push('Está abierta en el navegador. Instálala y ábrela siempre desde el icono.');
+  if (quota && quota < 400 * 1048576) warn.push('Parece una pestaña de incógnito: al cerrarla se borra todo.');
+  if (since && Date.now() - st.since < 10 * 60000 && get().tasks.length + get().kids.list.length === 0) warn.push('Los datos se crearon hace muy poco. Si ya habías usado Ritmo antes, el teléfono los ha borrado.');
+  const text = items.map(([k, v]) => `${k}: ${v}`).join('\n');
+  openSheet({ title: 'Información del teléfono', body: [
+    warn.length ? h('div', { class: 'card info-warn' }, ...warn.map((w) => h('p', null, w))) : h('div', { class: 'nh-done', style: { marginBottom: '14px' } }, icon('check'), h('span', null, 'Todo bien: Ritmo puede guardar tus datos en este teléfono.')),
+    h('div', { class: 'list' }, ...items.map(([k, v]) => h('div', { class: 'row' }, h('div', { class: 'row-main' }, h('div', { class: 'row-sub' }, k), h('div', { class: 'row-title wrap' }, v))))),
+    h('button', { class: 'btn btn-secondary btn-block', style: { marginTop: '14px' }, onclick: async () => { try { await navigator.clipboard.writeText(text); toast('Copiado', { ico: 'check' }); } catch (e) { toast('Haz una captura de pantalla'); } } }, 'Copiar la información'),
+  ] });
 }
