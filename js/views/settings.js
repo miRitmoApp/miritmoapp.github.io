@@ -9,7 +9,7 @@ import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
 
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -23,7 +23,7 @@ export function openSettings(focus) {
       segmented([1, 2, 3, 7].map((n) => ({ value: n, label: n === 1 ? '1 día' : `${n} días` })), get().settings.remindDays, (v) => { update((st) => (st.settings.remindDays = v)); if (Events.googleOn() && get().settings.subsToCalendar) syncAll(true); }))]),
     group('Gastos', [row({ ico: 'card', title: 'Categorías', end: h('span', { class: 'row-end' }, String(get().categories.length), icon('right')), onClick: () => openCategories() })]),
     group('Tus datos', [
-      row({ ico: 'download', title: 'Hacer copia de seguridad', sub: 'Descarga un archivo con todo (sin fotos)', onClick: () => doExport() }),
+      row({ ico: 'download', title: 'Hacer copia de seguridad', sub: 'Un archivo con todo, también las fotos', onClick: () => doExport() }),
       row({ ico: 'upload', title: 'Restaurar copia', sub: 'Recupera tus datos desde un archivo', onClick: () => doImport() }),
       row({ ico: 'trash', title: h('span', { style: { color: 'var(--danger)' } }, 'Borrar todos los datos'), onClick: () => doReset(s) }),
     ]),
@@ -126,7 +126,8 @@ function openCategories() {
 }
 
 async function doExport() {
-  const json = exportData();
+  toast('Preparando la copia…', { duration: 6000 });
+  const json = await exportWithPhotos();
   const name = `ritmo-copia-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([json], name, { type: 'application/json' });
   try {
@@ -136,11 +137,35 @@ async function doExport() {
   toast('Copia descargada', { ico: 'check' });
 }
 
+// La copia incluye las fotos (en texto) para poder pasarlo todo a otro iPhone o a otra dirección.
+export async function exportWithPhotos() {
+  const { getBlob } = await import('../core/db.js');
+  const media = {};
+  for (const p of get().room.photos) {
+    const b = await getBlob(p.id).catch(() => null);
+    if (b) media[p.id] = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+  }
+  const data = JSON.parse(exportData());
+  data.media = media;
+  return JSON.stringify(data);
+}
+
+export async function importWithPhotos(text) {
+  const data = JSON.parse(text);
+  const { putBlob, forgetUrl } = await import('../core/db.js');
+  for (const [id, url] of Object.entries(data.media || {})) {
+    const blob = await (await fetch(url)).blob();
+    await putBlob(id, blob); forgetUrl(id);
+  }
+  delete data.media;
+  importData(JSON.stringify(data));
+}
+
 function doImport() {
   const input = h('input', { type: 'file', accept: 'application/json,.json', onchange: async (e) => {
     const f = e.target.files[0]; if (!f) return;
     if (!(await confirmSheet({ title: '¿Restaurar esta copia?', message: 'Se sustituirán los datos actuales por los del archivo.', confirmLabel: 'Restaurar', danger: false }))) return;
-    try { importData(await f.text()); toast('Datos restaurados', { ico: 'check' }); } catch (err) { toast(err.message || 'Archivo no válido'); }
+    try { await importWithPhotos(await f.text()); toast('Datos restaurados', { ico: 'check' }); } catch (err) { toast(err.message || 'Archivo no válido'); }
   } });
   input.click();
 }
