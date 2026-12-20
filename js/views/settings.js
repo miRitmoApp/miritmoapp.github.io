@@ -8,7 +8,7 @@ import { toast } from '../ui/toast.js';
 import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
-import { isIOS, isAndroid, isInstalled, isInAppBrowser, browserName } from '../core/device.js';
+import { isIOS, isAndroid, isInstalled, isInAppBrowser, browserName, phoneName } from '../core/device.js';
 import { resetTours } from '../ui/tour.js';
 import { scheduleTour } from '../ui/tours.js';
 import * as Backup from '../services/backup.js';
@@ -16,7 +16,7 @@ import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
 import { relDay, hhmm } from '../core/dates.js';
 
-export const VERSION = '2.4.1';
+export const VERSION = '2.4.2';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -324,7 +324,7 @@ async function openDeviceInfo() {
   const since = st.since ? new Date(st.since) : null;
   const items = [
     ['Versión de Ritmo', VERSION],
-    ['Teléfono', isIOS ? 'iPhone' : isAndroid ? 'Android' : 'Ordenador u otro'],
+    ['Teléfono', await phoneName()],
     ['Navegador', browserName()],
     ['Abierta', isInstalled() ? 'Desde el icono (instalada)' : isInAppBrowser ? 'Dentro de otra app' : 'En el navegador'],
     ['Guardado permanente', persisted == null ? 'No se sabe' : persisted ? 'Sí' : 'No'],
