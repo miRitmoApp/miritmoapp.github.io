@@ -1,0 +1,73 @@
+{
+  "title": "Orden radical",
+  "intro": "He mirado tus 4 fotos. Los muebles están bien: el problema es que la ropa, los zapatos y las bolsas no tienen un sitio fijo. La idea: primero vaciar y decidir, después dar a cada cosa su sitio, y al final unas reglas sencillas para que no vuelva el desorden. Precios de IKEA España consultados el 20/12/2026: pueden cambiar.",
+  "steps": [
+    {
+      "title": "Vaciar y decidir",
+      "hint": "1 tarde · gratis",
+      "items": [
+        { "type": "order", "title": "Todo lo del suelo, la silla y el escritorio, encima de la cama", "note": "Ver el montón entero ayuda a decidir. Hazlo con tu hijo: es su habitación y así lo respetará más." },
+        { "type": "order", "title": "Hacer 3 montones: se queda, se dona, a la basura", "note": "Con la ropa, la regla es fácil: si ya no le vale o no se la pone desde el verano, fuera." },
+        { "type": "order", "title": "Vaciar las bolsas del rincón de la ventana", "note": "Cada cosa a su sitio y las bolsas, a reciclar. Ese rincón debe quedar libre." },
+        { "type": "order", "title": "La aspiradora, a otra habitación", "note": "Si no puede ser, que viva de pie dentro del armario, no a la vista." },
+        { "type": "order", "title": "Fuera las botellas de agua del suelo", "note": "Como mucho una, en la mesita o en el escritorio." },
+        { "type": "order", "title": "Peluches y juguetes de pequeño: elegir con tu hijo", "note": "Los que quiera guardar de recuerdo irán a una caja en el paso 4. El resto, a donar." },
+        { "type": "order", "title": "Papeles y fichas viejas de la estantería baja, a reciclar", "note": "Se quedan solo los del curso actual." }
+      ]
+    },
+    {
+      "title": "La ropa, siempre en su sitio",
+      "hint": "40 € aprox.",
+      "items": [
+        { "type": "order", "title": "Guardar toda la ropa limpia del escritorio en el armario", "note": "Abajo y a mano, lo de diario. Arriba, lo que menos usa." },
+        { "type": "buy", "title": "Cajas SKUBB para los cajones (juego de 6)", "note": "Una para calcetines, otra para ropa interior, otra para pijamas... Así cada cajón se mantiene ordenado.", "price": 6.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/skubb-juego-6-cajas-blanco-00428549/" },
+        { "type": "buy", "title": "Colgador TJUSIG para la puerta", "note": "Para el abrigo, la chaqueta y la mochila: se acabó dejarlos tirados junto al armario. Va colgado en la puerta, sin taladrar.", "price": 14.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/tjusig-colgador-puerta-pared-blanco-70242656/" },
+        { "type": "buy", "title": "Cesto para la ropa sucia SKUBB (80 l)", "note": "Estrecho, cabe junto al armario. La ropa sucia nunca en el suelo ni en la silla.", "price": 9.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/skubb-bolsa-ropa-con-soporte-blanco-90224048/" },
+        { "type": "buy", "title": "Bolsa SKUBB para la ropa de otra temporada", "note": "65 cm. La ropa de verano dentro, y a la parte alta del armario. Deja sitio libre para lo de ahora.", "price": 7.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/skubb-bolsa-almacenaje-blanco-10591059/" }
+      ]
+    },
+    {
+      "title": "Escritorio despejado",
+      "hint": "19 € aprox.",
+      "items": [
+        { "type": "deco", "title": "Regla: en el escritorio solo cosas de estudiar", "note": "Nada de ropa, botes ni bolsas. La silla, siempre vacía." },
+        { "type": "buy", "title": "Organizador de escritorio FJÄDERHARV", "note": "4 huecos para lápices, rotuladores y cosas pequeñas.", "price": 3.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/fjaderharv-organizador-escritorio-blanco-50596899/" },
+        { "type": "buy", "title": "Papelera DRÖNJÖNS bajo el escritorio", "note": "Si hay papelera a mano, los papeles no se acumulan.", "price": 7.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/dronjons-papelera-blanco-60460107/" },
+        { "type": "buy", "title": "Organizadores de cables KALKSTUFF (3)", "note": "Para recoger los cables que cuelgan del escritorio hasta el enchufe.", "price": 1.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/kalkstuff-organizador-cables-juego-3-blanco-60555704/" },
+        { "type": "buy", "title": "Tiras ALFTA para colgar sin agujeros", "note": "Para la bufanda y la bandera del Espanyol: juntas en la pared, que no tapen la estantería del escritorio.", "price": 4.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/alfta-colgar-cuadros-sin-agujeros-blanco-50382841/" },
+        { "type": "deco", "title": "Estantería de pared: solo libros y material", "note": "Los peluches de arriba, a la caja de recuerdos del paso 4." }
+      ]
+    },
+    {
+      "title": "Zapatos y estanterías",
+      "hint": "7 € aprox.",
+      "items": [
+        { "type": "order", "title": "Estantería baja: abajo los zapatos, arriba los papeles", "note": "Como mucho 4 pares a la vista. Los que no use a diario, al armario." },
+        { "type": "deco", "title": "Las zapatillas de casa, siempre al lado de la cama", "note": "Un sitio fijo y deja de haber zapatillas por el suelo." },
+        { "type": "buy", "title": "Revisteros TJABBA (2) para los papeles del cole", "note": "De pie en la estantería baja: uno para deberes y otro para dibujos y fichas.", "price": 0.49, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/tjabba-archivador-blanco-10492455/" },
+        { "type": "buy", "title": "Caja con tapa FJÄDERHARV para recuerdos", "note": "32 × 35 × 31 cm. Peluches, cromos y juguetes que quiera guardar. Va arriba del armario.", "price": 6.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/fjaderharv-caja-con-tapa-negro-a-cuadros-20639273/" },
+        { "type": "deco", "title": "Estantes amarillos: 2 o 3 cosas por balda", "note": "Lo que más le guste a él, con aire alrededor. Lo demás, a la caja de recuerdos." }
+      ]
+    },
+    {
+      "title": "Cama y toque final",
+      "hint": "16 € aprox.",
+      "items": [
+        { "type": "buy", "title": "Funda nórdica ÄNGSLILJA azul oscuro", "note": "150 × 200 cm, para cama de 90. Viste el nórdico blanco y va con los colores del Espanyol: la cama hecha cambia toda la habitación.", "price": 15.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/angslilja-funda-nordica-con-funda-almohada-azul-oscuro-10636623/" },
+        { "type": "buy", "title": "Sábana bajera BÄRGLIM blanca", "note": "90 × 200 cm. Mide el colchón antes de comprarla.", "price": 2.99, "store": "IKEA", "link": "https://www.ikea.com/es/es/p/barglim-sabana-bajera-ajustable-blanco-90621444/", "optional": true },
+        { "type": "deco", "title": "Hacer la cama nada más levantarse", "note": "Con la funda nórdica son 2 minutos: estirar y listo." },
+        { "type": "deco", "title": "Hacer las fotos del después", "note": "Desde los mismos sitios que las de antes, y márcalas como «Después» para compararlas." }
+      ]
+    },
+    {
+      "title": "Que no vuelva el desorden",
+      "hint": "Cada día · gratis",
+      "items": [
+        { "type": "order", "title": "5 minutos antes de cenar: todo a su sitio", "note": "Él recoge suelo, silla y escritorio. Con todo con sitio fijo, de verdad son 5 minutos." },
+        { "type": "order", "title": "La ropa limpia se guarda el mismo día", "note": "Nunca se queda en el escritorio: era lo que más ocupaba." },
+        { "type": "order", "title": "Domingo: repaso de 10 minutos", "note": "Vaciar la mochila, tirar papeles y mirar que cada cosa está en su sitio." },
+        { "type": "order", "title": "Regla de «uno entra, uno sale»", "note": "Si llega un juguete o una prenda nueva, sale otra que ya no use." }
+      ]
+    }
+  ]
+}
