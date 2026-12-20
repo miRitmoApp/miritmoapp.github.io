@@ -9,7 +9,7 @@ import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
 
-export const VERSION = '1.0';
+export const VERSION = '1.0.1';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -45,7 +45,7 @@ function row({ ico, title, sub, end, onClick }) {
 
 function googleGroup(redraw) {
   const st = get().settings;
-  if (!st.googleClientId) {
+  if (!G.isConfigured()) {
     const input = h('input', { class: 'input', placeholder: 'xxxxxxxx.apps.googleusercontent.com', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     return group('Google Calendar', [h('div', { style: { padding: '16px' } },
       h('p', { class: 'caption', style: { marginBottom: '12px' } }, 'Para ver y crear eventos en tu Google Calendar, Ritmo necesita un permiso de Google (gratis). Se configura una sola vez.'),
@@ -70,7 +70,7 @@ function googleGroup(redraw) {
           try { await G.connect(); haptic(12); toast('Google Calendar conectado', { ico: 'check' }); Events.clearCache(); const n = new Date(); Events.refreshMonth(n.getFullYear(), n.getMonth()); redraw(); }
           catch (e) { toast(e.message); }
         } }, icon('google'), h('span', null, 'Conectar con Google'))),
-      row({ title: h('span', { class: 'muted' }, 'Cambiar ID de cliente'), onClick: () => { update((x) => (x.settings.googleClientId = '')); redraw(); } }),
+      h('p', { class: 'small faint', style: { padding: '0 16px 14px' } }, 'Se abrirá Google para que elijas tu cuenta. Como la app es personal, Google te avisará de que «no está verificada»: pulsa «Continuar».'),
     ], { 'data-group': 'google' });
   }
   const calName = h('span', { class: 'row-end' }, get().settings.calendarId === 'primary' ? 'Principal' : '…', icon('right'));

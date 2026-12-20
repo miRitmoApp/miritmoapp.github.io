@@ -5,10 +5,13 @@ import { get, update } from '../core/store.js';
 const SCOPE = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly';
 const API = 'https://www.googleapis.com/calendar/v3';
 const TOKEN_KEY = 'ritmo:gtoken';
+// ID público de la app «Ritmo» en Google Cloud (no es secreto: identifica la app, no da acceso a nada).
+const DEFAULT_CLIENT_ID = '802071300502-k9ivmuqk92sja36gcfmj5ov6h3sis8tb.apps.googleusercontent.com';
+export const clientId = () => get().settings.googleClientId || DEFAULT_CLIENT_ID;
 let gisLoaded, tokenClient, pending;
 
 export const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
-export const isConfigured = () => !!get().settings.googleClientId;
+export const isConfigured = () => !!clientId();
 export const wasConnected = () => !!localStorage.getItem('ritmo:gconnected');
 
 function saved() {
@@ -28,7 +31,7 @@ function loadGis() {
 
 async function client() {
   await loadGis();
-  const id = get().settings.googleClientId;
+  const id = clientId();
   if (!id) throw new Error('Falta configurar Google en Ajustes');
   if (!tokenClient || tokenClient._id !== id) {
     tokenClient = google.accounts.oauth2.initTokenClient({
