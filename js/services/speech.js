@@ -1,11 +1,16 @@
 // Dictado por voz con el reconocimiento del propio iPhone (Safari).
-// Pensado para los fallos típicos de iOS: se corta en las pausas, repite trozos o termina sin texto "final".
+// Pensado para los fallos típicos de iOS: se corta en las pausas, repite trozos, termina sin texto "final",
+// a veces no avisa de que ha terminado y, si queda una escucha anterior "colgada", la siguiente no oye nada.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const speechSupported = () => !!SR;
 
 const SILENCE_MS = 1800;   // tras hablar, si te callas este rato, termina solo
 const WAIT_MS = 8000;      // si no dices nada en este rato, se para
 const MAX_MS = 30000;      // tope de seguridad
+const END_GRACE_MS = 900;  // si iOS no confirma que ha parado en este rato, se da por terminada
+const START_MS = 2500;     // si el micrófono no arranca en este rato, se reintenta
+
+let active = null; // solo puede haber una escucha a la vez
 
 /** Une los trozos que devuelve el reconocedor sin repetir: iOS a veces manda el texto acumulado otra vez. */
 export function joinChunks(chunks) {
@@ -22,52 +27,87 @@ export function joinChunks(chunks) {
 }
 
 export function listen({ onText, onEnd, onError }) {
-  const r = new SR();
-  r.lang = 'es-ES'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
-  let text = '', ended = false, heard = false, restarts = 0;
-  const t0 = Date.now();
-  let timer = null;
-  const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, ms); };
-  const cap = setTimeout(() => { try { r.stop(); } catch (e) {} }, MAX_MS);
+  // Si quedó una escucha anterior abierta (iOS a veces no la cierra), se corta antes de empezar otra.
+  if (active) active.abort();
 
-  r.onresult = (e) => {
-    // Se reconstruye siempre todo el texto desde el principio: así no se pierden ni se duplican palabras.
-    const chunks = [];
-    for (let i = 0; i < e.results.length; i++) chunks.push(e.results[i][0].transcript);
-    const t = joinChunks(chunks);
-    if (!t) return;
-    heard = true; text = t;
-    onText && onText(text);
-    arm(SILENCE_MS);
-  };
-  r.onerror = (e) => {
-    if (e.error === 'aborted' || (e.error === 'no-speech' && heard)) return;
-    ended = true; cleanup();
-    const msg = {
-      'not-allowed': 'Necesito permiso para el micrófono. Actívalo en Ajustes del iPhone › Safari › Micrófono',
-      'service-not-allowed': 'El dictado no funciona aquí. Usa el micrófono del teclado',
-      'no-speech': 'No te he oído. Toca el micrófono y habla cerca',
-      'audio-capture': 'No encuentro el micrófono',
-      network: 'El dictado necesita conexión a internet',
-    }[e.error] || 'No se pudo escuchar. Prueba otra vez';
-    onError && onError(msg, e.error);
-  };
-  r.onend = () => {
-    if (ended) return;
-    // iOS a veces termina al instante sin oír nada: se reintenta una vez.
-    if (!heard && restarts < 1 && Date.now() - t0 < 1500) {
-      restarts++;
-      try { r.start(); return; } catch (e) {}
+  let text = '', finished = false, heard = false, started = false, attempts = 0;
+  let r = null, silence = null, endWatch = null, startWatch = null;
+  const cap = setTimeout(() => stop(), MAX_MS);
+
+  function clearAll() { clearTimeout(silence); clearTimeout(endWatch); clearTimeout(startWatch); clearTimeout(cap); }
+  function detach(x) { if (x) x.onresult = x.onerror = x.onend = x.onstart = x.onaudiostart = null; }
+  function finish(kind, msg, code) {
+    if (finished) return; finished = true; clearAll();
+    const old = r; detach(old); try { old && old.abort(); } catch (e) {}
+    if (active === api) active = null;
+    if (kind === 'error') onError && onError(msg, code); else onEnd && onEnd(text.trim());
+  }
+  function stop() {
+    if (finished) return;
+    try { r && r.stop(); } catch (e) {}
+    // iOS a veces no llama a onend: no se espera para siempre
+    clearTimeout(endWatch); endWatch = setTimeout(() => finish('end'), END_GRACE_MS);
+  }
+  const armSilence = (ms) => { clearTimeout(silence); silence = setTimeout(stop, ms); };
+
+  function retry(rec, delay) { detach(rec); try { rec.abort(); } catch (e) {} setTimeout(() => { if (!finished) begin(); }, delay); }
+
+  function begin() {
+    attempts++;
+    const rec = new SR();
+    r = rec;
+    rec.lang = 'es-ES'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.onstart = rec.onaudiostart = () => { started = true; clearTimeout(startWatch); };
+    rec.onresult = (e) => {
+      started = true; clearTimeout(startWatch);
+      // Se reconstruye siempre todo el texto desde el principio: así no se pierden ni se duplican palabras.
+      const chunks = [];
+      for (let i = 0; i < e.results.length; i++) chunks.push(e.results[i][0].transcript);
+      const t = joinChunks(chunks);
+      if (!t) return;
+      heard = true; text = t;
+      onText && onText(text);
+      armSilence(SILENCE_MS);
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'aborted' || (e.error === 'no-speech' && heard)) return;
+      // Micrófono aún ocupado por la escucha anterior: se reintenta una vez antes de avisar
+      if (e.error === 'audio-capture' && attempts < 2) return retry(rec, 500);
+      const msg = {
+        'not-allowed': 'Necesito permiso para el micrófono. Actívalo en Ajustes del iPhone › Safari › Micrófono',
+        'service-not-allowed': 'El dictado no funciona aquí. Usa el micrófono del teclado',
+        'no-speech': 'No te he oído. Toca el micrófono y habla cerca',
+        'audio-capture': 'El micrófono está ocupado. Espera un segundo y vuelve a tocarlo',
+        network: 'El dictado necesita conexión a internet',
+      }[e.error] || 'No se pudo escuchar. Prueba otra vez';
+      finish('error', msg, e.error);
+    };
+    rec.onend = () => {
+      if (finished || rec !== r) return;
+      // Terminó solo, muy pronto y sin oír nada: se vuelve a intentar una vez (pasa en iOS)
+      if (!heard && attempts < 2 && !endWatch) return retry(rec, 250);
+      finish('end');
+    };
+    try { rec.start(); }
+    catch (e) {
+      if (attempts < 2) return retry(rec, 400);
+      return finish('error', 'No se pudo iniciar el dictado. Usa el micrófono del teclado', 'start');
     }
-    ended = true; cleanup();
-    onEnd && onEnd(text.trim());
-  };
-  function cleanup() { clearTimeout(timer); clearTimeout(cap); }
+    // Si el micrófono no llega a arrancar (escucha anterior bloqueada), se reintenta con uno nuevo
+    clearTimeout(startWatch);
+    startWatch = setTimeout(() => {
+      if (started || finished) return;
+      if (attempts < 2) retry(rec, 0);
+      else finish('error', 'El micrófono no responde. Cierra Ritmo del todo y vuelve a abrirla', 'stuck');
+    }, START_MS);
+    armSilence(WAIT_MS);
+  }
 
-  try { r.start(); arm(WAIT_MS); }
-  catch (e) { ended = true; cleanup(); onError && onError('No se pudo iniciar el dictado. Usa el micrófono del teclado', 'start'); }
-  return {
-    stop: () => { try { r.stop(); } catch (e) {} },
-    abort: () => { ended = true; cleanup(); try { r.abort(); } catch (e) {} },
+  const api = {
+    stop,
+    abort: () => { finished = true; clearAll(); detach(r); try { r && r.abort(); } catch (e) {} if (active === api) active = null; },
   };
+  active = api;
+  begin();
+  return api;
 }
