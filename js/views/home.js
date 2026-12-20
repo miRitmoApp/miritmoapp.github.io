@@ -11,6 +11,7 @@ import * as Events from '../domain/events.js';
 import { openEventForm, eventTimeLabel } from './event-sheet.js';
 import { taskRow } from './tasks.js';
 import { openSettings } from './settings.js';
+import { streakPill } from './streak.js';
 import { roomSummary } from './room.js';
 import { ritCard } from './rit.js';
 import { isMobile, isInstalled, isInAppBrowser, isIOS, isAndroid } from '../core/device.js';
@@ -34,7 +35,9 @@ export default {
       // Cabecera
       h('div', { class: 'home-head' },
         h('div', null, h('div', { class: 'eyebrow' }, longDate(now)), h('h1', { class: 'h1' }, `${greeting(now)}${name}`)),
-        h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear'))),
+        h('div', { class: 'home-actions' },
+          streakPill(),
+          h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear')))),
 
       // Progreso del día: el anillo de Ritmo
       h('button', { class: 'card hero tappable', onclick: () => ctx.go('tasks') },

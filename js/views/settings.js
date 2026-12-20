@@ -12,7 +12,7 @@ import { isIOS, isAndroid } from '../core/device.js';
 import { resetTours } from '../ui/tour.js';
 import { scheduleTour } from '../ui/tours.js';
 
-export const VERSION = '2.1.0';
+export const VERSION = '2.2.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });

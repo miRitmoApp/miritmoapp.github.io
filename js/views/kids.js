@@ -6,7 +6,7 @@ import { icon } from '../ui/icons.js';
 import { segmented } from '../ui/widgets.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
-import { DOW_SHORT, weekKey } from '../core/dates.js';
+import { DOW_SHORT, weekKey, key, addDays, fromKey, todayKey } from '../core/dates.js';
 import { albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
 import * as K from '../domain/kids.js';
@@ -191,6 +191,7 @@ function kidHome(kid, ctx) {
         h('div', { class: 'kid-level' }, h('span', null, lvl.emoji), h('span', null, lvl.name))),
       h('div', { class: 'kid-stars', 'aria-label': `${kid.stars} estrellas` }, h('span', { class: 'kid-stars-n num' }, kid.stars), h('span', { class: 'kid-stars-ico' }, '⭐'))),
     chispaCard(kid),
+    streakCard(kid),
     prizeCard(kid),
     lvl.next ? h('div', { class: 'kid-next' },
       h('div', { class: 'kid-next-bar' }, h('div', { style: { width: `${Math.round(lvl.progress * 100)}%` } })),
@@ -287,13 +288,99 @@ function missionTile(m) {
   const done = K.isDone(m);
   const tile = h('button', { class: `mission ${done ? 'is-done' : ''}`, 'aria-pressed': String(done), onclick: () => {
     const delta = K.toggle(m);
-    if (delta > 0) { haptic(18); burst(tile, `+${delta} ⭐`); afterWin(m); }
+    const ev = K.takeStreakEvent();
+    if (delta > 0) { haptic(18); burst(tile, `+${delta} ⭐`); if (ev && ev.type === 'lit') streakPop(ev); else afterWin(m); }
     else haptic(8);
+    if (ev && ev.type === 'off') setTimeout(() => toast('🔥 La llama de hoy se ha apagado. ¡Vuelve a hacerla y se enciende!'), 200);
   } },
     h('span', { class: 'mission-emoji', 'aria-hidden': 'true' }, m.emoji),
     h('span', { class: 'mission-title' }, m.title),
     h('span', { class: 'mission-end' }, done ? h('span', { class: 'mission-check' }, icon('check')) : h('span', { class: 'mission-stars' }, `+${m.stars} ⭐`)));
   return tile;
+}
+
+/* ---------- Racha 🔥 ---------- */
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/** La tarjeta de la racha: la llama, cómo va hoy, la semana y el próximo premio. */
+function streakCard(kid) {
+  const r = K.streakOf(kid.id);
+  if (!r.total) return null;
+  const today = todayKey();
+  const mon = fromKey(weekKey());
+  const week = DOW_SHORT.map((d, i) => {
+    const k = key(addDays(mon, i));
+    const lit = r.days.includes(k);
+    return h('span', { class: `sk-day ${lit ? 'lit' : ''} ${k === today ? 'today' : ''} ${k > today ? 'future' : ''}` },
+      h('span', { class: 'sk-day-dot', 'aria-hidden': 'true' }, lit ? '🔥' : ''), h('span', { class: 'sk-day-l' }, d));
+  });
+  const head = r.litToday
+    ? ['¡Hoy ya está encendida!', 'Mañana vuelve para que siga creciendo']
+    : r.count
+      ? [`Te ${r.left === 1 ? 'falta 1 misión' : `faltan ${r.left} misiones`} para encenderla hoy`, r.shieldsNeeded ? `Ayer se te olvidó: un escudo 🛡️ salvará tu racha` : '¡No dejes que se apague!']
+      : [`Haz ${r.need} de tus ${r.total} misiones de hoy`, '…y enciendes tu primera llama'];
+  const toNext = r.next.at - r.count;
+  return h('button', { class: `card streak-card ${r.litToday ? 'is-lit' : ''} ${r.count ? '' : 'is-zero'}`, 'aria-label': `Racha de ${plural(r.count, 'día', 'días')}`, onclick: () => { haptic(); openStreak(kid.id); } },
+    h('div', { class: 'sk-top' },
+      h('div', { class: 'sk-flame', 'aria-hidden': 'true' }, h('span', { class: 'sk-flame-emoji' }, '🔥'), h('span', { class: 'sk-flame-n num' }, r.count)),
+      h('div', { class: 'sk-main' },
+        h('div', { class: 'sk-title' }, r.count ? `Racha de ${plural(r.count, 'día', 'días')}` : 'Tu racha'),
+        h('div', { class: 'sk-sub' }, head[0]),
+        r.litToday ? h('div', { class: 'sk-sub2' }, head[1]) : h('div', { class: 'sk-bar' }, h('div', { style: { width: `${Math.min(100, Math.round((r.done / r.need) * 100))}%` } }))),
+      r.shields ? h('div', { class: 'sk-shields', 'aria-label': `${plural(r.shields, 'escudo', 'escudos')}` }, h('span', null, '🛡️'), h('span', { class: 'num' }, r.shields)) : null),
+    h('div', { class: 'sk-week' }, ...week),
+    h('div', { class: 'sk-next' }, h('span', { class: 'sk-next-gift' }, r.next.avatar || '🎁'),
+      h('span', null, `A los ${r.next.at} días: `, h('b', null, K.rewardText(r.next))),
+      h('span', { class: 'sk-next-left num' }, toNext === 1 ? '¡mañana!' : `faltan ${toNext}`)));
+}
+
+/** Hoja con la explicación y el camino de premios. */
+function openStreak(kidId) {
+  const kid = K.kidById(kidId); if (!kid) return;
+  const r = K.streakOf(kidId);
+  const road = [...K.STREAK_REWARDS, { at: 40, stars: 10, shields: 1 }].map((x) => {
+    const got = r.count >= x.at;
+    return h('div', { class: `sk-road-row ${got ? 'got' : ''} ${x.at === r.next.at ? 'next' : ''}` },
+      h('span', { class: 'sk-road-at num' }, x.at),
+      h('span', { class: 'sk-road-main' }, h('span', { class: 'sk-road-t' }, x.at === 40 ? 'Y cada 10 días más' : `${x.at} días seguidos`), h('span', { class: 'sk-road-s' }, K.rewardText(x))),
+      h('span', { class: 'sk-road-end' }, got ? '✅' : x.avatar || (x.shields && !x.stars ? '🛡️' : '⭐')));
+  });
+  openSheet({ title: 'Tu racha', body: h('div', { class: 'sk-sheet' },
+    h('div', { class: `sk-big ${r.litToday ? 'is-lit' : ''}` }, h('span', { class: 'sk-big-emoji' }, '🔥'), h('span', { class: 'sk-big-n num' }, r.count)),
+    h('div', { class: 'sk-big-t' }, r.count ? `¡${plural(r.count, 'día', 'días')} seguidos!` : 'Enciende tu primera llama'),
+    h('div', { class: 'sk-stats' },
+      h('div', null, h('b', { class: 'num' }, r.best), h('span', null, 'Tu récord')),
+      h('div', null, h('b', { class: 'num' }, r.shields), h('span', null, 'Escudos 🛡️')),
+      h('div', null, h('b', { class: 'num' }, `${r.done}/${r.need}`), h('span', null, 'Hoy'))),
+    h('div', { class: 'sk-how' },
+      h('div', null, h('span', null, '🔥'), h('span', null, `Cada día, haz al menos ${r.need} de tus ${r.total} misiones y tu llama crece.`)),
+      h('div', null, h('span', null, '🛡️'), h('span', null, 'Si un día se te olvida, un escudo salva tu racha. Sin escudos, empieza de nuevo.')),
+      h('div', null, h('span', null, '🎁'), h('span', null, 'Cuantos más días seguidos, mejores premios: estrellas, escudos y avatares que solo se ganan así.'))),
+    h('div', { class: 'section-title' }, 'Premios de racha'),
+    h('div', { class: 'sk-road' }, ...road)) });
+}
+
+/** Celebración al encender la llama del día. */
+function streakPop(ev) {
+  const kid = K.kidById(ev.kidId);
+  const rw = ev.reward;
+  const n = h('span', { class: 'sk-pop-n num' }, String(Math.max(0, ev.count - 1)));
+  const pop = h('div', { class: 'sk-pop', role: 'status' },
+    h('div', { class: 'sk-pop-card' },
+      h('div', { class: 'sk-pop-flame' }, h('span', { class: 'sk-pop-emoji', 'aria-hidden': 'true' }, '🔥'), n),
+      h('div', { class: 'sk-pop-t' }, ev.count === 1 ? (ev.restarted ? '¡Nueva racha!' : '¡Primera llama!') : `¡${ev.count} días seguidos!`),
+      h('div', { class: 'sk-pop-s' }, ev.used ? `Un escudo 🛡️ ha salvado tu racha` : ev.count === 1 ? 'Vuelve mañana y haz que crezca' : '¡Tu llama sigue creciendo!'),
+      rw ? h('div', { class: 'sk-pop-reward' }, h('span', null, '🎁 Premio'), h('b', null, K.rewardText(rw))) : null,
+      h('div', { class: 'sk-pop-tap' }, 'Toca para seguir')));
+  const close = () => { pop.classList.add('out'); setTimeout(() => pop.remove(), 300); };
+  pop.addEventListener('click', close);
+  document.body.append(pop);
+  haptic(30);
+  setTimeout(() => { n.textContent = String(ev.count); n.classList.add('bump'); haptic(12); }, 650);
+  setTimeout(() => confetti(['🔥', '⭐', '✨', '🎉']), 700);
+  setTimeout(() => { if (pop.isConnected) close(); }, rw ? 5200 : 3400);
+  if (pet) pet.cheer(rw && rw.avatar ? `¡Avatar nuevo ${rw.avatar}! Toca tu avatar para ponértelo` : ev.count === 1 ? '¡Llama encendida! 🔥' : `¡${ev.count} días! ¡Eres imparable! 🔥`);
+  if (rw && rw.avatar && kid) setTimeout(() => toast(`🎁 ¡Avatar de racha ${rw.avatar}! Toca tu avatar`, { action: 'Ver', onAction: () => openAvatars(kid.id) }), 1200);
 }
 
 /* ---------- Chispa, la mascota ---------- */
@@ -318,6 +405,9 @@ function chispaLines(kid) {
   }
   if (toPrize != null && toPrize > 0) lines.push(`¡Solo te ${toPrize === 1 ? 'falta 1 estrella' : `faltan ${toPrize} estrellas`} para ${p.title}!`);
   if (toPrize === 0 && p.title) lines.push(`¡Ya tienes tu premio: ${p.title}! Díselo a tus padres 🎁`);
+  const sk = K.streakOf(kid.id);
+  if (sk.total && !sk.litToday && sk.count) lines.splice(1, 0, `¡Tu racha de ${sk.count} ${sk.count === 1 ? 'día' : 'días'} 🔥 te espera! ${sk.left === 1 ? 'Solo 1 misión más' : `Haz ${sk.left} misiones más`}`);
+  if (sk.litToday && sk.count > 1) lines.push(`¡Llevas ${sk.count} días seguidos! 🔥`);
   if (next) lines.push(`Con ${next.at} ⭐ desbloqueas ${next.list.join(' ')}. ¡Te faltan ${next.at - kid.earned}!`);
   lines.push('¿Sabías que un cuarto ordenado ayuda a encontrar tus juguetes?', 'Si me tocas, salto 🤸');
   return lines;
@@ -352,9 +442,8 @@ function burst(from, text) {
   setTimeout(() => el.remove(), 1000);
 }
 
-function confetti() {
+function confetti(bits = ['⭐', '🎉', '✨', '🌟', '🎈']) {
   const box = h('div', { class: 'confetti', 'aria-hidden': 'true' });
-  const bits = ['⭐', '🎉', '✨', '🌟', '🎈'];
   for (let i = 0; i < 34; i++) {
     const s = h('span', { style: { left: `${Math.random() * 100}%`, animationDelay: `${Math.random() * 0.35}s`, animationDuration: `${1.4 + Math.random() * 0.9}s`, fontSize: `${16 + Math.random() * 16}px`, '--drift': `${(Math.random() - 0.5) * 120}px`, '--spin': `${(Math.random() - 0.5) * 720}deg` } }, bits[i % bits.length]);
     box.append(s);
@@ -380,9 +469,12 @@ async function savePhoto(file, { kidId, stage }) {
 
 /* ---------- Perfil ---------- */
 /** Rejilla de avatares: los bloqueados muestran cuántas estrellas faltan. */
-function avatarGrid(earned, current, onPick) {
+function avatarGrid(earned, current, onPick, got = []) {
   const grid = h('div', { class: 'avatar-grid' });
-  const draw = () => fill(grid, ...K.avatarsFor(earned).map(({ a, at, open }) => open || a === current
+  const draw = () => fill(grid, ...K.avatarsFor(earned, got).map(({ a, at, open, streak }) => streak && !open && a !== current
+    ? h('button', { class: 'avatar-opt is-locked is-streak', 'aria-label': `Bloqueado: racha de ${at} días`, onclick: () => { haptic(6); toast(`Se gana con una racha de ${at} días 🔥`); } },
+      h('span', { class: 'avatar-lock-emoji', 'aria-hidden': 'true' }, a), h('span', { class: 'avatar-lock-at num' }, `🔥${at}`))
+    : open || a === current
     ? h('button', { class: 'avatar-opt', 'aria-pressed': String(a === current), 'aria-label': a, onclick: () => { current = a; haptic(); onPick(a); draw(); } }, a)
     : h('button', { class: 'avatar-opt is-locked', 'aria-label': `Bloqueado: ${at} estrellas`, onclick: () => { haptic(6); toast(`Se desbloquea con ${at} ⭐ ganadas`); } },
       h('span', { class: 'avatar-lock-emoji', 'aria-hidden': 'true' }, a), h('span', { class: 'avatar-lock-at num' }, `${at}⭐`))));
@@ -403,7 +495,7 @@ function openAvatars(kidId) {
         h('div', { class: 'kid-next-bar' }, h('div', { style: { width: `${Math.min(100, Math.round((kid.earned / next.at) * 100))}%` } })),
         h('div', { class: 'avatar-next-s' }, `Te ${next.at - kid.earned === 1 ? 'falta' : 'faltan'} ${next.at - kid.earned} ⭐`))]
       : [h('div', { class: 'avatar-next-icons' }, h('span', null, '🏆')), h('div', { class: 'avatar-next-main' }, h('div', { class: 'avatar-next-t' }, '¡Los tienes todos!'), h('div', { class: 'avatar-next-s' }, 'Eres una leyenda del orden.'))]);
-  const grid = avatarGrid(kid.earned, kid.avatar, (a) => { K.saveKid(kid.id, { avatar: a }); setTimeout(() => sh.close(), 220); });
+  const grid = avatarGrid(kid.earned, kid.avatar, (a) => { K.saveKid(kid.id, { avatar: a }); setTimeout(() => sh.close(), 220); }, kid.streakAvatars || []);
   const sh = openSheet({ title: 'Elige tu avatar', body: [head, grid] });
 }
 
@@ -422,7 +514,7 @@ function openKidForm(kid) {
   const name = h('input', { class: 'input input-xl', placeholder: 'Su nombre', value: st.name, maxlength: 20, enterkeyhint: 'done', autocapitalize: 'words',
     oninput: (e) => { st.name = e.target.value; save.disabled = !valid(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } } });
-  const grid = avatarGrid(kid ? kid.earned : 0, st.avatar, (a) => { st.avatar = a; });
+  const grid = avatarGrid(kid ? kid.earned : 0, st.avatar, (a) => { st.avatar = a; }, (kid && kid.streakAvatars) || []);
   save.disabled = !valid();
   save.onclick = async () => {
     if (!valid()) return;

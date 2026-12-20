@@ -15,6 +15,7 @@ import kids from './views/kids.js';
 import { prune as pruneKids, isLocked as isKidsLocked } from './domain/kids.js';
 import { stopTour } from './ui/tour.js';
 import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
+import { announceCheckIn } from './views/streak.js';
 
 // Para añadir una sección nueva: crea su archivo en /views y añádela aquí.
 const VIEWS = [home, calendar, tasks, money, room, kids]; // las que tienen hidden: true no salen en la barra
@@ -104,6 +105,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (autoRenew()) return; // el permiso de Google caducó: se renueva y vuelve solo
   if (new Date().toDateString() !== lastDay) { lastDay = new Date().toDateString(); }
+  if (!isKidsLocked()) announceCheckIn(); // racha 🔥: cuenta el día si es la primera vez que entras hoy
   current && current.onResume ? current.onResume(ctx) : render(false);
 });
 
@@ -118,6 +120,7 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 
 buildTabs();
 applyTheme();
+if (!isKidsLocked()) announceCheckIn(); // racha 🔥 del día
 prune();
 pruneKids();
 // Vista inicial: modo niños si se cerró ahí; si no, la de un enlace antiguo con #, la de antes de ir a Google o la que había
