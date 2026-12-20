@@ -36,6 +36,8 @@ const defaults = () => ({
   // steps: { id, title, hint } · ideas (tareas y compras): { id, stepId, title, note, type:'order'|'deco'|'buy', price, store, link, optional, done, doneAt, expenseId, createdAt }
   // photos: { id, caption, stage:'before'|'after', zone, createdAt, w, h }
   room: { photos: [], ideas: [], steps: [], planId: null, planDismissed: false },
+  // Modo niños (ver domain/kids.js): perfiles, misiones con estrellas y fotos del cuarto.
+  kids: { list: [], missions: [], log: {}, photos: [], active: null },
 });
 
 let state = load();
@@ -53,7 +55,7 @@ function load() {
 function migrate(raw) {
   const d = defaults();
   // Rellena cualquier campo nuevo que añadamos en futuras versiones sin perder lo guardado.
-  const merged = { ...d, ...raw, settings: { ...d.settings, ...(raw.settings || {}) }, room: { ...d.room, ...(raw.room || {}) } };
+  const merged = { ...d, ...raw, settings: { ...d.settings, ...(raw.settings || {}) }, room: { ...d.room, ...(raw.room || {}) }, kids: { ...d.kids, ...(raw.kids || {}) } };
   merged.schema = SCHEMA;
   return merged;
 }

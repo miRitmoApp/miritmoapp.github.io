@@ -64,7 +64,7 @@ export default {
     else if (tab === 'buy') ctx.setFab(picker, fab('Compra', () => openItemForm(null, { type: 'buy' })));
     else ctx.setFab(picker, hasPlan ? fab('Añadir', () => openItemForm()) : null);
     return h('div', null,
-      pageHead({ title: 'Mi habitación' }),
+      pageHead({ title: 'Mi habitación', actions: h('button', { class: 'kids-pill', onclick: () => { haptic(); ctx.go('kids'); } }, h('span', { 'aria-hidden': 'true' }, '🧸'), 'Niños') }),
       segmented([{ value: 'plan', label: 'Plan' }, { value: 'buy', label: 'Compras' }, { value: 'photos', label: 'Fotos' }], tab, (v) => { tab = v; ctx.rerender(); }),
       h('div', { class: ctx.first ? 'stagger' : 'fade-in' }, ...(tab === 'plan' ? plan() : tab === 'buy' ? shopping() : photos())));
   },

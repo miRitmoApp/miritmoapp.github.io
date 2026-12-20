@@ -50,6 +50,7 @@ export default {
       agendaCard(ctx, now),
       tasksCard(ctx, pending, total),
       roomCard(ctx),
+      kidsCard(ctx),
       chargesCard(ctx));
   },
 };
@@ -98,6 +99,17 @@ function roomCard(ctx) {
     h('div', { class: 'row-main' },
       h('div', { class: 'card-title' }, 'Tu habitación', h('span', { class: 'num', style: { fontWeight: 500 } }, `· ${r.done} de ${r.total}`)),
       h('div', { class: 'room-mini-next' }, r.next.title)),
+    icon('right', 'hero-chev'));
+}
+
+function kidsCard(ctx) {
+  const list = get().kids.list;
+  if (!list.length) return null;
+  return h('button', { class: 'card room-mini tappable', onclick: () => ctx.go('kids') },
+    h('div', { class: 'kids-mini-av', 'aria-hidden': 'true' }, ...list.slice(0, 3).map((k) => h('span', null, k.avatar))),
+    h('div', { class: 'row-main' },
+      h('div', { class: 'card-title' }, 'Modo niños'),
+      h('div', { class: 'room-mini-next' }, list.map((k) => `${k.name} ${k.stars} ⭐`).join(' · '))),
     icon('right', 'hero-chev'));
 }
 

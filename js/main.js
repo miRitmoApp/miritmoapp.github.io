@@ -11,9 +11,11 @@ import calendar from './views/calendar.js';
 import tasks from './views/tasks.js';
 import money from './views/money.js';
 import room from './views/room.js';
+import kids from './views/kids.js';
+import { prune as pruneKids } from './domain/kids.js';
 
 // Para añadir una sección nueva: crea su archivo en /views y añádela aquí.
-const VIEWS = [home, calendar, tasks, money, room];
+const VIEWS = [home, calendar, tasks, money, room, kids]; // las que tienen hidden: true no salen en la barra
 const viewEl = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
 const topbar = document.getElementById('topbar');
@@ -32,7 +34,7 @@ const ctx = {
 };
 
 function buildTabs() {
-  VIEWS.forEach((v) => tabbar.append(h('button', {
+  VIEWS.filter((v) => !v.hidden).forEach((v) => tabbar.append(h('button', {
     class: 'tab', dataset: { id: v.id }, 'aria-label': v.label,
     onclick: () => { haptic(); if (current && current.id === v.id) window.scrollTo({ top: 0, behavior: 'smooth' }); else navigate(v.id); },
   }, icon(v.icon), h('span', null, v.label))));
@@ -40,7 +42,7 @@ function buildTabs() {
 
 function navigate(id, params = {}, { replace = false } = {}) {
   const v = VIEWS.find((x) => x.id === id) || home;
-  if (current) scrollPos[current.id] = window.scrollY;
+  if (current) { scrollPos[current.id] = window.scrollY; if (current !== v && current.onLeave) current.onLeave(); }
   current = v; ctx.params = params;
   [...tabbar.children].forEach((b) => (b.dataset.id === v.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   const url = id === 'home' ? location.pathname : `#${id}`;
@@ -101,6 +103,7 @@ if (!g) autoRenew();
 buildTabs();
 applyTheme();
 prune();
+pruneKids();
 navigate(location.hash.slice(1) || 'home', {}, { replace: true });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

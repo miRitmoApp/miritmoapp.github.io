@@ -1,0 +1,157 @@
+/* =========================================================
+   MODO NIÑOS: más grande, más redondo, con emojis.
+   Sigue siendo blanco y negro: el color lo ponen los emojis.
+   ========================================================= */
+body.kids-mode .tabbar { transform: translateY(110%); visibility: hidden; pointer-events: none; transition: transform var(--t-slow) var(--ease), visibility 0s var(--t-slow); }
+.tabbar { transition: transform var(--t-slow) var(--ease), visibility 0s; }
+body.kids-mode .topbar { display: none; }
+body.kids-mode .view { padding-bottom: calc(var(--safe-bottom) + 48px); }
+
+.kids { --kr: 24px; }
+.kids-top { display: flex; justify-content: space-between; align-items: center; margin: 4px -4px 14px; }
+
+/* Mantener pulsado */
+.hold-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border-radius: var(--r-full); background: var(--surface); color: var(--text-2); font-size: 15px; font-weight: 600; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.hold-btn svg { width: 18px; height: 18px; position: relative; }
+.hold-btn span:not(.hold-fill) { position: relative; }
+.hold-fill { position: absolute; inset: 0; background: var(--ink); opacity: .14; transform: scaleX(0); transform-origin: left; }
+.hold-btn.holding .hold-fill { transform: scaleX(1); transition: transform .9s linear; }
+
+/* Bienvenida */
+.kids-welcome { text-align: center; padding: 8px 4px 0; }
+.kids-hero-emoji { display: flex; justify-content: center; gap: 4px; font-size: 54px; line-height: 1; margin: 18px 0 18px; }
+.kids-hero-emoji span { display: inline-block; animation: bob 2.6s ease-in-out infinite; }
+.kids-hero-emoji span:nth-child(2) { animation-delay: .3s; font-size: 64px; margin-top: -10px; }
+.kids-hero-emoji span:nth-child(3) { animation-delay: .6s; }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+.kids-title { font-size: 34px; font-weight: 800; letter-spacing: -.035em; }
+.kids-lead { font-size: 17px; line-height: 1.45; color: var(--text-2); margin: 10px auto 22px; max-width: 330px; }
+.kids-how { display: grid; gap: 8px; text-align: left; margin-bottom: 24px; }
+.kids-how-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--surface); font-size: 16px; font-weight: 600; }
+.kids-how-emoji { font-size: 26px; width: 32px; text-align: center; }
+.kids-cta { height: 56px; font-size: 18px; border-radius: var(--r-full); }
+
+/* Selector de niños */
+.kid-switch { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(var(--pad) * -1) 14px; padding: 0 var(--pad); scrollbar-width: none; }
+.kid-switch::-webkit-scrollbar { display: none; }
+.kid-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 6px; border-radius: var(--r-full); background: var(--surface); font-weight: 600; font-size: 15px; transition: background var(--t), color var(--t); }
+.kid-chip-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: var(--elevated); }
+.kid-chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+
+/* Cabecera del niño */
+.kid-hero { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 18px; border-radius: var(--r-xl); background: var(--surface); }
+.kid-avatar { width: 68px; height: 68px; border-radius: 50%; background: var(--elevated); display: grid; place-items: center; font-size: 42px; line-height: 1; box-shadow: 0 0 0 .5px var(--line-strong); }
+.kid-avatar.sm { width: 44px; height: 44px; font-size: 26px; flex: none; }
+.kid-hello { font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere; }
+.kid-level { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px 4px 8px; border-radius: var(--r-full); background: var(--elevated); font-size: 13px; font-weight: 700; }
+.kid-stars { display: flex; flex-direction: column; align-items: center; min-width: 58px; }
+.kid-stars-n { font-family: var(--font-num); font-size: 34px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.kid-stars-ico { font-size: 20px; margin-top: 2px; }
+
+/* Premio */
+.prize-card { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 16px 18px; border-radius: var(--r-xl); background: var(--ink); color: var(--on-ink); }
+.prize-card.is-empty { background: transparent; color: var(--text); border: 1.5px dashed var(--line-strong); }
+.prize-emoji { font-size: 34px; line-height: 1; }
+.prize-card.is-got .prize-emoji { animation: wiggle 1.2s ease-in-out infinite; }
+@keyframes wiggle { 25% { transform: rotate(-10deg) scale(1.08); } 75% { transform: rotate(10deg) scale(1.08); } }
+.prize-main { flex: 1; min-width: 0; }
+.prize-title { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.prize-sub { font-size: 14px; opacity: .7; margin-top: 4px; }
+.prize-bar { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--on-ink) 18%, transparent); margin-top: 10px; overflow: hidden; }
+.prize-bar div { height: 100%; border-radius: 5px; background: var(--on-ink); transition: width .6s var(--ease-out); }
+
+/* Siguiente nivel */
+.kid-next { margin: 14px 4px 18px; }
+.kid-next-bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.kid-next-bar div { height: 100%; background: var(--text); border-radius: 3px; transition: width .6s var(--ease-out); }
+.kid-next-text { font-size: 14px; color: var(--text-2); margin-top: 8px; font-weight: 500; }
+.kids > .kid-next-text { margin: 14px 4px 18px; }
+.kids .segmented { margin-bottom: 16px; }
+.kids .segmented button { font-size: 15px; }
+
+/* Progreso de misiones */
+.mission-progress { display: flex; align-items: center; gap: 12px; margin: 4px 2px 14px; }
+.mission-progress-bar { flex: 1; height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.mission-progress-bar div { height: 100%; border-radius: 6px; background: var(--text); transition: width .5s var(--spring); }
+.mission-progress-text { font-size: 15px; font-weight: 700; }
+
+/* Zonas y misiones */
+.zone { margin-bottom: 18px; }
+.zone-head { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--text-2); margin: 0 4px 8px; text-transform: uppercase; letter-spacing: .04em; }
+.zone-head span:first-child { font-size: 18px; }
+.missions { display: grid; gap: 10px; }
+.mission { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 14px 10px 10px; border-radius: var(--kr); background: var(--surface); text-align: left; transition: transform var(--t-fast) var(--ease), background var(--t), opacity var(--t); -webkit-user-select: none; user-select: none; }
+.mission:active { transform: scale(.97); }
+.mission-emoji { width: 52px; height: 52px; border-radius: 16px; background: var(--elevated); display: grid; place-items: center; font-size: 28px; line-height: 1; transition: transform var(--t) var(--spring); }
+.mission-title { font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+.mission-stars { font-size: 14px; font-weight: 700; padding: 6px 10px; border-radius: var(--r-full); background: var(--elevated); white-space: nowrap; }
+.mission-check { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; animation: pop .45s var(--spring); }
+.mission-check svg { width: 20px; height: 20px; }
+.mission.is-done { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+.mission.is-done .mission-title { color: var(--text-3); text-decoration: line-through; text-decoration-thickness: 2px; }
+.mission.is-done .mission-emoji { transform: scale(.9); opacity: .6; }
+
+/* Celebraciones */
+.kid-win { text-align: center; padding: 22px 18px; margin-bottom: 18px; border-radius: var(--r-xl); background: var(--surface); animation: rise .5s var(--spring) both; }
+.kid-win.small { padding: 16px; }
+.kid-win-emoji, .kid-empty-emoji { font-size: 48px; line-height: 1; margin-bottom: 8px; }
+.kid-win-title { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.kid-win p, .kid-empty p { font-size: 15px; color: var(--text-2); margin: 6px 0 0; line-height: 1.4; }
+.kid-win .btn { margin-top: 14px; }
+.kid-empty { text-align: center; padding: 36px 18px; }
+.star-burst { position: fixed; z-index: 100; font-size: 22px; font-weight: 800; pointer-events: none; animation: burstUp 1s var(--ease-out) forwards; color: var(--text); text-shadow: 0 1px 0 var(--bg); }
+@keyframes burstUp { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 20% { opacity: 1; transform: translateY(-6px) scale(1.15); } 100% { opacity: 0; transform: translateY(-56px) scale(1); } }
+.confetti { position: fixed; inset: 0; z-index: 100; pointer-events: none; overflow: hidden; }
+.confetti span { position: absolute; top: -40px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translate(var(--drift), 110vh) rotate(var(--spin)); } }
+
+/* Fotos del niño */
+.kid-photos { display: grid; gap: 8px; margin-bottom: 16px; }
+.kid-photos.two { grid-template-columns: 1fr 1fr; }
+.kid-photo { position: relative; margin: 0; border-radius: var(--kr); overflow: hidden; background: var(--surface); aspect-ratio: 4 / 3; }
+.kid-photos.two .kid-photo { aspect-ratio: 3 / 4; }
+.kid-photo img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--t); }
+.kid-photo img.loaded { opacity: 1; }
+.kid-photo figcaption { position: absolute; left: 10px; bottom: 10px; padding: 5px 10px; border-radius: var(--r-full); background: rgba(0,0,0,.6); color: #fff; font-size: 13px; font-weight: 700; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* Entradas */
+.kids-pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; border-radius: var(--r-full); background: var(--surface); font-size: 15px; font-weight: 600; margin-right: 8px; }
+.kids-pill span { font-size: 18px; }
+.kids-pill:active { transform: scale(.95); }
+.kids-mini-av { display: flex; width: 40px; justify-content: center; font-size: 26px; }
+.kids-mini-av span + span { margin-left: -14px; }
+
+/* Zona de padres */
+.parents .section-title { margin-top: 22px; }
+.parent-kid { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: var(--r-lg); background: var(--surface); text-align: left; }
+.parent-kid-main { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.parent-kid svg { width: 18px; height: 18px; color: var(--text-3); }
+.parent-card { padding: 16px; }
+.parent-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 15px; font-weight: 500; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--surface); border-radius: var(--r-full); padding: 3px; }
+.parent-card .stepper { background: var(--elevated); }
+.stepper-b { width: 36px; height: 36px; border-radius: 50%; font-size: 20px; font-weight: 600; display: grid; place-items: center; background: var(--elevated); }
+.parent-card .stepper-b { background: var(--surface); }
+.stepper-b:disabled { opacity: .35; }
+.stepper-v { min-width: 58px; text-align: center; font-weight: 700; font-size: 15px; }
+.emoji-ico { font-size: 22px; }
+.add-row .row-title { color: var(--text-2); }
+.parent-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.photo-slot { display: flex; flex-direction: column; gap: 4px; }
+.photo-slot-btn { position: relative; aspect-ratio: 1; border-radius: var(--r-lg); background: var(--surface); overflow: hidden; display: grid; place-items: center; border: 1.5px dashed var(--line-strong); }
+.photo-slot-btn.has { border: 0; }
+.photo-slot-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-slot-plus svg { width: 28px; height: 28px; color: var(--text-2); }
+.photo-slot-label { position: absolute; left: 8px; right: 8px; bottom: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); text-align: center; }
+.photo-slot-btn.has .photo-slot-label { color: #fff; background: rgba(0,0,0,.55); border-radius: var(--r-full); padding: 4px 8px; left: 8px; right: auto; }
+.photo-slot-del { align-self: flex-start; padding: 4px; font-size: 14px; }
+.mission-form-head { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 10px; margin-bottom: 18px; }
+.mission-form-emoji { width: 56px; height: 56px; border-radius: 16px; background: var(--surface); display: grid; place-items: center; font-size: 30px; }
+.avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.avatar-opt { aspect-ratio: 1; border-radius: 18px; background: var(--surface); font-size: 30px; display: grid; place-items: center; transition: transform var(--t) var(--spring), box-shadow var(--t); }
+.avatar-opt[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--text); transform: scale(1.06); background: var(--elevated); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kids-hero-emoji span, .prize-card.is-got .prize-emoji { animation: none; }
+  .confetti { display: none; }
+}

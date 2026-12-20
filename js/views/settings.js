@@ -9,7 +9,7 @@ import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
 
-export const VERSION = '1.4.2';
+export const VERSION = '1.5.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -141,7 +141,7 @@ async function doExport() {
 export async function exportWithPhotos() {
   const { getBlob } = await import('../core/db.js');
   const media = {};
-  for (const p of get().room.photos) {
+  for (const p of [...get().room.photos, ...(get().kids ? get().kids.photos : [])]) {
     const b = await getBlob(p.id).catch(() => null);
     if (b) media[p.id] = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
   }
@@ -173,7 +173,7 @@ function doImport() {
 async function doReset(s) {
   if (!(await confirmSheet({ title: '¿Borrar todos los datos?', message: 'Tareas, gastos, suscripciones e ideas. Esto no se puede deshacer. Las fotos también se borrarán.', confirmLabel: 'Borrar todo' }))) return;
   const { deleteBlob } = await import('../core/db.js');
-  get().room.photos.forEach((p) => deleteBlob(p.id));
+  [...get().room.photos, ...get().kids.photos].forEach((p) => deleteBlob(p.id));
   resetAll(); s.close(); toast('Todo borrado');
 }
 
