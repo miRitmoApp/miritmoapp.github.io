@@ -8,6 +8,8 @@ import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { todayKey, key, fromKey, addDays, relDay, dayShortMonth, longDate, DOW_SHORT } from '../core/dates.js';
 import * as Tasks from '../domain/tasks.js';
+import { speechSupported, listen } from '../services/speech.js';
+import { parseTask } from '../services/nlp.js';
 
 let tab = 'today';
 let showDone = true;
@@ -16,7 +18,7 @@ export default {
   id: 'tasks', label: 'Tareas', icon: 'tasks', title: 'Tareas',
   render(ctx) {
     if (ctx.params.tab) { tab = ctx.params.tab; ctx.params.tab = null; }
-    ctx.setFab(fab('Nueva tarea', () => openTaskForm({ preset: tab === 'routines' ? 'routine' : null })));
+    ctx.setFab(fab('Nueva tarea', () => openTaskForm({ preset: tab === 'routines' ? 'routine' : null })), fab(null, () => openTaskForm({ dictate: true }), 'mic', 'fab-2 round dictate-fab'));
     return h('div', null,
       pageHead({ eyebrow: longDate(new Date()), title: 'Tareas' }),
       segmented([{ value: 'today', label: 'Hoy' }, { value: 'upcoming', label: 'Próximas' }, { value: 'routines', label: 'Rutinas' }], tab, (v) => { tab = v; ctx.rerender(); }),
@@ -93,7 +95,7 @@ function deleteWithUndo(t) {
 }
 
 /** Formulario de tarea: crear o editar. */
-export function openTaskForm({ task, preset, date } = {}) {
+export function openTaskForm({ task, preset, date, dictate } = {}) {
   const t = task || {};
   const st = {
     title: t.title || '', note: t.note || '',
@@ -102,9 +104,15 @@ export function openTaskForm({ task, preset, date } = {}) {
     repeat: t.repeat && t.repeat.type !== 'none' ? t.repeat.type : preset === 'routine' ? 'daily' : 'none',
     days: (t.repeat && t.repeat.days && t.repeat.days.length ? [...t.repeat.days] : [1, 2, 3, 4, 5]),
   };
+  // smart: el texto viene dictado, así que se entiende "mañana", "todos los lunes"… al terminar
+  let smart = false, rec = null;
   const title = h('input', { class: 'input input-xl', placeholder: '¿Qué tienes que hacer?', value: st.title, enterkeyhint: 'done',
     oninput: (e) => { st.title = e.target.value; saveBtn.disabled = !st.title.trim(); },
-    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } } });
+    onblur: () => { if (smart && !rec) understand(); },
+    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); if (smart) understand(); save(); } } });
+  const mic = h('button', { class: 'task-mic', type: 'button', 'aria-label': 'Dictar la tarea', onclick: () => toggleMic() }, icon('mic'));
+  const heard = h('div', { class: 'task-heard', 'aria-live': 'polite' });
+  const titleRow = h('div', { class: 'task-title-row' }, title, task ? null : mic);
   const note = h('textarea', { class: 'textarea', placeholder: 'Nota (opcional)', rows: 2, value: st.note, oninput: (e) => (st.note = e.target.value) });
 
   const whenBox = h('div');
@@ -134,10 +142,55 @@ export function openTaskForm({ task, preset, date } = {}) {
     s.close(); deleteWithUndo(task);
   } }, 'Borrar tarea'));
 
-  const s = openSheet({ title: task ? 'Editar tarea' : preset === 'routine' ? 'Nueva rutina' : 'Nueva tarea', body: [h('div', { style: { marginBottom: '20px' } }, title), whenBox, repeatBox, note], foot });
-  if (!task) setTimeout(() => title.focus(), 420);
+  const s = openSheet({ title: task ? 'Editar tarea' : preset === 'routine' ? 'Nueva rutina' : 'Nueva tarea', body: [h('div', { style: { marginBottom: '20px' } }, titleRow, heard), whenBox, repeatBox, note], foot, onClose: () => rec && rec.abort() });
+  if (dictate) setTimeout(() => toggleMic(), 450);
+  else if (!task) setTimeout(() => title.focus(), 420);
+
+  function say(text, kind = '') { heard.className = `task-heard ${kind} ${text ? 'show' : ''}`; heard.textContent = text; }
+
+  function toggleMic() {
+    if (rec) { rec.stop(); return; }
+    smart = true;
+    if (!speechSupported()) { title.focus(); say('Pulsa el micrófono del teclado y dilo. Por ejemplo: «mañana comprar pan»'); return; }
+    haptic(10); title.blur();
+    mic.classList.add('is-listening'); say('Te escucho…', 'live');
+    rec = listen({
+      onText: (t) => { title.value = t; st.title = t; saveBtn.disabled = !t.trim(); say('Te escucho…', 'live'); },
+      onEnd: (t) => { rec = null; mic.classList.remove('is-listening'); if (t) understand(); else say('No te he oído. Toca el micrófono y prueba otra vez', 'warn'); },
+      onError: (msg, code) => { rec = null; mic.classList.remove('is-listening'); say(msg, 'warn'); if (code === 'service-not-allowed' || code === 'start') title.focus(); },
+    });
+  }
+
+  /** "Los lunes y jueves", "Cada día"… para confirmar lo que se ha entendido. */
+  function repeatWords(p) {
+    if (p.repeat !== 'custom' || p.days.join() === '6,7') return Tasks.repeatLabel({ type: p.repeat, days: p.days });
+    const n = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
+    const w = p.days.map((d) => n[d - 1]);
+    return `Los ${w.length > 1 ? `${w.slice(0, -1).join(', ')} y ${w[w.length - 1]}` : w[0]}`;
+  }
+
+  /** Lee lo dictado y rellena el día y la repetición. */
+  function understand() {
+    const raw = title.value.trim(); if (!raw) return;
+    const p = parseTask(raw);
+    smart = false;
+    if (!p.title) return;
+    title.value = p.title; st.title = p.title; saveBtn.disabled = false;
+    const bits = [];
+    if (p.repeat !== 'none') { st.repeat = p.repeat; if (p.repeat === 'custom') st.days = p.days; bits.push(repeatWords(p)); }
+    else if (p.date) {
+      const k = key(p.date);
+      if (k === todayKey()) st.when = 'today'; else if (k === key(addDays(new Date(), 1))) st.when = 'tomorrow'; else { st.when = 'date'; st.date = k; }
+      bits.push(relDay(p.date, { withDate: st.when === 'date' }));
+    }
+    if (p.time) { const n = `A las ${p.time}`; if (!st.note.trim()) { st.note = n; note.value = n; } bits.push(p.time); }
+    drawRepeat(); drawWhen();
+    haptic(12);
+    say(bits.length ? `Entendido: ${bits.join(' · ')}` : 'Entendido. Elige el día abajo si quieres', 'ok');
+  }
 
   function save() {
+    if (rec) { rec.abort(); rec = null; mic.classList.remove('is-listening'); if (smart) understand(); }
     const name = st.title.trim(); if (!name) return;
     if (st.repeat === 'custom' && !st.days.length) { toast('Elige al menos un día'); return; }
     const d = st.when === 'today' ? todayKey() : st.when === 'tomorrow' ? key(addDays(new Date(), 1)) : st.date;

@@ -249,3 +249,19 @@
 .room-mini-next { font-size: 16px; font-weight: 500; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.item-shop { text-decoration: none; color: var(--text); }
 .item-row .row-sub span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Dictar tareas */
+.task-title-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.task-mic { position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); color: var(--text); display: grid; place-items: center; transition: transform var(--t) var(--spring), background var(--t), color var(--t); }
+.task-mic svg { width: 20px; height: 20px; }
+.task-mic:active { transform: scale(.9); }
+.task-mic.is-listening { background: var(--ink); color: var(--on-ink); }
+.task-mic::before, .task-mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ink); opacity: 0; pointer-events: none; }
+.task-mic.is-listening::before { animation: pulse 1.6s var(--ease-out) infinite; }
+.task-mic.is-listening::after { animation: pulse 1.6s var(--ease-out) infinite .8s; }
+.task-heard { font-size: 14px; line-height: 1.4; color: var(--text-2); max-height: 0; opacity: 0; overflow: hidden; transition: opacity .2s, max-height .25s, margin .25s; }
+.task-heard.show { max-height: 64px; opacity: 1; margin-top: 10px; }
+.task-heard.ok { color: var(--text); font-weight: 500; }
+.task-heard.warn { color: var(--danger); }
+.task-heard.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); margin-right: 8px; vertical-align: 1px; animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }

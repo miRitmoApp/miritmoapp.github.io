@@ -215,3 +215,44 @@ function cleanTitle(t) {
   s = s.replace(/\s{2,}/g, ' ').replace(/^[,.;:\-\s]+|[,.;:\-\s]+$/g, '').replace(/ ,/g, ',').trim();
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 }
+
+/**
+ * Entiende una tarea dicha o escrita: "mañana comprar pan", "todos los lunes y jueves sacar la basura",
+ * "entre semana leer 20 minutos", "cada día beber agua". Devuelve título, día y repetición para Tareas.
+ */
+export function parseTask(text, now = new Date()) {
+  let src = String(text || '').replace(/\s+/g, ' ').trim();
+  let repeat = null, days = [];
+  const f = () => fold(src);
+  const cut = (re) => { const m = re.exec(f()); if (!m) return null; src = (src.slice(0, m.index) + ' ' + src.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(); return m; };
+
+  // "entre semana", "de lunes a viernes", "los días laborables"
+  if (cut(/\b(?:todos los dias )?(?:entre semana|de lunes a viernes|(?:los )?dias laborables|(?:los )?dias de diario)\b/)) repeat = 'weekdays';
+  // "los fines de semana", "cada fin de semana"
+  else if (cut(/\b(?:todos los|cada|los) (?:fines de semana|fin de semana|findes)\b/)) { repeat = 'custom'; days = [6, 7]; }
+  // "todos los lunes y miércoles", "cada martes, jueves y sábado", "los lunes"
+  else {
+    const m = cut(new RegExp(`\\b(?:todos los|todas las|cada|los) (${DAYS.map((d) => d + 's?').join('|')})((?:(?:, ?| y | e | )(?:${DAYS.map((d) => d + 's?').join('|')}))*)\\b`));
+    if (m) {
+      const words = (m[1] + ' ' + (m[2] || '')).split(/,| y | e |\s/).map((w) => w.trim()).filter(Boolean).map((w) => (DAYS.includes(w) ? w : w.replace(/s$/, '')));
+      days = [...new Set(words.map((w) => DAYS.indexOf(w) + 1).filter((n) => n > 0))].sort();
+      if (days.length) repeat = days.length === 5 && days.join() === '1,2,3,4,5' ? 'weekdays' : 'custom';
+    } else if (cut(/\b(?:todos los dias|todas las mananas|todas las tardes|todas las noches|cada dia|a diario|diariamente)\b/)) repeat = 'daily';
+  }
+
+  // El resto (día concreto, hora) lo entiende el lector de eventos
+  const ev = parseEvent(src, now);
+  let title = ev.title || cleanTitle(src);
+  let date = null, time = null;
+  if (!repeat) {
+    if (ev.rrule) {
+      // "cada semana" / "cada mes" no existen en Tareas: se usa el día que toque
+      const by = /BYDAY=(\w\w)/.exec(ev.rrule);
+      if (by) { repeat = 'custom'; days = [['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].indexOf(by[1]) + 1]; }
+      else if (/DAILY/.test(ev.rrule)) repeat = 'daily';
+    }
+    if (!repeat && ev.understood && ev.start) date = ev.start;
+  }
+  if (ev.start && !ev.allDay) time = `${String(ev.start.getHours()).padStart(2, '0')}:${String(ev.start.getMinutes()).padStart(2, '0')}`;
+  return { title, repeat: repeat || 'none', days, date, time };
+}

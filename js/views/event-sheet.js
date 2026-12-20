@@ -137,7 +137,7 @@ export function openDictation() {
     rec = listen({
       onText: (t) => { live.dataset.empty = 'false'; live.textContent = t; input.value = t; interpret(t); },
       onEnd: () => { rec = null; mic.classList.remove('is-listening'); if (!input.value) { live.dataset.empty = 'true'; live.textContent = 'Toca el micrófono y di tu plan'; } },
-      onError: (msg) => { rec = null; mic.classList.remove('is-listening'); live.dataset.empty = 'true'; live.textContent = msg; },
+      onError: (msg, code) => { rec = null; mic.classList.remove('is-listening'); live.dataset.empty = 'true'; live.textContent = msg; if (code === 'service-not-allowed' || code === 'start') input.focus(); },
     });
   }
 
