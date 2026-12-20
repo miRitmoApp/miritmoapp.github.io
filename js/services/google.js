@@ -120,8 +120,19 @@ async function call(path, { method = 'GET', body, interactive = false, params } 
   if (r.status === 401) { localStorage.removeItem(TOKEN_KEY); throw new NeedsAuth('La sesión con Google ha caducado'); }
   if (r.status === 204) return null;
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((data.error && data.error.message) || `Google respondió ${r.status}`);
+  if (!r.ok) throw new Error(googleError(r.status, data.error && data.error.message));
   return data;
+}
+
+/** Los mensajes de Google llegan en inglés: se traducen a algo que se entienda. */
+function googleError(status, msg = '') {
+  const m = msg.toLowerCase();
+  if (status === 403 && /rate|quota/.test(m)) return 'Google está ocupado. Prueba en un minuto';
+  if (status === 403) return 'Google no te deja cambiar este calendario';
+  if (status === 404 || status === 410) return 'Este evento ya no existe en Google Calendar';
+  if (/time|date|range/.test(m)) return 'Revisa la fecha y las horas: Google no las acepta';
+  if (status >= 500) return 'Google Calendar falla ahora mismo. Prueba en un momento';
+  return 'Google no ha aceptado el cambio. Prueba otra vez';
 }
 
 const calId = () => encodeURIComponent(get().settings.calendarId || 'primary');
@@ -142,8 +153,8 @@ export async function listCalendars(opts = {}) {
 }
 
 export const createEvent = (ev, opts = {}) => call(`/calendars/${calId()}/events`, { ...opts, method: 'POST', body: toGoogle(ev) }).then(fromGoogle);
-export const updateEvent = (id, ev, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'PATCH', body: toGoogle(ev) }).then(fromGoogle);
-export const deleteEvent = (id, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'DELETE' }).catch((e) => { if (!/410|404|deleted/i.test(e.message)) throw e; });
+export const updateEvent = (id, ev, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'PATCH', body: toGoogle(ev, true) }).then(fromGoogle);
+export const deleteEvent = (id, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'DELETE' }).catch((e) => { if (!/410|404|deleted|ya no existe/i.test(e.message)) throw e; });
 
 export function disconnect() {
   const t = saved();
@@ -154,12 +165,21 @@ export function disconnect() {
 const pad = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-function toGoogle(ev) {
+// patch: al editar, Google mezcla lo nuevo con lo que ya había. Para pasar de "todo el día" a una hora
+// (o al revés) hay que borrar expresamente el campo antiguo con null; si no, responde "Invalid start time".
+function toGoogle(ev, patch = false) {
   const g = { summary: ev.title };
   if (ev.location != null) g.location = ev.location;
   if (ev.note != null) g.description = ev.note;
-  if (ev.allDay) { g.start = { date: dayKey(ev.start) }; g.end = { date: dayKey(ev.end && ev.end > ev.start ? ev.end : new Date(ev.start.getTime() + 86400000)) }; }
-  else { g.start = { dateTime: ev.start.toISOString(), timeZone: tz() }; g.end = { dateTime: ev.end.toISOString(), timeZone: tz() }; }
+  if (ev.allDay) {
+    g.start = { date: dayKey(ev.start) };
+    g.end = { date: dayKey(ev.end && ev.end > ev.start ? ev.end : new Date(ev.start.getTime() + 86400000)) };
+    if (patch) { g.start.dateTime = null; g.end.dateTime = null; g.start.timeZone = null; g.end.timeZone = null; }
+  } else {
+    g.start = { dateTime: ev.start.toISOString(), timeZone: tz() };
+    g.end = { dateTime: ev.end.toISOString(), timeZone: tz() };
+    if (patch) { g.start.date = null; g.end.date = null; }
+  }
   if (ev.rrule) g.recurrence = [ev.rrule];
   if (ev.reminderMinutes != null) g.reminders = { useDefault: false, overrides: [{ method: 'popup', minutes: ev.reminderMinutes }] };
   return g;

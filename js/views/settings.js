@@ -9,7 +9,7 @@ import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.4.1';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
