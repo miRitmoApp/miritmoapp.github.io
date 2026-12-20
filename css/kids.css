@@ -155,3 +155,17 @@ body.kids-mode .view { padding-bottom: calc(var(--safe-bottom) + 48px); }
   .kids-hero-emoji span, .prize-card.is-got .prize-emoji { animation: none; }
   .confetti { display: none; }
 }
+
+/* Semana y álbum en modo niños */
+.kid-week { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 12px; }
+.kid-week-t { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.kid-week-d { font-size: 14px; color: var(--text-2); font-weight: 600; }
+.kid-snap { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; margin-bottom: 16px; border-radius: var(--kr); border: 2px dashed var(--line-strong); text-align: left; }
+.kid-snap:active { transform: scale(.98); }
+.kid-snap-emoji { font-size: 34px; line-height: 1; }
+.kid-snap-main { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.kid-snap-t { font-size: 17px; font-weight: 700; }
+.kid-snap-s { font-size: 14px; color: var(--text-2); }
+.kid-snap svg { width: 22px; height: 22px; color: var(--text-2); }
+.kids .album-title { font-weight: 800; }
+.kids .week-card { border-radius: var(--kr); }

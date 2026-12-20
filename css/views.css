@@ -235,7 +235,7 @@
 .tip p { margin-top: 4px; line-height: 1.45; }
 
 .cmp-card { margin-bottom: var(--s6); }
-.cmp { position: relative; aspect-ratio: 3 / 4; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
+.cmp { --x: 50%; position: relative; aspect-ratio: 3 / 4; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
 .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .cmp-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
 .cmp-line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 12px rgba(0,0,0,.3); pointer-events: none; }
@@ -265,3 +265,34 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .task-heard.warn { color: var(--danger); }
 .task-heard.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); margin-right: 8px; vertical-align: 1px; animation: blink 1.2s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: .25; } }
+
+/* Álbum por semanas (Habitación y modo niños) */
+.week-head { display: flex; align-items: baseline; justify-content: space-between; margin: 2px 4px 14px; }
+.week-head-t { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.week-head-d { font-size: 14px; color: var(--text-2); font-weight: 500; }
+.album-head { margin: 34px 4px 12px; }
+.album-title { font-size: 22px; font-weight: 700; letter-spacing: -.025em; }
+.album-sub { font-size: 14px; color: var(--text-2); margin-top: 2px; }
+.journey { margin-bottom: 14px; }
+.journey-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); margin: 0 4px 8px; }
+.journey-top svg { width: 14px; height: 14px; }
+.album { display: grid; gap: 10px; }
+.week-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 10px 12px 10px 10px; border-radius: var(--r-lg); background: var(--surface); text-align: left; transition: transform var(--t-fast) var(--ease); }
+.week-card:active { transform: scale(.98); }
+.week-thumbs { display: flex; gap: 4px; }
+.week-thumb { position: relative; width: 64px; height: 80px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.week-thumbs.n1 .week-thumb { width: 84px; }
+.week-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--t); }
+.week-thumb img.loaded { opacity: 1; }
+.week-thumb span { position: absolute; left: 4px; bottom: 4px; padding: 2px 6px; border-radius: var(--r-full); background: rgba(0,0,0,.55); color: #fff; font-size: 10px; font-weight: 700; }
+.week-meta { min-width: 0; }
+.week-ago { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.week-range { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.week-extra { font-size: 13px; color: var(--text-2); margin-top: 4px; font-weight: 500; }
+.week-chev { width: 16px; height: 16px; color: var(--text-3); }
+.week-full { position: relative; margin: 0 0 10px; border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+.week-full img { width: 100%; display: block; opacity: 0; transition: opacity var(--t); }
+.week-full img.loaded { opacity: 1; }
+.week-full figcaption { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: var(--r-full); background: rgba(0,0,0,.5); color: #fff; font-size: 12px; font-weight: 700; }
+.week-full-meta { text-align: center; font-size: 15px; font-weight: 600; margin: 12px 0 4px; }
+.cmp img { opacity: 1; }

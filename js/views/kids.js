@@ -6,7 +6,8 @@ import { icon } from '../ui/icons.js';
 import { segmented } from '../ui/widgets.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
-import { DOW_SHORT } from '../core/dates.js';
+import { DOW_SHORT, weekKey } from '../core/dates.js';
+import { albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
 import * as K from '../domain/kids.js';
 
@@ -102,20 +103,27 @@ function prizeCard(kid) {
 /* ---------- Mi cuarto ---------- */
 function roomTab(kid) {
   const list = K.roomMissions(kid.id);
-  const photos = get().kids.photos.filter((p) => p.kidId === kid.id);
+  // Solo las fotos de esta semana: las de semanas anteriores van al álbum
+  const photos = thisWeek(kid.id);
   const before = latest(photos, 'before'), after = latest(photos, 'after');
-  if (!list.length) return [emptyKid('🛏️', 'Aún no hay misiones', 'Pide a tus padres que te pongan misiones para tu cuarto.')];
-  const done = list.filter((m) => m.done).length;
+  const weeks = K.album(kid.id).map((w) => ({ ...w, meta: w.total ? `⭐ ${w.done} de ${w.total} misiones` : null }));
+  const album = albumSection(weeks, { title: '📒 Mi álbum', subtitle: 'Tus antes y después de cada semana', firstLabel: 'Mira cuánto has cambiado' });
+  if (!list.length) return [emptyKid('🛏️', 'Aún no hay misiones', 'Pide a tus padres que te pongan misiones para tu cuarto.'), ...album];
+  const done = list.filter((m) => K.isDone(m)).length;
   const all = done === list.length;
   return [
-    before || after ? photoCard(kid, before, after, all) : null,
+    h('div', { class: 'kid-week' }, h('span', { class: 'kid-week-t' }, 'Esta semana'), h('span', { class: 'kid-week-d' }, weekRange(weekKey()))),
+    before || after ? photoCard(kid, before, after) : h('button', { class: 'kid-snap', onclick: () => pickPhoto(kid.id, 'before') },
+      h('span', { class: 'kid-snap-emoji' }, '📸'),
+      h('span', { class: 'kid-snap-main' }, h('span', { class: 'kid-snap-t' }, '¿Cómo está tu cuarto hoy?'), h('span', { class: 'kid-snap-s' }, 'Haz la foto del antes')),
+      icon('camera')),
     h('div', { class: 'mission-progress' },
       h('div', { class: 'mission-progress-bar' }, h('div', { style: { width: `${(done / list.length) * 100}%` } })),
       h('div', { class: 'mission-progress-text num' }, `${done} de ${list.length}`)),
     all ? h('div', { class: 'kid-win' },
       h('div', { class: 'kid-win-emoji' }, '🎉'),
       h('div', { class: 'kid-win-title' }, '¡Cuarto ordenado!'),
-      h('p', null, after ? 'Mira qué cambio. ¡Eres un crack!' : 'Haz una foto para ver el antes y el después.'),
+      h('p', null, after ? 'Mira qué cambio. ¡Eres un crack! El lunes empiezan misiones nuevas.' : 'Haz una foto para ver el antes y el después.'),
       !after ? h('button', { class: 'btn btn-primary', onclick: () => pickPhoto(kid.id, 'after') }, icon('camera'), 'Foto del después') : null) : null,
     ...K.ZONES.map((z) => {
       const ms = list.filter((m) => m.zone === z.id);
@@ -124,8 +132,10 @@ function roomTab(kid) {
         h('div', { class: 'zone-head' }, h('span', null, z.emoji), h('span', null, z.label)),
         h('div', { class: 'missions' }, ...ms.map((m) => missionTile(m))));
     }),
+    ...album,
   ];
 }
+const thisWeek = (kidId) => get().kids.photos.filter((p) => p.kidId === kidId && K.photoWeek(p) === weekKey());
 const latest = (photos, stage) => photos.filter((p) => p.stage === stage).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] || null;
 
 function photoCard(kid, before, after) {
@@ -210,7 +220,7 @@ async function savePhoto(file, { kidId, stage }) {
     const id = `kid-${Date.now().toString(36)}`;
     await DB.putBlob(id, blob);
     const { update } = await import('../core/store.js');
-    update((s) => { s.kids.photos.push({ id, kidId, stage, createdAt: new Date().toISOString() }); });
+    update((s) => { s.kids.photos.push({ id, kidId, stage, week: weekKey(), createdAt: new Date().toISOString() }); });
     toast(stage === 'after' ? '¡Foto del después guardada!' : 'Foto guardada', { ico: 'check' });
     if (stage === 'after') confetti();
   } catch (e) { toast('No se pudo guardar la foto'); }
@@ -261,7 +271,7 @@ function openParents(kidId) {
 
 function parentsBody(kid, redraw, sh) {
   const room = K.roomMissions(kid.id), home = K.homeMissions(kid.id);
-  const photos = get().kids.photos.filter((p) => p.kidId === kid.id);
+  const photos = thisWeek(kid.id);
   const p = kid.prize || { title: '', goal: 30 };
   const prizeTitle = h('input', { class: 'input', placeholder: 'Ej.: Elegir la peli del viernes', value: p.title, maxlength: 60, dataset: { k: 'prize' }, enterkeyhint: 'done',
     oninput: (e) => K.saveKid(kid.id, { prize: { ...K.kidById(kid.id).prize, title: e.target.value.trimStart() } }, { silent: true }),
@@ -281,13 +291,14 @@ function parentsBody(kid, redraw, sh) {
       h('div', { class: 'parent-row' }, h('span', null, 'Estrellas que necesita'), goal),
       kid.prize && kid.prize.title && kid.stars >= kid.prize.goal ? h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '12px' }, onclick: () => { K.redeem(kid.id); haptic(20); toast(`Premio canjeado: se restan ${kid.prize.goal} ⭐`, { ico: 'check' }); after(); } }, 'Ya tiene su premio: canjear') : null),
 
-    h('div', { class: 'section-title' }, '📸 Fotos del cuarto'),
+    h('div', { class: 'section-title' }, '📸 Fotos de esta semana'),
     h('div', { class: 'parent-photos' },
       photoSlot(kid, 'before', photos, after), photoSlot(kid, 'after', photos, after)),
+    h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, 'Cada lunes las misiones del cuarto empiezan de nuevo y las fotos pasan a su álbum.'),
 
     h('div', { class: 'section-title' }, `🛏️ Misiones del cuarto · ${room.length}`),
     h('div', { class: 'list' }, ...room.map((m) => parentRow(m, after)), h('button', { class: 'row tappable add-row', onclick: () => openMissionForm({ kidId: kid.id, kind: 'room' }, after) }, h('div', { class: 'row-ico' }, icon('plus')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Añadir misión del cuarto')))),
-    room.some((m) => m.done) ? h('button', { class: 'link-btn', style: { margin: '6px 4px 0' }, onclick: async () => {
+    room.some((m) => K.isDone(m)) ? h('button', { class: 'link-btn', style: { margin: '6px 4px 0' }, onclick: async () => {
       if (!(await confirmSheet({ title: '¿Empezar el cuarto de nuevo?', message: 'Las misiones vuelven a estar por hacer. Las estrellas ganadas se quedan.', confirmLabel: 'Empezar de nuevo', danger: false }))) return;
       K.restartRoom(kid.id); toast('Misiones del cuarto reiniciadas', { ico: 'check' }); after();
     } }, icon('repeat'), 'Empezar el cuarto de nuevo') : null,
@@ -324,7 +335,7 @@ function photoSlot(kid, stage, photos, after) {
 }
 
 function parentRow(m, after) {
-  const sub = m.kind === 'room' ? `${K.zoneOf(m.zone).label} · ${m.stars} ⭐${m.done ? ' · hecha' : ''}` : `${daysLabel(m.days)} · ${m.stars} ⭐`;
+  const sub = m.kind === 'room' ? `${K.zoneOf(m.zone).label} · ${m.stars} ⭐${K.isDone(m) ? ' · hecha' : ''}` : `${daysLabel(m.days)} · ${m.stars} ⭐`;
   return h('button', { class: 'row tappable', onclick: () => openMissionForm(m, after) },
     h('div', { class: 'row-ico emoji-ico' }, m.emoji),
     h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, m.title), h('div', { class: 'row-sub' }, h('span', null, sub))),

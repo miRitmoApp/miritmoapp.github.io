@@ -63,3 +63,6 @@ export function greeting(d = new Date()) {
   if (h >= 13 && h < 21) return 'Buenas tardes';
   return 'Buenas noches';
 }
+
+/** Lunes de la semana de una fecha, como 'AAAA-MM-DD'. Sirve para agrupar por semanas. */
+export const weekKey = (d = new Date()) => key(addDays(startOfDay(d), -(isoDow(d) - 1)));

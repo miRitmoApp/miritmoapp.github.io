@@ -2,10 +2,12 @@
 // kids.list:     { id, name, avatar, stars, earned, prize:{ title, goal }, createdAt }
 // kids.missions: { id, kidId, kind:'room'|'home', zone, emoji, title, stars, days:[1..7] (solo casa), done, doneAt, createdAt }
 // kids.log:      { 'AAAA-MM-DD': [idMisiónDeCasa, …] }   (las de casa se repiten; las del cuarto usan done)
-// kids.photos:   { id, kidId, stage:'before'|'after', createdAt }
+// kids.photos:   { id, kidId, stage:'before'|'after', week:'AAAA-MM-DD' (lunes), createdAt }
+// Las misiones del cuarto se reinician solas cada lunes: done solo cuenta si doneWeek es la semana actual.
+// kids.weeks:    { idNiño: { 'AAAA-MM-DD': { done, total } } }  resumen de cada semana para el álbum
 import { get, update } from '../core/store.js';
 import { uid } from '../core/dom.js';
-import { todayKey, key } from '../core/dates.js';
+import { todayKey, key, weekKey } from '../core/dates.js';
 
 export const AVATARS = ['🦊', '🐼', '🦁', '🐸', '🐙', '🦄', '🐯', '🐰', '🐨', '🐶', '🐱', '🦖'];
 
@@ -48,6 +50,9 @@ export function levelOf(earned = 0) {
 }
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
+
+export { weekKey };
+export const photoWeek = (p) => p.week || weekKey(new Date(p.createdAt));
 const isoDow = (d = new Date()) => ((d.getDay() + 6) % 7) + 1;
 
 export const state = () => get().kids;
@@ -61,7 +66,7 @@ export const homeMissions = (kidId) => state().missions.filter((m) => m.kidId ==
 /** Misiones de casa que tocan hoy. */
 export const homeToday = (kidId, d = new Date()) => homeMissions(kidId).filter((m) => (m.days && m.days.length ? m.days : ALL_DAYS).includes(isoDow(d)));
 export const doneToday = (m, k = todayKey()) => (state().log[k] || []).includes(m.id);
-export const isDone = (m) => (m.kind === 'room' ? !!m.done : doneToday(m));
+export const isDone = (m) => (m.kind === 'room' ? !!m.done && (m.doneWeek || weekKey(new Date(m.doneAt || Date.now()))) === weekKey() : doneToday(m));
 
 /** Crea un perfil con unas misiones de ejemplo para que no empiece vacío. */
 export function addKid({ name, avatar }) {
@@ -100,7 +105,14 @@ export function toggle(m) {
     const mm = s.kids.missions.find((x) => x.id === m.id);
     if (!kid || !mm) return;
     let nowDone;
-    if (mm.kind === 'room') { mm.done = !mm.done; mm.doneAt = mm.done ? new Date().toISOString() : null; nowDone = mm.done; }
+    if (mm.kind === 'room') {
+      nowDone = !isDone(mm);
+      mm.done = nowDone; mm.doneAt = nowDone ? new Date().toISOString() : null; mm.doneWeek = nowDone ? weekKey() : null;
+      // resumen de la semana para el álbum
+      const room = s.kids.missions.filter((x) => x.kidId === mm.kidId && x.kind === 'room');
+      const w = (s.kids.weeks[mm.kidId] || (s.kids.weeks[mm.kidId] = {}));
+      w[weekKey()] = { done: room.filter((x) => isDone(x)).length, total: room.length };
+    }
     else {
       const list = s.kids.log[k] || (s.kids.log[k] = []);
       const i = list.indexOf(mm.id);
@@ -130,7 +142,17 @@ export function removeMission(id) {
 
 /** Vuelve a dejar el cuarto por hacer (las estrellas ganadas se quedan). */
 export function restartRoom(kidId) {
-  update((s) => { s.kids.missions.forEach((m) => { if (m.kidId === kidId && m.kind === 'room') { m.done = false; m.doneAt = null; } }); });
+  update((s) => { s.kids.missions.forEach((m) => { if (m.kidId === kidId && m.kind === 'room') { m.done = false; m.doneAt = null; m.doneWeek = null; } }); });
+}
+
+/** Semanas con fotos de un niño, de la más reciente a la más antigua: [{ week, before, after, done, total }] */
+export function album(kidId) {
+  const photos = state().photos.filter((p) => p.kidId === kidId);
+  const byWeek = new Map();
+  photos.forEach((p) => { const w = photoWeek(p); if (!byWeek.has(w)) byWeek.set(w, []); byWeek.get(w).push(p); });
+  const last = (list, stage) => list.filter((p) => p.stage === stage).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] || null;
+  const sum = (state().weeks[kidId] || {});
+  return [...byWeek.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([week, list]) => ({ week, before: last(list, 'before'), after: last(list, 'after'), ...(sum[week] || {}) }));
 }
 
 /** Canjea el premio: gasta las estrellas de la meta. Los niveles no bajan. */

@@ -8,7 +8,8 @@ import { swipeable } from '../ui/swipe.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { money, parseAmount } from '../core/format.js';
-import { dayShortMonth, todayKey } from '../core/dates.js';
+import { dayShortMonth, todayKey, weekKey } from '../core/dates.js';
+import { compare, albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
 import * as M from '../domain/money.js';
 import { PLAN, PLAN_ID, PLAN_FOR_PHOTOS_BEFORE } from '../data/room-plan.js';
@@ -464,12 +465,27 @@ function shopping() {
 /* =========================================================
    FOTOS: antes y después
    ========================================================= */
+const photoWeekOf = (p) => p.week || weekKey(new Date(p.createdAt));
+
 function photos() {
-  const all = [...get().room.photos].map((p) => ({ stage: 'before', zone: 'general', ...p })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  if (!all.length) return [empty({ art: art('room'), title: 'El antes y el después', text: 'Haz fotos de tu habitación ahora. Cuando acabes el plan, repítelas desde el mismo sitio y compáralas deslizando.', action: 'Añadir fotos', onAction: () => openPhotoSheet() })];
+  const everything = [...get().room.photos].map((p) => ({ stage: 'before', zone: 'general', ...p })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  if (!everything.length) return [empty({ art: art('room'), title: 'El antes y el después', text: 'Haz fotos de tu habitación ahora. Cuando acabes el plan, repítelas desde el mismo sitio y compáralas deslizando. Cada semana se guarda en tu álbum.', action: 'Añadir fotos', onAction: () => openPhotoSheet() })];
+  // Arriba solo las fotos de esta semana; las anteriores pasan al álbum
+  const current = weekKey();
+  const all = everything.filter((p) => photoWeekOf(p) === current);
+  const album = albumSection(roomWeeks(everything), { title: 'Álbum por semanas', subtitle: 'Tu habitación semana a semana' });
+  const head = h('div', { class: 'week-head' }, h('span', { class: 'week-head-t' }, 'Esta semana'), h('span', { class: 'week-head-d' }, weekRange(current)));
+  if (!all.length) return [
+    head,
+    h('div', { class: 'card tip' }, h('div', { class: 'row-ico' }, icon('camera')),
+      h('div', null, h('div', { class: 'h3' }, 'Las fotos de esta semana'), h('p', { class: 'small muted' }, 'Haz una foto de cómo está ahora tu habitación. Cuando la ordenes, haz la del después desde el mismo sitio.'),
+        h('button', { class: 'btn btn-primary', style: { marginTop: '12px' }, onclick: () => openPhotoSheet() }, 'Hacer las fotos'))),
+    ...album,
+  ];
   const before = all.filter((p) => p.stage !== 'after'), after = all.filter((p) => p.stage === 'after');
   const pairs = ZONES.map((z) => ({ z, b: before.find((p) => p.zone === z.id), a: after.find((p) => p.zone === z.id) })).filter((x) => x.b && x.a);
   return [
+    head,
     ...pairs.map((x) => compareCard(x.z, x.b, x.a)),
     !after.length ? h('div', { class: 'card tip' }, h('div', { class: 'row-ico' }, icon('sparkle')),
       h('div', null, h('div', { class: 'h3' }, 'Luego, la foto del después'), h('p', { class: 'small muted' }, 'Cuando termines un paso, haz otra foto desde el mismo sitio y márcala como «Después». Aquí podrás comparar las dos deslizando.'))) : null,
@@ -477,8 +493,23 @@ function photos() {
       h('div', null, h('div', { class: 'h3' }, 'Elige la zona de cada foto'), h('p', { class: 'small muted' }, 'Para comparar, la foto de antes y la de después tienen que ser de la misma zona (Cama, Escritorio…). Toca una foto y luego el lápiz.'))) : null,
     photoSection('Antes', before, all),
     photoSection('Después', after, all),
-    h('p', { class: 'small faint', style: { margin: '14px 4px' } }, `${all.length} ${all.length === 1 ? 'foto' : 'fotos'} · Se guardan solo en este iPhone`),
+    ...album,
+    h('p', { class: 'small faint', style: { margin: '14px 4px' } }, `${everything.length} ${everything.length === 1 ? 'foto' : 'fotos'} en total · Cada lunes empieza una semana nueva · Se guardan solo en este iPhone`),
   ];
+}
+
+/** Agrupa las fotos por semana y elige la foto que mejor la representa (la general, o la primera). */
+function roomWeeks(list) {
+  const byWeek = new Map();
+  list.forEach((p) => { const w = photoWeekOf(p); if (!byWeek.has(w)) byWeek.set(w, []); byWeek.get(w).push(p); });
+  const pick = (ps, stage) => { const s = ps.filter((p) => (p.stage || 'before') === stage).sort((a, b) => a.createdAt.localeCompare(b.createdAt)); return s.find((p) => p.zone === 'general') || s[0] || null; };
+  return [...byWeek.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([week, ps]) => {
+    let before = pick(ps, 'before'), after = pick(ps, 'after');
+    // si hay antes y después de la misma zona, se usa esa pareja para que se puedan comparar
+    const z = ZONES.find((zz) => ps.some((p) => p.zone === zz.id && p.stage !== 'after') && ps.some((p) => p.zone === zz.id && p.stage === 'after'));
+    if (z) { before = ps.find((p) => p.zone === z.id && p.stage !== 'after'); after = ps.find((p) => p.zone === z.id && p.stage === 'after'); }
+    return { week, before, after, meta: `${ps.length} ${ps.length === 1 ? 'foto' : 'fotos'}` };
+  });
 }
 
 function photoSection(title, list) {
@@ -495,20 +526,7 @@ function photoSection(title, list) {
 
 /** Comparador: arrastra la línea para ver el antes y el después de la misma zona. */
 function compareCard(zone, b, a) {
-  const imgB = h('img', { alt: `Antes: ${zone.label}`, draggable: false }), imgA = h('img', { alt: `Después: ${zone.label}`, draggable: false });
-  DB.blobUrl(b.id).then((u) => u && (imgB.src = u));
-  DB.blobUrl(a.id).then((u) => u && (imgA.src = u));
-  const stage = h('div', { class: 'cmp', style: { '--x': '50%' } },
-    imgA, h('div', { class: 'cmp-before' }, imgB),
-    h('span', { class: 'cmp-tag left' }, 'Antes'), h('span', { class: 'cmp-tag right' }, 'Después'),
-    h('div', { class: 'cmp-line' }, h('span', { class: 'cmp-knob' }, icon('left'), icon('right'))));
-  const set = (clientX) => { const r = stage.getBoundingClientRect(); const p = Math.max(0, Math.min(1, (clientX - r.left) / r.width)); stage.style.setProperty('--x', `${p * 100}%`); };
-  let dragging = false;
-  stage.addEventListener('pointerdown', (e) => { dragging = true; stage.setPointerCapture(e.pointerId); set(e.clientX); haptic(6); });
-  stage.addEventListener('pointermove', (e) => { if (dragging) set(e.clientX); });
-  const stop = () => { dragging = false; };
-  stage.addEventListener('pointerup', stop); stage.addEventListener('pointercancel', stop);
-  return h('div', { class: 'cmp-card' }, sectionTitle(zone.label, h('span', { class: 'small muted' }, 'Desliza')), stage);
+  return h('div', { class: 'cmp-card' }, sectionTitle(zone.label, h('span', { class: 'small muted' }, 'Desliza')), compare(b, a));
 }
 
 function openPhotoSheet() {
@@ -539,7 +557,7 @@ async function addPhotos(files, meta) {
       const { blob, w, h: hh } = await DB.compressImage(f);
       const id = uid();
       await DB.putBlob(id, blob);
-      update((s) => s.room.photos.push({ id, caption: '', stage: meta.stage, zone: meta.zone, createdAt: new Date().toISOString(), w, h: hh }), { silent: true });
+      update((s) => s.room.photos.push({ id, caption: '', stage: meta.stage, zone: meta.zone, week: weekKey(), createdAt: new Date().toISOString(), w, h: hh }), { silent: true });
       ok++;
     } catch (e) { console.error(e); }
   }
