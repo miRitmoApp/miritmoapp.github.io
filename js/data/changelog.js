@@ -4,7 +4,7 @@ export const CHANGELOG = [
   {
     version: '2.4.4', date: '2026-12-20', title: 'Ritmo estrena logo',
     items: [
-      { emoji: '💜', title: 'Nuevo logo', text: 'Un pulso en violeta y azul. Si no ves el icono nuevo en tu pantalla de inicio, quita Ritmo y vuelve a añadirla (tus datos no se borran).' },
+      { emoji: '💜', title: 'Nuevo logo', text: 'Un pulso en violeta y azul. En iPhone el icono de inicio no cambia solo: si lo quieres ya, haz antes una copia en Ajustes › Copia de seguridad, porque al quitar Ritmo se borran sus datos.' },
       { emoji: '🎨', title: 'Un toque de color', text: 'Botones, pestaña activa, anillos y tareas hechas llevan ahora el color de Ritmo.' },
     ],
   },
