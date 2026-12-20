@@ -8,8 +8,9 @@ import { toast } from '../ui/toast.js';
 import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
+import { isIOS, isAndroid } from '../core/device.js';
 
-export const VERSION = '1.8.2';
+export const VERSION = '1.8.3';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -29,7 +30,7 @@ export function openSettings(focus) {
       row({ ico: 'trash', title: h('span', { style: { color: 'var(--danger)' } }, 'Borrar todos los datos'), onClick: () => doReset(s) }),
     ]),
     installHint(),
-    h('div', { class: 'settings-foot' }, logoMark(), h('div', { class: 'h3' }, 'Ritmo'), h('div', { class: 'small faint' }, `Versión ${VERSION} · Tus datos se guardan en este iPhone`), h('div', { class: 'small faint' }, '© 2026 Ritmo. Todos los derechos reservados.')));
+    h('div', { class: 'settings-foot' }, logoMark(), h('div', { class: 'h3' }, 'Ritmo'), h('div', { class: 'small faint' }, `Versión ${VERSION} · Tus datos se guardan en este teléfono`), h('div', { class: 'small faint' }, '© 2026 Ritmo. Todos los derechos reservados.')));
   draw();
   if (focus === 'google') setTimeout(() => { const g = body.querySelector('[data-group="google"]'); g && g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450);
 }
@@ -178,8 +179,9 @@ async function doReset(s) {
   resetAll(); s.close(); toast('Todo borrado');
 }
 
-/* Mini tutorial: los avisos de un evento llegan dos veces si el iPhone tiene a la vez
-   la app de Google Calendar y el Calendario del iPhone con la cuenta de Google. */
+/* Mini tutorial: los avisos de un evento llegan dos veces si el teléfono tiene a la vez
+   la app de Google Calendar y su propio calendario con la cuenta de Google.
+   Los pasos cambian entre iPhone y Android. */
 function openNotifHelp() {
   let pick = 'iphone';
   const body = h('div', { class: 'notif-help' });
@@ -195,18 +197,25 @@ function openNotifHelp() {
       h('div', { class: 'nh-hero' },
         h('div', { class: 'nh-bells', 'aria-hidden': 'true' }, h('span', null, '🔔'), h('span', null, '🔔')),
         h('div', { class: 'nh-hero-t' }, '¿Te avisa dos veces?'),
-        h('p', { class: 'nh-hero-s' }, 'Pasa cuando tienes la app de Google Calendar y además el Calendario del iPhone con tu cuenta de Google. Es el mismo evento, pero te avisan las dos apps.')),
+        h('p', { class: 'nh-hero-s' }, 'Pasa cuando tienes la app de Google Calendar y además el calendario de tu teléfono con tu cuenta de Google. Es el mismo evento, pero te avisan las dos apps.')),
       h('div', { class: 'field-label', style: { margin: '0 4px 8px' } }, '¿Qué app quieres que te avise?'),
-      segmented([{ value: 'iphone', label: 'Calendario del iPhone' }, { value: 'google', label: 'Google Calendar' }], pick, (v) => { pick = v; haptic(); draw(); }),
+      segmented([{ value: 'iphone', label: 'Calendario del teléfono' }, { value: 'google', label: 'Google Calendar' }], pick, (v) => { pick = v; haptic(); draw(); }),
       h('ol', { class: 'nh-steps' },
-        step(1, ['Abre ', b('Ajustes'), ' en el iPhone (el engranaje gris).']),
-        step(2, ['Toca ', b('Notificaciones'), '.']),
-        step(3, ['Baja hasta ', b(app), ' y tócalo.']),
-        step(4, ['Desactiva ', b('Permitir notificaciones'), '.'], mock(app, iphone ? '📅' : '🗓️'))),
+        ...(isAndroid ? [
+          step(1, ['Abre ', b('Ajustes'), ' en tu teléfono.']),
+          step(2, ['Toca ', b('Aplicaciones'), '.']),
+          step(3, ['Busca ', b(app), ' y tócalo.']),
+          step(4, ['Toca ', b('Notificaciones'), ' y apaga el interruptor de arriba.'], mock(app, iphone ? '📅' : '🗓️')),
+        ] : [
+          step(1, ['Abre ', b('Ajustes'), ' en tu teléfono (el engranaje gris).']),
+          step(2, ['Toca ', b('Notificaciones'), '.']),
+          step(3, ['Baja hasta ', b(app), ' y tócalo.']),
+          step(4, ['Desactiva ', b('Permitir notificaciones'), '.'], mock(app, iphone ? '📅' : '🗓️')),
+        ])),
       h('div', { class: 'nh-done' }, icon('check'), h('span', null, iphone
-        ? 'Listo. Tus eventos se siguen viendo en todas partes, pero solo te avisa el Calendario del iPhone.'
-        : 'Listo. Solo te avisa Google Calendar. Ojo: el Calendario del iPhone tampoco te avisará de sus otros eventos.')),
-      h('p', { class: 'small faint', style: { margin: '14px 4px 0' } }, 'Si no tienes instalada la app de Google Calendar, no hace falta hacer nada: ya solo te avisa el iPhone.'));
+        ? 'Listo. Tus eventos se siguen viendo en todas partes, pero solo te avisa el calendario de tu teléfono.'
+        : 'Listo. Solo te avisa Google Calendar. Ojo: el calendario de tu teléfono tampoco te avisará de sus otros eventos.')),
+      h('p', { class: 'small faint', style: { margin: '14px 4px 0' } }, isAndroid ? 'En muchos Android el calendario del teléfono es el propio Google Calendar. Si solo tienes esa app, no hace falta hacer nada.' : 'Si no tienes instalada la app de Google Calendar, no hace falta hacer nada: ya solo te avisa tu teléfono.'));
   };
   draw();
   openSheet({ title: 'Configurar notificaciones', body });
@@ -216,11 +225,15 @@ function installHint() {
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (standalone) return null;
   return h('section', { class: 'set-group' }, h('div', { class: 'card install' },
-    h('div', { class: 'h3', style: { marginBottom: '6px' } }, 'Instálala en tu iPhone'),
-    h('ol', { class: 'caption muted' },
-      h('li', null, 'Abre esta página en Safari.'),
-      h('li', null, 'Toca el botón Compartir (el cuadrado con la flecha).'),
-      h('li', null, 'Elige «Añadir a pantalla de inicio».'))));
+    h('div', { class: 'h3', style: { marginBottom: '6px' } }, 'Instálala en tu teléfono'),
+    isAndroid ? h('ol', { class: 'caption muted' },
+      h('li', null, 'Abre esta página en Chrome.'),
+      h('li', null, 'Toca el menú ⋮ (arriba a la derecha).'),
+      h('li', null, 'Elige «Instalar aplicación» o «Añadir a pantalla de inicio».'))
+      : h('ol', { class: 'caption muted' },
+        h('li', null, isIOS ? 'Abre esta página en Safari.' : 'Abre esta página en el navegador de tu teléfono.'),
+        h('li', null, 'Toca el botón Compartir (el cuadrado con la flecha).'),
+        h('li', null, 'Elige «Añadir a pantalla de inicio».'))));
 }
 
 function logoMark() {

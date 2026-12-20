@@ -74,7 +74,7 @@ const isoDow = (d = new Date()) => ((d.getDay() + 6) % 7) + 1;
 
 export const state = () => get().kids;
 
-/* Código de padres: se guarda su huella, nunca el número. locked = el iPhone está en modo niños. */
+/* Código de padres: se guarda su huella, nunca el número. locked = el teléfono está en modo niños. */
 export const hasPin = () => !!state().pin;
 export const setPin = (hash) => update((s) => { s.kids.pin = hash; }, { silent: true });
 export const checkPin = (hash) => state().pin === hash;

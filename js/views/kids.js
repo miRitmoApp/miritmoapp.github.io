@@ -400,7 +400,7 @@ function openKidForm(kid) {
       h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, '4 números que el niño no sepa. Se pedirán para salir del modo niños y para entrar en «Padres».'),
       h('div', { class: 'field-label', style: { marginTop: '18px' } }, '✉️ Correo de los padres'),
       emailInput,
-      h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, 'Te mandaremos un código de recuperación por si olvidas el código de padres. Se queda solo en este iPhone.')) : null], foot: [save] });
+      h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, 'Te mandaremos un código de recuperación por si olvidas el código de padres. Se queda solo en este teléfono.')) : null], foot: [save] });
   if (!kid) setTimeout(() => name.focus(), 420);
 }
 

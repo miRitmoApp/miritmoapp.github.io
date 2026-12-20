@@ -1,6 +1,7 @@
 // Dictado por voz con el reconocimiento del propio iPhone (Safari).
 // Pensado para los fallos típicos de iOS: se corta en las pausas, repite trozos, termina sin texto "final",
 // a veces no avisa de que ha terminado y, si queda una escucha anterior "colgada", la siguiente no oye nada.
+import { isIOS, isAndroid } from '../core/device.js';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const speechSupported = () => !!SR;
 
@@ -74,7 +75,7 @@ export function listen({ onText, onEnd, onError }) {
       // Micrófono aún ocupado por la escucha anterior: se reintenta una vez antes de avisar
       if (e.error === 'audio-capture' && attempts < 2) return retry(rec, 500);
       const msg = {
-        'not-allowed': 'Necesito permiso para el micrófono. Actívalo en Ajustes del iPhone › Safari › Micrófono',
+        'not-allowed': isIOS ? 'Necesito permiso para el micrófono. Actívalo en Ajustes › Safari › Micrófono' : isAndroid ? 'Necesito permiso para el micrófono. Actívalo en Ajustes › Aplicaciones › Chrome › Permisos › Micrófono' : 'Necesito permiso para el micrófono. Actívalo en los ajustes del navegador',
         'service-not-allowed': 'El dictado no funciona aquí. Usa el micrófono del teclado',
         'no-speech': 'No te he oído. Toca el micrófono y habla cerca',
         'audio-capture': 'El micrófono está ocupado. Espera un segundo y vuelve a tocarlo',

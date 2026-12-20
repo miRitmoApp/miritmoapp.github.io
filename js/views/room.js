@@ -494,7 +494,7 @@ function photos() {
     photoSection('Antes', before, all),
     photoSection('Después', after, all),
     ...album,
-    h('p', { class: 'small faint', style: { margin: '14px 4px' } }, `${everything.length} ${everything.length === 1 ? 'foto' : 'fotos'} en total · Cada lunes empieza una semana nueva · Se guardan solo en este iPhone`),
+    h('p', { class: 'small faint', style: { margin: '14px 4px' } }, `${everything.length} ${everything.length === 1 ? 'foto' : 'fotos'} en total · Cada lunes empieza una semana nueva · Se guardan solo en este teléfono`),
   ];
 }
 
