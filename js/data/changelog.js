@@ -2,6 +2,13 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.4.4', date: '2026-12-20', title: 'Ritmo estrena logo',
+    items: [
+      { emoji: '💜', title: 'Nuevo logo', text: 'Un pulso en violeta y azul. Si no ves el icono nuevo en tu pantalla de inicio, quita Ritmo y vuelve a añadirla (tus datos no se borran).' },
+      { emoji: '🎨', title: 'Un toque de color', text: 'Botones, pestaña activa, anillos y tareas hechas llevan ahora el color de Ritmo.' },
+    ],
+  },
+  {
     version: '2.4.3', date: '2026-12-20', title: 'Todo en tu calendario',
     items: [
       { emoji: '📅', title: 'El calendario del teléfono', text: 'En Ajustes › Calendario, «Verlo en el calendario del teléfono» te guía para que Ritmo y tu calendario muestren lo mismo.' },
