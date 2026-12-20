@@ -61,6 +61,7 @@
   min-height: 56px; padding: 12px var(--s4); background: var(--surface);
   transition: background-color var(--t-fast) var(--ease);
 }
+button.row { width: 100%; text-align: left; }
 .row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: var(--s4); border-top: .5px solid var(--line); }
 .row.indent + .row.indent::before { left: 56px; }
 .row:active.tappable { background: var(--surface-2); }
@@ -234,3 +235,67 @@ input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-dat
 #fabs { transition: opacity var(--t) var(--ease), transform var(--t) var(--ease); }
 body.toasting #fabs { opacity: 0; transform: translateY(8px); pointer-events: none; }
 body.toasting #fabs .fab { pointer-events: none; }
+
+/* ---------- Tutorial de primera vez ---------- */
+.tour { position: fixed; inset: 0; z-index: 200; pointer-events: auto; touch-action: none; }
+.tour-hole {
+  position: fixed; border-radius: 16px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, .64);
+  outline: 2px solid rgba(255, 255, 255, .95); outline-offset: 0;
+  opacity: 0; transition: left 420ms var(--ease), top 420ms var(--ease), width 420ms var(--ease), height 420ms var(--ease), border-radius 420ms var(--ease), opacity 300ms var(--ease);
+}
+.tour-hole::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid rgba(255, 255, 255, .9); animation: tourPulse 1.8s var(--ease-out) infinite; }
+.tour.center .tour-hole { outline-color: transparent; }
+.tour.center .tour-hole::after { display: none; }
+@keyframes tourPulse { 0% { opacity: .9; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(1.08); } }
+.tour.on .tour-hole { opacity: 1; }
+
+.tour-card {
+  position: fixed; left: 16px; right: 16px; max-width: 420px; margin: 0 auto;
+  background: var(--elevated); color: var(--text); border-radius: var(--r-xl);
+  padding: 18px 18px 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35), 0 0 0 .5px var(--line-strong);
+  opacity: 0; transition: top 420ms var(--ease), bottom 420ms var(--ease), opacity 260ms var(--ease);
+}
+.tour.on .tour-card { opacity: 1; }
+.tour-card.in .tour-top, .tour-card.in .tour-title, .tour-card.in .tour-text { animation: tourIn 420ms var(--ease-out) both; }
+.tour-card.in .tour-title { animation-delay: 40ms; }
+.tour-card.in .tour-text { animation-delay: 80ms; }
+@keyframes tourIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tour-card.nudge { animation: tourNudge 380ms var(--ease-out); }
+@keyframes tourNudge { 0%, 100% { translate: 0; } 25% { translate: -6px 0; } 50% { translate: 5px 0; } 75% { translate: -3px 0; } }
+.tour-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.tour-emoji { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); display: grid; place-items: center; font-size: 24px; line-height: 1; }
+.tour-count { font-size: 12px; font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
+.tour-title { font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; margin-bottom: 6px; }
+.tour-text { font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.tour-dots { display: flex; gap: 5px; }
+.tour-dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--line-strong); transition: width var(--t) var(--ease), background var(--t) var(--ease); }
+.tour-dots span.on { width: 18px; background: var(--text); }
+.tour-btns { display: flex; align-items: center; gap: 6px; }
+.tour-skip { height: 44px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--text-2); border-radius: var(--r-full); }
+.tour-skip:active { background: var(--surface); }
+.tour-next { height: 44px; padding: 0 20px; min-width: 112px; }
+
+/* El dedito que enseña el gesto */
+.tour-hand { position: fixed; width: 0; height: 0; pointer-events: none; display: none; transition: left 420ms var(--ease), top 420ms var(--ease); }
+.tour.on .tour-hand[class*="g-"] { display: block; }
+.tour-finger { position: absolute; left: -10px; top: 0; font-size: 34px; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); transform-origin: 30% 0; }
+.tour-ripple { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .55); opacity: 0; }
+.tour-hand.g-tap .tour-finger { animation: tourTap 1.6s var(--ease) infinite; }
+.tour-hand.g-tap .tour-ripple { animation: tourRipple 1.6s var(--ease-out) infinite; }
+.tour-hand.g-hold .tour-finger { animation: tourHold 2s var(--ease) infinite; }
+.tour-hand.g-hold .tour-ripple { animation: tourRippleHold 2s var(--ease-out) infinite; }
+.tour-hand.g-swipe-left .tour-finger { animation: tourSwipeL 1.8s var(--ease) infinite; }
+.tour-hand.g-swipe-x .tour-finger { animation: tourSwipeX 2.4s var(--ease) infinite; }
+@keyframes tourTap { 0%, 100% { transform: translateY(14px) scale(1); } 35% { transform: translateY(2px) scale(.9); } 50% { transform: translateY(14px) scale(1); } }
+@keyframes tourRipple { 0%, 30% { opacity: 0; transform: scale(.3); } 36% { opacity: .9; transform: scale(.5); } 75%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes tourHold { 0%, 100% { transform: translateY(14px); } 20%, 75% { transform: translateY(2px) scale(.9); } }
+@keyframes tourRippleHold { 0%, 18% { opacity: 0; transform: scale(.3); } 25%, 70% { opacity: .8; transform: scale(1.1); } 85%, 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes tourSwipeL { 0% { opacity: 0; transform: translate(0, 10px); } 15% { opacity: 1; transform: translate(0, 4px) scale(.92); } 70% { opacity: 1; transform: translate(-120px, 4px) scale(.92); } 90%, 100% { opacity: 0; transform: translate(-130px, 10px); } }
+@keyframes tourSwipeX { 0%, 100% { transform: translate(60px, 6px) scale(.92); } 50% { transform: translate(-60px, 6px) scale(.92); } }
+.tour.out { opacity: 0; transition: opacity 300ms var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole, .tour-card, .tour-hand { transition: none; }
+  .tour-hole::after, .tour-finger, .tour-ripple { animation: none !important; }
+}

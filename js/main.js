@@ -13,6 +13,8 @@ import money from './views/money.js';
 import room from './views/room.js';
 import kids from './views/kids.js';
 import { prune as pruneKids, isLocked as isKidsLocked } from './domain/kids.js';
+import { stopTour } from './ui/tour.js';
+import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
 
 // Para añadir una sección nueva: crea su archivo en /views y añádela aquí.
 const VIEWS = [home, calendar, tasks, money, room, kids]; // las que tienen hidden: true no salen en la barra
@@ -43,6 +45,7 @@ function buildTabs() {
 function navigate(id, params = {}, { replace = false } = {}) {
   const v = VIEWS.find((x) => x.id === id) || home;
   if (current) { scrollPos[current.id] = window.scrollY; if (current !== v && current.onLeave) current.onLeave(); }
+  stopTour(); cancelScheduledTour();
   current = v; ctx.params = params;
   [...tabbar.children].forEach((b) => (b.dataset.id === v.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   // La dirección no cambia nunca (sin #): en el iPhone, cambiarla hace que vuelva a pedir el permiso del micrófono.
@@ -62,7 +65,13 @@ function render(first) {
   if (first) { viewEl.classList.remove('enter'); void viewEl.offsetWidth; viewEl.classList.add('enter'); }
   else window.scrollTo(0, y);
   onScroll();
+  // Tutorial de la sección: solo la primera vez
+  const id = current.id;
+  scheduleTour(id, { isCurrent: () => current && current.id === id });
 }
+
+// Al cerrar la última hoja (por ejemplo, tras crear el perfil del niño) se mira si toca tutorial
+window.addEventListener('ritmo:sheets-closed', () => { if (current) { const id = current.id; scheduleTour(id, { delay: 500, isCurrent: () => current && current.id === id }); } });
 
 function onScroll() { topbar.classList.toggle('is-scrolled', window.scrollY > 44); }
 window.addEventListener('scroll', onScroll, { passive: true });

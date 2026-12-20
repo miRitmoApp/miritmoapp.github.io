@@ -9,8 +9,10 @@ import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
 import { isIOS, isAndroid } from '../core/device.js';
+import { resetTours } from '../ui/tour.js';
+import { scheduleTour } from '../ui/tours.js';
 
-export const VERSION = '2.0.1';
+export const VERSION = '2.1.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -23,6 +25,11 @@ export function openSettings(focus) {
       h('div', { class: 'small muted', style: { margin: '0 4px 10px' } }, '¿Cuántos días antes quieres que te avise?'),
       segmented([1, 2, 3, 7].map((n) => ({ value: n, label: n === 1 ? '1 día' : `${n} días` })), get().settings.remindDays, (v) => { update((st) => (st.settings.remindDays = v)); if (Events.googleOn() && get().settings.subsToCalendar) syncAll(true); }))]),
     group('Notificaciones', [row({ ico: 'bell', title: 'Configurar notificaciones', sub: '¿Te llegan avisos repetidos? Arréglalo en 4 pasos', onClick: () => openNotifHelp() })]),
+    group('Ayuda', [row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
+      resetTours(); s.close(); haptic(10);
+      let v = 'home'; try { v = sessionStorage.getItem('ritmo:view') || 'home'; } catch (e) {}
+      scheduleTour(v, { delay: 450 });
+    } })]),
     group('Gastos', [row({ ico: 'card', title: 'Categorías', end: h('span', { class: 'row-end' }, String(get().categories.length), icon('right')), onClick: () => openCategories() })]),
     group('Tus datos', [
       row({ ico: 'download', title: 'Hacer copia de seguridad', sub: 'Un archivo con todo, también las fotos', onClick: () => doExport() }),

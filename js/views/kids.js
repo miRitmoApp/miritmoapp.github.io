@@ -11,6 +11,7 @@ import { albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
 import * as K from '../domain/kids.js';
 import { createChispa } from '../ui/chispa.js';
+import { scheduleTour } from '../ui/tours.js';
 import { pinPad, createPin, hashPin, newRecovery, hashRecovery, cleanRecovery, validEmail } from '../ui/pin.js';
 
 let tab = 'room';
@@ -461,6 +462,7 @@ function openParents(kidId) {
     if (k) { const n = sh.body.querySelector(`[data-k="${k}"]`); if (n) { n.focus({ preventScroll: true }); if (sel) try { n.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
   };
   draw();
+  scheduleTour('parents', { delay: 650, inSheet: true, isCurrent: () => sh.body.isConnected });
   // Cualquier cambio (foto guardada, misión añadida…) se ve al momento
   let raf = 0;
   off = subscribe(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); });

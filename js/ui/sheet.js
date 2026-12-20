@@ -21,7 +21,7 @@ export function openSheet({ title, body, foot, onClose, initialFocus } = {}) {
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
     sheet.classList.remove('open'); scrim.classList.remove('open');
     const i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1);
-    setTimeout(() => { sheet.remove(); scrim.remove(); if (!stack.length) document.body.style.overflow = ''; }, 420);
+    setTimeout(() => { sheet.remove(); scrim.remove(); if (!stack.length) { document.body.style.overflow = ''; window.dispatchEvent(new Event('ritmo:sheets-closed')); } }, 420);
     onClose && onClose(reason);
   }
 
