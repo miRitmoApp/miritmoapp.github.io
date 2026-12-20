@@ -26,7 +26,7 @@ export function newsCard(ctx) {
 export function openNews({ all = false } = {}) {
   const list = all ? CHANGELOG : [latest];
   const block = (v, i) => h('section', { class: 'news-block' },
-    h('div', { class: 'news-ver' }, h('span', { class: 'num' }, `Versión ${v.version}`), i === 0 && all ? h('span', { class: 'badge ink' }, 'Actual') : null),
+    all ? h('div', { class: 'news-ver' }, h('span', { class: 'num' }, `Versión ${v.version}`), i === 0 ? h('span', { class: 'badge ink' }, 'Actual') : null) : null,
     all ? h('div', { class: 'h3', style: { margin: '2px 4px 10px' } }, v.title) : null,
     h('div', { class: 'news-items' }, ...v.items.map((x) => h('div', { class: 'news-item' },
       h('div', { class: 'news-emoji', 'aria-hidden': 'true' }, x.emoji),

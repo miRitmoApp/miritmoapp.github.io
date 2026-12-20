@@ -84,8 +84,8 @@ export function openReview() {
 
       routinesLeft.length ? h('section', { class: 'review-block' },
         h('div', { class: 'section-title' }, h('span', null, '¿Las hiciste y no las marcaste?')),
-        h('div', { class: 'list' }, ...routinesLeft.map(({ t: task }) => h('button', { class: 'row tappable week-task', onclick: () => { haptic(12); Tasks.toggle(task.id); } },
-          h('span', { class: 'week-check' }, icon('check')),
+        h('div', { class: 'list' }, ...routinesLeft.map(({ t: task }) => h('button', { class: 'row tappable wk-task', onclick: () => { haptic(12); Tasks.toggle(task.id); } },
+          h('span', { class: 'wk-check' }, icon('check')),
           h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, task.title), h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, Tasks.repeatLabel(task.repeat)))))))) : null,
 
       done.length ? h('section', { class: 'review-block' },

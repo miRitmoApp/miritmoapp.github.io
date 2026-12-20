@@ -40,11 +40,13 @@ export default {
     return h('div', { class: ctx.first ? 'stagger' : '' },
       // Cabecera
       h('div', { class: 'home-head' },
-        h('div', null, h('div', { class: 'eyebrow' }, longDate(now)), h('h1', { class: 'h1' }, `${greeting(now)}${name}`)),
-        h('div', { class: 'home-actions' },
-          streakPill(),
-          h('button', { class: 'icon-btn filled', 'aria-label': 'Buscar', onclick: () => { haptic(); openSearch({ go: ctx.go }); } }, icon('search')),
-          h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear')))),
+        h('div', { class: 'home-top' },
+          h('div', { class: 'eyebrow' }, longDate(now)),
+          h('div', { class: 'home-actions' },
+            streakPill(),
+            h('button', { class: 'icon-btn filled', 'aria-label': 'Buscar', onclick: () => { haptic(); openSearch({ go: ctx.go }); } }, icon('search')),
+            h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear')))),
+        h('h1', { class: 'h1' }, `${greeting(now)}${name}`)),
 
       // Progreso del día: el anillo de Ritmo
       h('button', { class: 'card hero tappable', onclick: () => ctx.go('tasks') },

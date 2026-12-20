@@ -32,21 +32,21 @@ function weekLine(days) {
 
 export function weekCard() {
   const days = weekDays();
-  return h('section', { class: 'card week-card' },
-    h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Tu semana'), h('span', { class: 'small muted week-line' }, weekLine(days))),
-    h('div', { class: 'week-rings' }, ...days.map((x) => h('button', {
-      class: `week-day ${x.isToday ? 'is-today' : ''} ${x.future ? 'is-future' : ''} ${x.full ? 'is-full' : ''} ${!x.future && !x.total ? 'is-empty' : ''}`,
+  return h('section', { class: 'card wk-card' },
+    h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Tu semana'), h('span', { class: 'small muted wk-line' }, weekLine(days))),
+    h('div', { class: 'wk-rings' }, ...days.map((x) => h('button', {
+      class: `wk-day ${x.isToday ? 'is-today' : ''} ${x.future ? 'is-future' : ''} ${x.full ? 'is-full' : ''} ${!x.future && !x.total ? 'is-empty' : ''}`,
       'aria-label': `${relDay(x.d, { withDate: true })}: ${x.future ? 'aún no ha llegado' : x.total ? `${x.done} de ${x.total} tareas` : 'sin tareas'}`,
       disabled: x.future,
       onclick: () => { haptic(); openDay(x.k); },
     },
       ring(x.total ? x.done / x.total : 0, { size: 36, stroke: 4, label: x.full ? icon('check') : null }),
-      h('span', { class: 'week-dow' }, DOW_SHORT[(x.d.getDay() + 6) % 7])))));
+      h('span', { class: 'wk-dow' }, DOW_SHORT[(x.d.getDay() + 6) % 7])))));
 }
 
 /** Las tareas de un día. En días pasados también se pueden marcar (por si se olvidó). */
 function openDay(k) {
-  const body = h('div', { class: 'week-sheet' });
+  const body = h('div', { class: 'wk-sheet' });
   const d = fromKey(k);
   const sh = openSheet({ title: relDay(d) === 'Hoy' ? `Hoy · ${dayMonth(d)}` : `${relDay(d, { withDate: true })}`, body, onClose: () => off() });
   const off = subscribe(() => draw());
@@ -66,14 +66,14 @@ function openDay(k) {
     const l = list();
     const done = l.filter((x) => x.done).length;
     fill(body,
-      h('div', { class: 'week-sheet-head' },
+      h('div', { class: 'wk-sheet-head' },
         ring(l.length ? done / l.length : 0, { size: 64, stroke: 7, label: h('span', { class: 'num small' }, l.length ? `${Math.round((done / l.length) * 100)}%` : '—') }),
         h('div', null, h('div', { class: 'h3 num' }, l.length ? `${done} de ${l.length} hechas` : 'Sin tareas'),
           h('div', { class: 'small muted' }, !l.length ? 'Ese día no tenías nada apuntado' : done === l.length ? 'Día completo' : k === todayKey() ? 'Aún estás a tiempo' : '¿Hiciste alguna y no la marcaste? Tócala'))),
-      l.length ? h('div', { class: 'list' }, ...l.map(({ t, done: isDone }) => h('button', { class: `row tappable week-task ${isDone ? 'is-done' : ''}`,
+      l.length ? h('div', { class: 'list' }, ...l.map(({ t, done: isDone }) => h('button', { class: `row tappable wk-task ${isDone ? 'is-done' : ''}`,
         'aria-pressed': String(isDone),
         onclick: () => { haptic(isDone ? 6 : 12); Tasks.toggle(t.id, k); } },
-        h('span', { class: 'week-check' }, icon('check')),
+        h('span', { class: 'wk-check' }, icon('check')),
         h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, t.title), Tasks.isRoutine(t) ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, Tasks.repeatLabel(t.repeat))) : null)))) : null);
   }
   draw();

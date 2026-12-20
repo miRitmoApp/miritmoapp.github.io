@@ -244,9 +244,9 @@ function backupGroup(redraw) {
   const kind = (get().settings.backup || {}).lastKind;
   const sub = on
     ? (last && kind === 'drive' ? `Última copia: ${whenText(last)}` : 'Se guarda sola cada día que cambias algo')
-    : 'Cada día, tus datos y fotos en tu Google Drive';
+    : 'Tus datos y fotos, cada día en tu Google Drive';
   const rows = [
-    row({ ico: 'cloud', title: 'Copia automática en Google Drive', sub, end: switchEl(on, async (v) => {
+    row({ ico: 'cloud', title: 'Copia automática', sub, end: switchEl(on, async (v) => {
       if (!v) { Backup.disableDrive(); redraw(); toast('Copia automática desactivada'); return; }
       toast('Conectando con Google Drive…', { duration: 8000 });
       try { await Backup.enableDrive(); haptic(14); toast('Copia hecha. A partir de ahora se guarda sola', { ico: 'check' }); }

@@ -54,12 +54,12 @@ export const syncedAt = (d = new Date()) => cacheAt[mkey(d.getFullYear(), d.getM
 export const isOffline = () => !navigator.onLine;
 export const pendingCount = () => queue.length;
 
-let lastPrefetch = 0;
+let lastPrefetch = +localStorage.getItem('ritmo:gprefetchAt') || 0;
 /** Descarga en segundo plano el mes pasado, este y los dos siguientes, para verlos luego sin conexión. */
 export async function prefetch({ force = false } = {}) {
   if (!googleOn() || !navigator.onLine || !G.hasToken()) return;
   if (!force && Date.now() - lastPrefetch < 30 * 60000) return;
-  lastPrefetch = Date.now();
+  lastPrefetch = Date.now(); localStorage.setItem('ritmo:gprefetchAt', String(lastPrefetch));
   const n = new Date();
   for (const delta of [0, 1, 2, -1]) {
     const d = new Date(n.getFullYear(), n.getMonth() + delta, 1);

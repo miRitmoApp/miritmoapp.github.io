@@ -404,26 +404,26 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .offline-note b { font-weight: 600; color: var(--text); white-space: nowrap; }
 
 /* ---------- Tu semana ---------- */
-.week-card .card-head { gap: 10px; }
-.week-line { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.week-rings { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 2px -6px -4px; }
-.week-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px; border-radius: 12px; transition: transform var(--t-fast) var(--ease), background var(--t-fast); }
-.week-day:not([disabled]):active { transform: scale(.9); background: var(--surface-2); }
-.week-day .ring svg { display: block; }
-.week-day .ring-label svg { width: 15px; height: 15px; transform: none; stroke-width: 2.4; }
-.week-day.is-full .ring .bar { stroke-width: 4; }
-.week-day.is-full .ring-label { color: var(--ink); }
-.week-day.is-future .ring .track { stroke-dasharray: 2 4; }
-.week-day.is-empty .ring .track { stroke-dasharray: 2 4; }
-.week-dow { font-size: 12px; font-weight: 600; color: var(--text-3); line-height: 1; }
-.week-day.is-today .week-dow { color: var(--on-ink); background: var(--ink); border-radius: var(--r-full); padding: 3px 7px; margin: -3px 0; }
-.week-sheet-head { display: flex; align-items: center; gap: 16px; padding: 4px 4px 18px; }
-.week-task { gap: 14px; }
-.week-check { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.75px var(--line-strong); display: grid; place-items: center; flex-shrink: 0; transition: background var(--t-fast), box-shadow var(--t-fast); }
-.week-check svg { width: 15px; height: 15px; stroke-width: 2.4; opacity: 0; transform: scale(.6); transition: opacity var(--t-fast), transform var(--t) var(--spring); }
-.week-task.is-done .week-check { background: var(--ink); color: var(--on-ink); box-shadow: none; }
-.week-task.is-done .week-check svg { opacity: 1; transform: none; }
-.week-task.is-done .row-title { color: var(--text-3); text-decoration: line-through; }
+.wk-card .card-head { gap: 10px; }
+.wk-line { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wk-rings { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 2px -6px -4px; }
+.wk-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px; border-radius: 12px; transition: transform var(--t-fast) var(--ease), background var(--t-fast); }
+.wk-day:not([disabled]):active { transform: scale(.9); background: var(--surface-2); }
+.wk-day .ring svg { display: block; }
+.wk-day .ring-label svg { width: 15px; height: 15px; transform: none; stroke-width: 2.4; }
+.wk-day.is-full .ring .bar { stroke-width: 4; }
+.wk-day.is-full .ring-label { color: var(--ink); }
+.wk-day.is-future .ring .track { stroke-dasharray: 2 4; }
+.wk-day.is-empty .ring .track { stroke-dasharray: 2 4; }
+.wk-dow { font-size: 12px; font-weight: 600; color: var(--text-3); line-height: 1; }
+.wk-day.is-today .wk-dow { color: var(--on-ink); background: var(--ink); border-radius: var(--r-full); padding: 3px 7px; margin: -3px 0; }
+.wk-sheet-head { display: flex; align-items: center; gap: 16px; padding: 4px 4px 18px; }
+.wk-task { gap: 14px; }
+.wk-check { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.75px var(--line-strong); display: grid; place-items: center; flex-shrink: 0; transition: background var(--t-fast), box-shadow var(--t-fast); }
+.wk-check svg { width: 15px; height: 15px; stroke-width: 2.4; opacity: 0; transform: scale(.6); transition: opacity var(--t-fast), transform var(--t) var(--spring); }
+.wk-task.is-done .wk-check { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.wk-task.is-done .wk-check svg { opacity: 1; transform: none; }
+.wk-task.is-done .row-title { color: var(--text-3); text-decoration: line-through; }
 
 /* ---------- Cierra tu día ---------- */
 .review-card { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--ink); color: var(--on-ink); }
@@ -495,7 +495,7 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .search-busy { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 0 6px; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--ink); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } .week-check svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } .wk-check svg { transition: none; } }
 /* ---------- Racha 🔥 (modo normal) ---------- */
 .home-actions { display: flex; align-items: center; gap: 8px; margin-top: -6px; margin-right: -4px; }
 .home-actions .icon-btn { margin: 0; }
@@ -543,3 +543,9 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .stk-badge-t { font-size: 11px; font-weight: 600; color: var(--text-2); text-align: center; line-height: 1.2; }
 .stk-badge:not(.got) .stk-badge-t { color: var(--text-3); }
 @media (prefers-reduced-motion: reduce) { .streak-pill.bump, .streak-pill.bump svg, .stk-hero.is-on .stk-flame { animation: none; } }
+
+/* Cabecera de Inicio: fecha y botones arriba, saludo a todo el ancho debajo (no se parte en tres líneas) */
+.home-head { display: block; margin: 14px 0 22px; }
+.home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -4px 6px 0; min-height: 44px; }
+.home-top .eyebrow { margin: 0; }
+.home-head .home-actions { margin: 0; }
