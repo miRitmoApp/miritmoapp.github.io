@@ -82,6 +82,7 @@ function plan() {
     return [
       offer ? planOffer(true) : null,
       empty({ art: art('ideas'), title: offer ? 'O empieza tu propio plan' : 'Tu plan, paso a paso', text: 'Divide el cambio en pasos pequeños: ordenar, comprar, colocar. Irás viendo el progreso.', action: 'Crear el primer paso', onAction: () => openStepForm() }),
+      offer ? null : codeLink(true),
       recover,
     ];
   }
@@ -93,15 +94,23 @@ function plan() {
     steps.length ? planHero() : null,
     h('div', { class: 'steps' }, ...steps.map((s, i) => stepCard(s, i, current && current.id === s.id))),
     loose.length ? looseCard(loose) : null,
-    h('button', { class: 'link-btn add-step', onclick: () => openStepForm() }, icon('plus'), 'Nuevo paso'),
+    h('div', { class: 'plan-links' },
+      h('button', { class: 'link-btn', onclick: () => openStepForm() }, icon('plus'), 'Nuevo paso'),
+      codeLink(false)),
     recover,
   ];
 }
 
 /** Tarjeta para cargar el plan que he preparado con las fotos. */
+function planNumbers(p) {
+  const items = p.steps.flatMap((s) => s.items);
+  const total = items.filter((x) => !x.optional).length;
+  const cost = Math.round(items.filter((x) => x.type === 'buy' && !x.optional).reduce((a, x) => a + (Number(x.price) || 0), 0) * 100) / 100;
+  return { total, cost };
+}
+
 function planOffer(big) {
-  const total = PLAN.steps.reduce((a, s) => a + s.items.filter((x) => !x.optional).length, 0);
-  const cost = Math.round(PLAN.steps.flatMap((s) => s.items).filter((x) => x.type === 'buy' && !x.optional).reduce((a, x) => a + x.price, 0) * 100) / 100;
+  const { total, cost } = planNumbers(PLAN);
   return h('div', { class: `card offer ${big ? 'big' : ''}` },
     h('div', { class: 'offer-eyebrow' }, icon('sparkle'), 'Plan para tu habitación'),
     h('div', { class: 'h2' }, 'Tu plan, listo para empezar'),
@@ -111,14 +120,14 @@ function planOffer(big) {
       h('div', null, h('b', { class: 'num' }, total), h('span', null, 'tareas')),
       h('div', null, h('b', { class: 'num' }, money(cost)), h('span', null, 'en total'))),
     h('div', { class: 'offer-actions' },
-      h('button', { class: 'btn offer-cta', onclick: loadPlan }, 'Añadir el plan'),
+      h('button', { class: 'btn offer-cta', onclick: () => loadPlan() }, 'Añadir el plan'),
       h('button', { class: 'btn offer-later', onclick: () => { update((s) => { s.room.planDismissed = true; }); toast('Vale. Lo puedes recuperar abajo del todo'); } }, 'Ahora no')));
 }
 
-export function loadPlan() {
+export function loadPlan(p = PLAN, planId = PLAN_ID) {
   const base = Date.now();
   update((s) => {
-    PLAN.steps.forEach((st, i) => {
+    p.steps.forEach((st, i) => {
       const id = uid();
       s.room.steps.push({ id, title: st.title, hint: st.hint || '' });
       st.items.forEach((it, j) => s.room.ideas.push({
@@ -126,10 +135,98 @@ export function loadPlan() {
         optional: !!it.optional, done: false, createdAt: new Date(base + i * 100 + j).toISOString(),
       }));
     });
-    s.room.planId = PLAN_ID; s.room.planDismissed = false;
+    s.room.planId = planId; s.room.planDismissed = false;
   });
   expanded.clear();
   haptic(14); toast('Plan añadido. Empieza por el paso 1', { ico: 'check' });
+}
+
+/* ---------- Planes con código (preparados a mano para amigos) ---------- */
+const cleanCode = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
+
+function codeLink(centered) {
+  return h('button', { class: `link-btn code-link ${centered ? 'centered' : ''}`, onclick: openCodeSheet }, icon('sparkle'), 'Tengo un código');
+}
+
+/** Comprueba que el archivo del plan tiene la forma correcta antes de usarlo. */
+function validPlan(p) {
+  return p && Array.isArray(p.steps) && p.steps.length > 0 && p.steps.every((s) => s && typeof s.title === 'string' && Array.isArray(s.items)
+    && s.items.every((x) => x && typeof x.title === 'string' && ['order', 'deco', 'buy'].includes(x.type)));
+}
+
+async function fetchPlan(code) {
+  let res;
+  try { res = await fetch(`./plans/${code}.json`, { cache: 'no-store' }); }
+  catch { throw new Error('offline'); }
+  if (res.status === 404) throw new Error('missing');
+  if (!res.ok) throw new Error('server');
+  let p;
+  try { p = await res.json(); } catch { throw new Error('broken'); }
+  if (!validPlan(p)) throw new Error('broken');
+  return p;
+}
+
+const CODE_ERRORS = {
+  missing: 'Ese código no existe. Revisa que esté bien escrito.',
+  offline: 'Sin conexión. Conéctate a internet y vuelve a probar.',
+  server: 'No se ha podido comprobar ahora. Prueba en un momento.',
+  broken: 'Este plan tiene un problema. Avisa a quien te pasó el código.',
+};
+
+function openCodeSheet() {
+  let code = '', busy = false;
+  const msg = h('div', { class: 'code-msg', role: 'status', 'aria-live': 'polite' });
+  const input = h('input', {
+    class: 'input input-xl code-input', placeholder: 'Ej.: PABLO7', autocapitalize: 'characters', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false',
+    enterkeyhint: 'go', maxlength: 16, 'aria-label': 'Código del plan',
+    oninput: (e) => { code = cleanCode(e.target.value); if (e.target.value !== code) e.target.value = code; btn.disabled = code.length < 3; msg.textContent = ''; msg.classList.remove('show'); },
+  });
+  const btn = h('button', { class: 'btn btn-primary btn-block', disabled: true }, 'Ver mi plan');
+  const showError = (text) => { msg.textContent = text; msg.classList.add('show'); haptic([10, 40, 10]); };
+  async function go() {
+    if (busy || code.length < 3) return;
+    if (get().room.planId === `code:${code}`) return showError('Este plan ya lo tienes añadido.');
+    busy = true; btn.disabled = true; btn.textContent = 'Buscando…'; input.blur();
+    try {
+      const p = await fetchPlan(code);
+      sh.close();
+      setTimeout(() => openCodePreview(code, p), 300);
+    } catch (e) {
+      showError(CODE_ERRORS[e.message] || CODE_ERRORS.server);
+      btn.textContent = 'Ver mi plan'; btn.disabled = false;
+    } finally { busy = false; }
+  }
+  btn.onclick = go;
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  const sh = openSheet({
+    title: 'Tengo un código',
+    body: [h('p', { class: 'muted code-help' }, 'Si alguien te ha preparado un plan para tu habitación, escribe aquí el código que te ha pasado.'), input, msg],
+    foot: [btn],
+  });
+  setTimeout(() => input.focus(), 420);
+}
+
+function openCodePreview(code, p) {
+  const { total, cost } = planNumbers(p);
+  const has = get().room.steps.length > 0 || get().room.ideas.length > 0;
+  const add = h('button', { class: 'btn btn-primary btn-block' }, 'Añadir a mi habitación');
+  add.onclick = () => { sh.close(); loadPlan(p, `code:${code}`); };
+  const sh = openSheet({
+    title: 'Tu plan',
+    body: [
+      h('div', { class: 'card offer code-preview' },
+        h('div', { class: 'offer-eyebrow' }, icon('sparkle'), `Código ${code}`),
+        h('div', { class: 'h2' }, p.title || 'Tu plan, listo para empezar'),
+        p.intro ? h('p', { class: 'offer-text' }, p.intro) : null,
+        h('div', { class: 'offer-stats last' },
+          h('div', null, h('b', { class: 'num' }, p.steps.length), h('span', null, p.steps.length === 1 ? 'paso' : 'pasos')),
+          h('div', null, h('b', { class: 'num' }, total), h('span', null, total === 1 ? 'tarea' : 'tareas')),
+          h('div', null, h('b', { class: 'num' }, money(cost)), h('span', null, 'en total')))),
+      h('ol', { class: 'code-steps' }, ...p.steps.map((s) => h('li', null, h('span', { class: 'code-step-t' }, s.title), s.hint ? h('span', { class: 'small muted' }, s.hint) : null))),
+      has ? h('p', { class: 'small muted code-help' }, 'Se añade a lo que ya tienes. No se borra nada.') : null,
+    ],
+    foot: [add],
+  });
 }
 
 function planHero() {

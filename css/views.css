@@ -205,6 +205,20 @@
 .item-row .row-end { padding-top: 1px; }
 .step-foot { display: flex; justify-content: space-between; padding: 2px 10px 6px; border-top: .5px solid var(--line); }
 .add-step { margin: 10px 0 0; }
+.plan-links { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.code-link.centered { display: flex; margin: 4px auto 0; }
+.code-help { font-size: 15px; line-height: 1.45; margin-bottom: 8px; }
+.code-input { text-transform: uppercase; letter-spacing: .08em; font-family: var(--font-num); }
+.code-input::placeholder { text-transform: none; letter-spacing: -.02em; }
+.code-msg { min-height: 0; max-height: 0; overflow: hidden; opacity: 0; color: var(--danger); font-size: 14px; transition: opacity .2s, max-height .25s, margin .25s; }
+.code-msg.show { max-height: 60px; opacity: 1; margin-top: 10px; }
+.code-preview { margin-bottom: var(--s3); }
+.offer-stats.last { margin-bottom: 0; border-bottom: 0; padding-bottom: 0; }
+.code-steps { list-style: none; margin: 0; padding: 0; counter-reset: st; }
+.code-steps li { counter-increment: st; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: .5px solid var(--line); }
+.code-steps li:last-child { border-bottom: 0; }
+.code-steps li::before { content: counter(st); width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 600; font-family: var(--font-num); }
+.code-step-t { font-weight: 600; font-size: 16px; }
 
 .item-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .item-meta svg { width: 15px; height: 15px; }
