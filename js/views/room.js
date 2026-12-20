@@ -11,7 +11,7 @@ import { money, parseAmount } from '../core/format.js';
 import { dayShortMonth, todayKey } from '../core/dates.js';
 import * as DB from '../core/db.js';
 import * as M from '../domain/money.js';
-import { PLAN, PLAN_ID } from '../data/room-plan.js';
+import { PLAN, PLAN_ID, PLAN_FOR_PHOTOS_BEFORE } from '../data/room-plan.js';
 
 let tab = 'plan';
 const expanded = new Map(); // id de paso → abierto/cerrado (si el usuario lo ha tocado)
@@ -75,7 +75,7 @@ export default {
    ========================================================= */
 function plan() {
   const r = get().room;
-  const canOffer = !r.planId && r.photos.length > 0;
+  const canOffer = !r.planId && r.photos.some((p) => p.createdAt < PLAN_FOR_PHOTOS_BEFORE);
   const offer = canOffer && !r.planDismissed;
   const recover = canOffer && r.planDismissed ? h('button', { class: 'link-btn add-step', onclick: () => update((s) => { s.room.planDismissed = false; }) }, icon('sparkle'), 'Ver el plan que te preparé') : null;
   if (!r.steps.length && !r.ideas.length) {

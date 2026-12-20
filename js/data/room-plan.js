@@ -2,6 +2,9 @@
 // Precios de IKEA España (península), Leroy Merlin y MediaMarkt consultados el 20/12/2026: pueden cambiar.
 // Para preparar otro plan en el futuro, cambia PLAN_ID y el contenido; la app ofrecerá cargarlo.
 export const PLAN_ID = 'hab-2026-12';
+// Este plan es solo para la habitación de Victor: se ofrece únicamente en un iPhone que ya tenía
+// fotos de la habitación antes de publicar esta versión (nadie más puede tenerlas).
+export const PLAN_FOR_PHOTOS_BEFORE = '2026-12-20T11:10:00Z';
 
 export const PLAN = {
   intro: 'He mirado tus 9 fotos. La idea: gris, blanco y negro como Ritmo, con luz cálida, menos cosas a la vista y el suelo oscuro más suave.',
