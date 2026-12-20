@@ -10,11 +10,13 @@ import { DOW_SHORT, weekKey } from '../core/dates.js';
 import { albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
 import * as K from '../domain/kids.js';
+import { createChispa } from '../ui/chispa.js';
 import { pinPad, createPin, hashPin, newRecovery, hashRecovery, cleanRecovery, validEmail } from '../ui/pin.js';
 
 let tab = 'room';
 let picker = null, pendingPhoto = null; // { kidId, stage }
 let leaving = null;
+let pet = null, petKid = null, petTap = 0; // Chispa vive entre repintados para no cortar sus animaciones
 
 export default {
   id: 'kids', label: 'Niños', icon: 'room', title: 'Modo niños', hidden: true,
@@ -187,6 +189,7 @@ function kidHome(kid, ctx) {
         h('div', { class: 'kid-hello' }, `¡Hola, ${kid.name}!`),
         h('div', { class: 'kid-level' }, h('span', null, lvl.emoji), h('span', null, lvl.name))),
       h('div', { class: 'kid-stars', 'aria-label': `${kid.stars} estrellas` }, h('span', { class: 'kid-stars-n num' }, kid.stars), h('span', { class: 'kid-stars-ico' }, '⭐'))),
+    chispaCard(kid),
     prizeCard(kid),
     lvl.next ? h('div', { class: 'kid-next' },
       h('div', { class: 'kid-next-bar' }, h('div', { style: { width: `${Math.round(lvl.progress * 100)}%` } })),
@@ -292,6 +295,42 @@ function missionTile(m) {
   return tile;
 }
 
+/* ---------- Chispa, la mascota ---------- */
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+/** Lo que Chispa le dice al niño según la hora y cómo van sus misiones. */
+function chispaLines(kid) {
+  const hr = new Date().getHours();
+  const room = K.roomMissions(kid.id), home = K.homeToday(kid.id);
+  const roomLeft = room.filter((m) => !K.isDone(m)).length, homeLeft = home.filter((m) => !K.isDone(m)).length;
+  const left = roomLeft + homeLeft;
+  const p = kid.prize || {};
+  const toPrize = p.title ? Math.max(0, (p.goal || 0) - kid.stars) : null;
+  const next = K.nextUnlock(kid.earned);
+  const hello = hr < 6 ? 'Shhh… es muy tarde' : hr < 13 ? `¡Buenos días, ${kid.name}!` : hr < 21 ? `¡Hola, ${kid.name}!` : `¡Buenas noches, ${kid.name}!`;
+  const lines = [];
+  if (!left && (room.length || home.length)) lines.push(`${hello} ¡Hoy lo has hecho todo! Eres un crack 🌟`, '¡Misión cumplida! Mañana más aventuras', '¡Qué cuarto tan bonito! Estoy orgulloso de ti');
+  else {
+    if (roomLeft) lines.push(`${hello} Te ${roomLeft === 1 ? 'queda 1 misión' : `quedan ${roomLeft} misiones`} en tu cuarto`);
+    if (homeLeft) lines.push(`¿Me ayudas? Hoy ${homeLeft === 1 ? 'hay 1 tarea' : `hay ${homeLeft} tareas`} para ayudar en casa 🏠`);
+    lines.push('Haz las misiones para conseguir estrellas ⭐', '¡Vamos! Yo te animo desde aquí 💪');
+  }
+  if (toPrize != null && toPrize > 0) lines.push(`¡Solo te ${toPrize === 1 ? 'falta 1 estrella' : `faltan ${toPrize} estrellas`} para ${p.title}!`);
+  if (toPrize === 0 && p.title) lines.push(`¡Ya tienes tu premio: ${p.title}! Díselo a tus padres 🎁`);
+  if (next) lines.push(`Con ${next.at} ⭐ desbloqueas ${next.list.join(' ')}. ¡Te faltan ${next.at - kid.earned}!`);
+  lines.push('¿Sabías que un cuarto ordenado ayuda a encontrar tus juguetes?', 'Si me tocas, salto 🤸');
+  return lines;
+}
+
+function chispaCard(kid) {
+  if (!pet) pet = createChispa({ onTap: () => { const k = K.activeKid(); if (!k) return; const l = chispaLines(k); petTap = (petTap + 1) % l.length; pet.say(l[petTap]); } });
+  const hr = new Date().getHours();
+  const night = hr >= 22 || hr < 7;
+  if (pet.mood !== 'happy') pet.setMood(night ? 'sleep' : 'idle');
+  if (petKid !== kid.id) { petKid = kid.id; petTap = 0; pet.say(night ? `Zzz… ${kid.name}, es hora de dormir. Mañana seguimos` : chispaLines(kid)[0]); }
+  return pet.el;
+}
+
 /** Celebración grande cuando se acaba todo el cuarto, todas las de hoy o se llega al premio. */
 function afterWin(m) {
   const kid = K.kidById(m.kidId);
@@ -300,6 +339,7 @@ function afterWin(m) {
   const prize = kid.prize && kid.prize.title && kid.stars >= kid.prize.goal && kid.stars - m.stars < kid.prize.goal;
   const unlock = K.crossed(kid.earned - m.stars, kid.earned);
   if (finished || prize || unlock) setTimeout(() => confetti(), 250);
+  if (pet) pet.cheer(prize ? `¡Toma ya! ¡Has conseguido ${kid.prize.title}! 🎉` : unlock ? `¡Avatares nuevos! ${unlock.list.join(' ')} Toca tu avatar` : finished ? (m.kind === 'room' ? '¡Cuarto ordenado! ¡Eres un crack! 🎉' : '¡Gracias por ayudar en casa! 🏠💛') : pick(['¡Bien hecho! ⭐', '¡Una estrella más! 🌟', '¡Así se hace!', '¡Genial! Sigue así 💪', '¡Toma ya!']));
   if (prize) setTimeout(() => toast(`🎉 ¡Has conseguido tu premio: ${kid.prize.title}!`), 400);
   else if (unlock) setTimeout(() => toast(`🎁 ¡Avatares nuevos! ${unlock.list.join(' ')} · Toca tu avatar`, { action: 'Ver', onAction: () => openAvatars(kid.id) }), 400);
 }

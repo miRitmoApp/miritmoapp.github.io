@@ -10,7 +10,7 @@ import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
 import { isIOS, isAndroid } from '../core/device.js';
 
-export const VERSION = '1.9.1';
+export const VERSION = '2.0.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });

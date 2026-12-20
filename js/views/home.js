@@ -8,10 +8,11 @@ import { money } from '../core/format.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Money from '../domain/money.js';
 import * as Events from '../domain/events.js';
-import { openDictation, openEventForm, eventTimeLabel } from './event-sheet.js';
+import { openEventForm, eventTimeLabel } from './event-sheet.js';
 import { taskRow } from './tasks.js';
 import { openSettings } from './settings.js';
 import { roomSummary } from './room.js';
+import { ritCard } from './rit.js';
 
 export default {
   id: 'home', label: 'Inicio', icon: 'home', title: 'Hoy',
@@ -41,11 +42,8 @@ export default {
           h('div', { class: 'muted caption' }, heroLine(done, total))),
         icon('right', 'hero-chev')),
 
-      // Dictar
-      h('button', { class: 'dictate-btn', onclick: () => { haptic(); openDictation(); } },
-        h('span', { class: 'dictate-ico' }, icon('mic')),
-        h('span', { class: 'dictate-label' }, 'Dicta un plan'),
-        h('span', { class: 'dictate-hint' }, 'Va directo al calendario')),
+      // Rit, el asistente: le dictas y lo apunta donde toca
+      ritCard(),
 
       agendaCard(ctx, now),
       tasksCard(ctx, pending, total),
