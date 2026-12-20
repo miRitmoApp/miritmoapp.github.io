@@ -5,6 +5,17 @@ import { openSheet } from './sheet.js';
 
 const LEN = 4;
 
+/** Código de recuperación: 8 letras y números fáciles de leer (sin 0/O ni 1/I). */
+const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export function newRecovery() {
+  const r = new Uint32Array(8); crypto.getRandomValues(r);
+  const s = [...r].map((n) => ABC[n % ABC.length]).join('');
+  return `${s.slice(0, 4)}-${s.slice(4)}`;
+}
+export const cleanRecovery = (t) => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/I/g, '1');
+export const hashRecovery = (t) => hashPin(`rec:${cleanRecovery(t)}`);
+export const validEmail = (t) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(t || '').trim());
+
 /** Convierte el código en una huella (no se guarda el número tal cual). */
 export async function hashPin(pin) {
   const text = `ritmo-padres:${pin}`;

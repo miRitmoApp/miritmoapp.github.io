@@ -78,6 +78,10 @@ export const state = () => get().kids;
 export const hasPin = () => !!state().pin;
 export const setPin = (hash) => update((s) => { s.kids.pin = hash; }, { silent: true });
 export const checkPin = (hash) => state().pin === hash;
+/* Recuperación: el correo de los padres y la huella del código de recuperación que se les manda. */
+export const recovery = () => ({ email: state().email || '', has: !!state().recovery });
+export const setRecovery = (email, hash) => update((s) => { s.kids.email = email; s.kids.recovery = hash; }, { silent: true });
+export const checkRecovery = (hash) => !!state().recovery && state().recovery === hash;
 export const isLocked = () => !!state().locked && hasPin() && kids().length > 0;
 export const setLocked = (v) => { if (!!state().locked !== !!v) update((s) => { s.kids.locked = !!v; }, { silent: true }); };
 export const kids = () => state().list;

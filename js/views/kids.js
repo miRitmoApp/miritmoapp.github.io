@@ -10,7 +10,7 @@ import { DOW_SHORT, weekKey } from '../core/dates.js';
 import { albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
 import * as K from '../domain/kids.js';
-import { pinPad, createPin, hashPin } from '../ui/pin.js';
+import { pinPad, createPin, hashPin, newRecovery, hashRecovery, cleanRecovery, validEmail } from '../ui/pin.js';
 
 let tab = 'room';
 let picker = null, pendingPhoto = null; // { kidId, stage }
@@ -39,7 +39,9 @@ async function guard(action, why) {
   if (!K.hasPin()) {
     const pin = await createPin({ sub: 'Para que el niño no pueda salir ni cambiar nada, elige 4 números que no sepa.' });
     if (!pin) return;
-    K.setPin(await hashPin(pin)); toast('Código de padres guardado', { ico: 'check' });
+    K.setPin(await hashPin(pin));
+    await new Promise((r) => setTimeout(r, 380));
+    await openRecoverySetup({ first: true });
     action(); return;
   }
   let forgot = false;
@@ -61,8 +63,74 @@ async function guard(action, why) {
   if (forgot) setTimeout(() => resetPin(action), 380);
 }
 
-/** Si se olvida: una cuenta para adultos y se elige otro código. */
+/* ---------- Recuperación por correo ---------- */
+const mailLink = (email, code) => `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent('Ritmo · Código de recuperación del modo niños')}&body=${encodeURIComponent(`Tu código de recuperación es:\n\n${code}\n\nSi olvidas el código de padres, pulsa «¿Lo has olvidado?» en el modo niños de Ritmo y escribe este código para poner uno nuevo.\n\nGuarda este correo y no se lo enseñes al niño.`)}`;
+const maskEmail = (e) => { const [u, d] = String(e).split('@'); return d ? `${u.slice(0, 2)}${'•'.repeat(Math.max(1, Math.min(6, u.length - 2)))}@${d}` : ''; };
+
+/** Pide el correo de los padres, crea un código de recuperación y lo manda a su correo. */
+function openRecoverySetup({ first = false } = {}) {
+  return new Promise((resolve) => {
+    const email = h('input', { class: 'input', type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', spellcheck: false, placeholder: 'tucorreo@gmail.com', value: K.recovery().email,
+      oninput: () => { go.disabled = !validEmail(email.value); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } } });
+    const go = h('button', { class: 'btn btn-primary btn-block', disabled: !validEmail(email.value) }, 'Continuar');
+    let done = false;
+    const sh = openSheet({ title: 'Por si lo olvidas', initialFocus: first ? null : 'input', onClose: () => { if (!done) resolve(false); }, body: [
+      h('p', { class: 'pin-sub', style: { textAlign: 'left', margin: '0 4px 16px' } }, 'Escribe tu correo. Te mandaremos un código de recuperación para cambiar el código de padres si lo olvidas.'),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Correo de los padres'), email)], foot: [go] });
+    go.onclick = async () => {
+      if (!validEmail(email.value)) return;
+      const code = newRecovery();
+      K.setRecovery(email.value.trim(), await hashRecovery(code));
+      done = true; sh.close();
+      await new Promise((r) => setTimeout(r, 380));
+      await showRecovery(email.value.trim(), code);
+      resolve(true);
+    };
+  });
+}
+
+/** Enseña el código de recuperación y abre el correo para mandárselo. */
+function showRecovery(email, code) {
+  return new Promise((resolve) => {
+    const send = h('a', { class: 'btn btn-primary btn-block', href: mailLink(email, code), onclick: () => { sent = true; setTimeout(() => { copy.textContent = 'Ya está'; }, 600); } }, icon('mail'), 'Mandármelo al correo');
+    let sent = false;
+    const copy = h('button', { class: 'btn btn-block', onclick: async () => {
+      try { await navigator.clipboard.writeText(code); toast('Código copiado', { ico: 'check' }); } catch (e) { toast('No se pudo copiar'); }
+    } }, 'Copiar código');
+    openSheet({ title: 'Código de recuperación', onClose: () => { if (!sent) toast('Puedes volver a crearlo en «Padres»'); resolve(sent); }, body: [
+      h('div', { class: 'rec-code num', 'aria-label': code.split('').join(' ') }, code),
+      h('p', { class: 'pin-sub', style: { margin: '0 4px 4px' } }, `Mándatelo a ${email} y guarda el correo. Si olvidas el código de padres, con esto pones uno nuevo. No se lo enseñes al niño.`)], foot: [send, copy] });
+  });
+}
+
+/** Si se olvida: con el código de recuperación del correo se elige otro. */
 function resetPin(action) {
+  const rec = K.recovery();
+  if (!rec.has) { resetPinOld(action); return; }
+  const input = h('input', { class: 'input input-xl rec-input num', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, placeholder: 'XXXX-XXXX', maxlength: 12,
+    oninput: (e) => { const c = cleanRecovery(e.target.value).slice(0, 8); e.target.value = c.length > 4 ? `${c.slice(0, 4)}-${c.slice(4)}` : c; go.disabled = c.length !== 8; },
+    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } } });
+  const go = h('button', { class: 'btn btn-primary btn-block', disabled: true }, 'Continuar');
+  const sh = openSheet({ title: 'Cambiar el código', initialFocus: 'input', body: [
+    h('p', { class: 'pin-sub', style: { textAlign: 'left', margin: '0 4px 16px' } }, `Escribe el código de recuperación que te mandaste a ${maskEmail(rec.email)}. Búscalo en tu correo: «Ritmo · Código de recuperación».`),
+    input], foot: [go] });
+  let tries = 0;
+  go.onclick = async () => {
+    if (!K.checkRecovery(await hashRecovery(input.value))) {
+      tries += 1; haptic(30); toast(tries >= 3 ? 'No es correcto. Copia el código tal cual del correo' : 'Ese código no es correcto');
+      input.select(); return;
+    }
+    sh.close();
+    await new Promise((r) => setTimeout(r, 380));
+    const pin = await createPin({ title: 'Código nuevo' });
+    if (!pin) return;
+    K.setPin(await hashPin(pin)); toast('Código de padres cambiado', { ico: 'check' });
+    action();
+  };
+}
+
+/** Perfiles de antes sin correo de recuperación: una cuenta para adultos. */
+function resetPinOld(action) {
   const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4), c = 11 + Math.floor(Math.random() * 30);
   const input = h('input', { class: 'input input-xl', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', placeholder: 'Resultado', maxlength: 4,
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } } });
@@ -299,13 +367,16 @@ function openAvatars(kidId) {
 }
 
 function openKidForm(kid) {
-  const st = { name: kid ? kid.name : '', avatar: kid ? kid.avatar : K.AVATARS[Math.floor(Math.random() * K.AVATARS.length)], pin: '' };
+  const st = { name: kid ? kid.name : '', avatar: kid ? kid.avatar : K.AVATARS[Math.floor(Math.random() * K.AVATARS.length)], pin: '', email: K.recovery().email };
   // La primera vez, los padres eligen aquí su código
   const askPin = !kid && !K.hasPin();
-  const valid = () => !!st.name.trim() && (!askPin || /^[0-9]{4}$/.test(st.pin));
+  const valid = () => !!st.name.trim() && (!askPin || (/^[0-9]{4}$/.test(st.pin) && validEmail(st.email)));
   const save = h('button', { class: 'btn btn-primary btn-block', disabled: true }, kid ? 'Guardar' : 'Crear perfil');
   const pinInput = askPin ? h('input', { class: 'input input-pin num', type: 'password', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 4, autocomplete: 'off', placeholder: '••••', 'aria-label': 'Código de padres, 4 números',
     oninput: (e) => { e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 4); st.pin = e.target.value; save.disabled = !valid(); },
+    onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } } }) : null;
+  const emailInput = askPin ? h('input', { class: 'input', type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', spellcheck: false, placeholder: 'tucorreo@gmail.com', value: st.email,
+    oninput: (e) => { st.email = e.target.value; save.disabled = !valid(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } } }) : null;
   const name = h('input', { class: 'input input-xl', placeholder: 'Su nombre', value: st.name, maxlength: 20, enterkeyhint: 'done', autocapitalize: 'words',
     oninput: (e) => { st.name = e.target.value; save.disabled = !valid(); },
@@ -314,17 +385,22 @@ function openKidForm(kid) {
   save.disabled = !valid();
   save.onclick = async () => {
     if (!valid()) return;
-    if (askPin) K.setPin(await hashPin(st.pin));
+    let code = null;
+    if (askPin) { K.setPin(await hashPin(st.pin)); code = newRecovery(); K.setRecovery(st.email.trim(), await hashRecovery(code)); }
     if (kid) K.saveKid(kid.id, { name: st.name.trim(), avatar: st.avatar });
     else { const id = K.addKid(st); K.saveKid(id, { avatarsSeen: 0 }, { silent: true }); tab = 'room'; }
     sh.close();
+    if (code) { await new Promise((r) => setTimeout(r, 400)); await showRecovery(st.email.trim(), code); }
     if (!kid) { setTimeout(() => confetti(), 300); toast('Perfil creado. Sus misiones se cambian en «Padres»'); }
   };
   const sh = openSheet({ title: kid ? 'Editar perfil' : 'Nuevo perfil', body: [h('div', { style: { marginBottom: '18px' } }, name), h('div', { class: 'field-label' }, 'Elige su animal'), grid,
     askPin ? h('div', { class: 'pin-field' },
       h('div', { class: 'field-label' }, '🔒 Código de padres'),
       pinInput,
-      h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, '4 números que el niño no sepa. Se pedirán para salir del modo niños y para entrar en «Padres».')) : null], foot: [save] });
+      h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, '4 números que el niño no sepa. Se pedirán para salir del modo niños y para entrar en «Padres».'),
+      h('div', { class: 'field-label', style: { marginTop: '18px' } }, '✉️ Correo de los padres'),
+      emailInput,
+      h('p', { class: 'small faint', style: { margin: '8px 4px 0' } }, 'Te mandaremos un código de recuperación por si olvidas el código de padres. Se queda solo en este iPhone.')) : null], foot: [save] });
   if (!kid) setTimeout(() => name.focus(), 420);
 }
 
@@ -395,6 +471,8 @@ function parentsBody(kid, redraw, sh) {
         if (!pin) return;
         K.setPin(await hashPin(pin)); toast('Código de padres cambiado', { ico: 'check' });
       } }, h('div', { class: 'row-ico' }, icon('lock')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Cambiar código de padres'))),
+      h('button', { class: 'row tappable', onclick: () => openRecoverySetup() }, h('div', { class: 'row-ico' }, icon('mail')),
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Correo de recuperación'), h('div', { class: 'row-sub' }, K.recovery().has ? K.recovery().email : 'Sin poner: ponlo por si olvidas el código'))),
       h('button', { class: 'row tappable', onclick: async () => {
         if (!(await confirmSheet({ title: `¿Borrar el perfil de ${kid.name}?`, message: 'Se borrarán sus misiones, estrellas y fotos.' }))) return;
         const ph = get().kids.photos.filter((x) => x.kidId === kid.id).map((x) => x.id);
