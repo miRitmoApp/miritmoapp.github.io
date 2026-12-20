@@ -43,16 +43,8 @@ const looseItems = () => { const ids = new Set(get().room.steps.map((s) => s.id)
 const counted = (list) => list.filter((x) => !(x.type === 'buy' && x.optional));
 const costOf = (list) => Math.round(list.filter((x) => x.type === 'buy' && !x.optional).reduce((a, x) => a + (x.price || 0), 0) * 100) / 100;
 
-/** Resumen para Inicio: progreso del plan y lo siguiente que toca. */
-export function roomSummary() {
-  const r = get().room;
-  if (!r.steps.length) return null;
-  const all = counted(r.steps.flatMap((s) => stepItems(s.id)));
-  if (!all.length) return null;
-  const done = all.filter((x) => x.done).length;
-  const next = all.find((x) => !x.done);
-  return { done, total: all.length, next };
-}
+import { roomSummary } from '../domain/room.js';
+export { roomSummary };
 
 export default {
   id: 'room', label: 'Habitación', icon: 'room', title: 'Mi habitación',

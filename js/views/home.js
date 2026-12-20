@@ -8,10 +8,16 @@ import { money } from '../core/format.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Money from '../domain/money.js';
 import * as Events from '../domain/events.js';
-import { openEventForm, eventTimeLabel } from './event-sheet.js';
+import { openEventForm, eventTimeLabel, offlineNote } from './event-sheet.js';
 import { taskRow } from './tasks.js';
 import { openSettings } from './settings.js';
-import { roomSummary } from './room.js';
+import { roomSummary } from '../domain/room.js';
+import { openSearch } from './search.js';
+import { weekCard } from './week.js';
+import { reviewCard } from './review.js';
+import { newsCard } from './news.js';
+import * as Backup from '../services/backup.js';
+import { toast } from '../ui/toast.js';
 import { ritCard } from './rit.js';
 import { isMobile, isInstalled, isInAppBrowser, isIOS, isAndroid } from '../core/device.js';
 import { openSheet } from '../ui/sheet.js';
@@ -34,7 +40,9 @@ export default {
       // Cabecera
       h('div', { class: 'home-head' },
         h('div', null, h('div', { class: 'eyebrow' }, longDate(now)), h('h1', { class: 'h1' }, `${greeting(now)}${name}`)),
-        h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear'))),
+        h('div', { class: 'home-actions' },
+          h('button', { class: 'icon-btn filled', 'aria-label': 'Buscar', onclick: () => { haptic(); openSearch({ go: ctx.go }); } }, icon('search')),
+          h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear')))),
 
       // Progreso del día: el anillo de Ritmo
       h('button', { class: 'card hero tappable', onclick: () => ctx.go('tasks') },
@@ -44,12 +52,17 @@ export default {
           h('div', { class: 'muted caption' }, heroLine(done, total))),
         icon('right', 'hero-chev')),
 
+      // De noche: repaso del día y plan de mañana
+      reviewCard(),
       installCard(ctx),
+      newsCard(ctx),
+      backupCard(ctx),
       // Rit, el asistente: le dictas y lo apunta donde toca
       ritCard(),
 
       agendaCard(ctx, now),
       tasksCard(ctx, pending, total),
+      weekCard(),
       roomCard(ctx),
       kidsCard(ctx),
       chargesCard(ctx));
@@ -110,7 +123,8 @@ function agendaCard(ctx, now) {
   return h('section', { class: 'card' },
     h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Agenda'), h('button', { class: 'link-btn', onclick: () => ctx.go('calendar') }, 'Calendario', icon('right'))),
     body,
-    Events.status.state === 'needs-auth' ? h('button', { class: 'link-btn', onclick: () => Events.refreshMonth(now.getFullYear(), now.getMonth(), { interactive: true }) }, icon('sync'), 'Reconectar con Google') : null);
+    offlineNote(now),
+    Events.status.state === 'needs-auth' && navigator.onLine ? h('button', { class: 'link-btn', onclick: () => Events.refreshMonth(now.getFullYear(), now.getMonth(), { interactive: true }) }, icon('sync'), 'Reconectar con Google') : null);
 }
 
 function tasksCard(ctx, pending, total) {
@@ -157,4 +171,22 @@ function chargesCard(ctx) {
           h('div', { class: 'charge-amt num' }, money(s.price)))),
           h('div', { class: 'charge-total' }, h('span', { class: 'muted' }, 'Esta semana'), h('b', { class: 'num' }, money(total))))
       : h('p', { class: 'muted caption card-empty' }, get().subs.length ? 'Sin cobros en los próximos 7 días' : 'Añade tus suscripciones para verlas aquí'));
+}
+
+/* Sin copia automática y con datos: una vez por semana se recuerda guardar la copia. */
+function backupCard(ctx) {
+  if (!Backup.needsReminder()) return null;
+  return h('div', { class: 'card backup-card' },
+    h('div', { class: 'install-card-head' },
+      h('div', { class: 'row-ico' }, icon('cloud')),
+      h('div', { class: 'row-main' },
+        h('div', { class: 'row-title' }, 'Protege tus datos'),
+        h('div', { class: 'row-sub' }, 'Todo está solo en este teléfono. Activa la copia automática y se guardará sola en tu Google Drive.'))),
+    h('div', { class: 'install-card-actions' },
+      h('button', { class: 'btn btn-primary', onclick: async (e) => {
+        const b = e.currentTarget; b.disabled = true; toast('Conectando con Google Drive…', { duration: 8000 });
+        try { await Backup.enableDrive(); haptic(14); toast('Copia hecha. A partir de ahora se guarda sola', { ico: 'check' }); ctx.rerender(); }
+        catch (err) { b.disabled = false; toast(err.message || 'No se pudo activar'); }
+      } }, 'Activar'),
+      h('button', { class: 'btn btn-ghost', onclick: () => { Backup.snoozeReminder(7); haptic(); ctx.rerender(); } }, 'Ahora no')));
 }

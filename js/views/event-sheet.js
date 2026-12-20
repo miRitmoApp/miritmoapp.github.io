@@ -4,7 +4,7 @@ import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { icon } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
 import { switchEl } from '../ui/widgets.js';
-import { key, fromKey, hhmm, relDay, dayMonth } from '../core/dates.js';
+import { key, fromKey, hhmm, relDay, dayMonth, ago } from '../core/dates.js';
 import { parseEvent } from '../services/nlp.js';
 import { speechSupported, listen } from '../services/speech.js';
 import * as Events from '../domain/events.js';
@@ -93,9 +93,9 @@ const destination = () => (Events.googleOn() ? 'Google Calendar' : 'Ritmo');
 async function saveEvent(data, existing) {
   if (!data.title) { toast('Ponle un título'); return false; }
   try {
-    if (existing) await Events.edit(existing, data); else await Events.create(data);
+    const r = existing ? await Events.edit(existing, data) : await Events.create(data);
     haptic(12);
-    toast(existing ? 'Evento actualizado' : `Añadido a ${destination()}`, { ico: 'check' });
+    toast(r && r.source === 'pending' ? 'Sin conexión: se subirá a Google en cuanto vuelva' : existing ? 'Evento actualizado' : `Añadido a ${destination()}`, { ico: 'check' });
     return true;
   } catch (e) { toast(e.message || 'No se pudo guardar'); return false; }
 }
@@ -200,3 +200,13 @@ export function eventTimeLabel(e) {
   return `${hhmm(e.start)} – ${hhmm(e.end)}`;
 }
 export { dayMonth };
+
+/** Aviso pequeño cuando no hay conexión: se ve lo último guardado y cuándo se actualizó. */
+export function offlineNote(month = new Date()) {
+  if (!Events.googleOn() || (!Events.isOffline() && Events.status.state !== 'offline')) return null;
+  const at = Events.syncedAt(month);
+  const n = Events.pendingCount();
+  return h('div', { class: 'offline-note', role: 'status' }, icon('offline'),
+    h('span', null, at ? `Sin conexión · actualizado ${ago(at)}` : 'Sin conexión · este mes no está guardado todavía'),
+    n ? h('b', null, `${n} por subir`) : null);
+}

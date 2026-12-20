@@ -2,7 +2,14 @@
 // Usa el inicio de sesión oficial de Google; el permiso dura 1 hora y se renueva solo al usar la app.
 import { get, update } from '../core/store.js';
 
-const SCOPE = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly';
+const CAL_SCOPE = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly';
+// Copia automática: una carpeta oculta de Google Drive que solo ve Ritmo (no puede leer tus otros archivos).
+export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+const wantsDrive = () => !!get().settings.driveBackup || localStorage.getItem('ritmo:gwantdrive') === '1';
+const scopes = () => (wantsDrive() ? `${CAL_SCOPE} ${DRIVE_SCOPE}` : CAL_SCOPE);
+/** ¿El permiso que dio Google incluye la copia en Drive? */
+export const hasDrive = () => (localStorage.getItem('ritmo:gscope') || '').includes('drive.appdata');
+const saveScope = (sc) => { if (sc) localStorage.setItem('ritmo:gscope', sc); };
 const API = 'https://www.googleapis.com/calendar/v3';
 const TOKEN_KEY = 'ritmo:gtoken';
 // ID público de la app «Ritmo» en Google Cloud (no es secreto: identifica la app, no da acceso a nada).
@@ -33,21 +40,22 @@ async function client() {
   await loadGis();
   const id = clientId();
   if (!id) throw new Error('Falta configurar Google en Ajustes');
-  if (!tokenClient || tokenClient._id !== id) {
+  if (!tokenClient || tokenClient._id !== id || tokenClient._scope !== scopes()) {
     tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: id, scope: SCOPE,
+      client_id: id, scope: scopes(), include_granted_scopes: true,
       callback: (r) => {
         if (!pending) return;
         const p = pending; pending = null;
         if (r.error) return p.reject(new Error(r.error_description || 'Google no dio permiso'));
         localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 }));
         localStorage.setItem('ritmo:gconnected', '1');
+        saveScope(r.scope);
         rememberAccount();
         p.resolve(r.access_token);
       },
       error_callback: (e) => { if (pending) { const p = pending; pending = null; p.reject(new Error(e && e.type === 'popup_closed' ? 'Has cerrado la ventana de Google' : 'No se pudo abrir Google')); } },
     });
-    tokenClient._id = id;
+    tokenClient._id = id; tokenClient._scope = scopes();
   }
   return tokenClient;
 }
@@ -60,7 +68,7 @@ const redirectUri = () => location.origin + location.pathname;
 function redirectAuth(silent) {
   const state = Math.random().toString(36).slice(2);
   localStorage.setItem('ritmo:gstate', JSON.stringify({ state, back: sessionStorage.getItem('ritmo:view') || '', silent, at: Date.now() }));
-  const p = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(), response_type: 'token', scope: SCOPE, include_granted_scopes: 'true', state });
+  const p = new URLSearchParams({ client_id: clientId(), redirect_uri: redirectUri(), response_type: 'token', scope: scopes(), include_granted_scopes: 'true', state });
   if (silent) p.set('prompt', 'none');
   // Con varias cuentas de Google en el teléfono, sin esto la renovación silenciosa falla y hay que reconectar
   const hint = localStorage.getItem('ritmo:ghint');
@@ -83,6 +91,7 @@ export function handleRedirect() {
     localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: q.get('access_token'), exp: Date.now() + (+q.get('expires_in') || 3600) * 1000 }));
     localStorage.setItem('ritmo:gconnected', '1');
     localStorage.removeItem('ritmo:gsilentfail');
+    saveScope(q.get('scope'));
     setTimeout(rememberAccount, 0);
     return { ok: true, silent: saved.silent, back };
   }
@@ -110,7 +119,8 @@ export function autoRenew() {
 }
 
 /** Pide permiso a Google (abre su ventana). Debe llamarse desde un toque del usuario. */
-export async function connect({ silent = false } = {}) {
+export async function connect({ silent = false, drive = false } = {}) {
+  if (drive) localStorage.setItem('ritmo:gwantdrive', '1');
   if (useRedirect()) return redirectAuth(false);
   const c = await client();
   return new Promise((resolve, reject) => {
@@ -129,12 +139,25 @@ async function token(interactive) {
   return connect({ silent: wasConnected() });
 }
 
-async function call(path, { method = 'GET', body, interactive = false, params } = {}) {
+/** Hay permiso de Google en vigor ahora mismo (sin tener que ir a pedirlo). */
+export const hasToken = () => !!saved();
+
+/** Petición a cualquier API de Google con el permiso guardado. La usa también la copia en Drive. */
+export async function authFetch(url, init = {}, { interactive = false } = {}) {
+  if (!navigator.onLine) throw new Offline('Sin conexión');
   const t = await token(interactive);
+  let r;
+  try { r = await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${t}` } }); }
+  catch (e) { throw navigator.onLine ? new Error('No se pudo hablar con Google. ¿Tienes conexión?') : new Offline('Sin conexión'); }
+  if (r.status === 401) { localStorage.removeItem(TOKEN_KEY); throw new NeedsAuth('La sesión con Google ha caducado'); }
+  return r;
+}
+export class Offline extends Error {}
+
+async function call(path, { method = 'GET', body, interactive = false, params } = {}) {
   const url = new URL(API + path);
   if (params) Object.entries(params).forEach(([k, v]) => v != null && url.searchParams.set(k, v));
-  const r = await fetch(url, { method, headers: { Authorization: `Bearer ${t}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 401) { localStorage.removeItem(TOKEN_KEY); throw new NeedsAuth('La sesión con Google ha caducado'); }
+  const r = await authFetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }, { interactive });
   if (r.status === 204) return null;
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(googleError(r.status, data.error && data.error.message));
@@ -157,7 +180,7 @@ const calId = () => encodeURIComponent(get().settings.calendarId || 'primary');
 export async function listEvents(from, to, opts = {}) {
   const out = []; let pageToken;
   do {
-    const d = await call(`/calendars/${calId()}/events`, { ...opts, params: { timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: 250, pageToken } });
+    const d = await call(`/calendars/${calId()}/events`, { ...opts, params: { timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: 250, pageToken, q: opts.q } });
     out.push(...(d.items || []).filter((e) => e.status !== 'cancelled').map(fromGoogle));
     pageToken = d.nextPageToken;
   } while (pageToken);
@@ -194,7 +217,7 @@ export async function endSeriesBefore(ev, opts = {}) {
 export function disconnect() {
   const t = saved();
   try { if (t && window.google) google.accounts.oauth2.revoke(t); } catch (e) {}
-  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('ritmo:gconnected'); localStorage.removeItem('ritmo:ghint');
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('ritmo:gconnected'); localStorage.removeItem('ritmo:ghint'); localStorage.removeItem('ritmo:gscope'); localStorage.removeItem('ritmo:gwantdrive');
 }
 
 /** Conexiones de antes: apunta la cuenta en cuanto haya permiso, para que la renovación no falle. */

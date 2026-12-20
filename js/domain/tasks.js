@@ -96,3 +96,28 @@ export function prune() {
   const c = get().completions;
   if (Object.keys(c).some((k) => k < limit)) update((s) => { for (const k of Object.keys(s.completions)) if (k < limit) delete s.completions[k]; }, { silent: true });
 }
+
+/** Cuántas tareas tocaban un día y cuántas se hicieron (también días pasados). Sirve para «Tu semana». */
+export function dayStats(k = todayKey()) {
+  if (k === todayKey()) { const l = forDay(k); return { done: l.filter((x) => x.done).length, total: l.length }; }
+  const { tasks, completions } = get();
+  const doneIds = completions[k] || [];
+  let done = 0, total = 0;
+  for (const t of tasks) {
+    if (isRoutine(t)) {
+      if (appliesOn(t, k)) { total++; if (doneIds.includes(t.id)) done++; }
+      continue;
+    }
+    // Puntuales: las de ese día, y las sin fecha que se hicieron ese día
+    const on = t.date ? t.date === k : !!(t.done && t.doneAt && key(new Date(t.doneAt)) === k);
+    if (on) { total++; if (t.done) done++; }
+  }
+  return { done, total };
+}
+
+/** Pasa tareas puntuales a otro día (por defecto, mañana). Devuelve una función para deshacerlo. */
+export function moveTo(ids, k = key(addDays(new Date(), 1))) {
+  const before = new Map(get().tasks.filter((t) => ids.includes(t.id)).map((t) => [t.id, t.date]));
+  update((s) => s.tasks.forEach((t) => { if (before.has(t.id)) t.date = k; }));
+  return () => update((s) => s.tasks.forEach((t) => { if (before.has(t.id)) t.date = before.get(t.id); }));
+}

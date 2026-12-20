@@ -394,3 +394,108 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .install-card-head .row-sub { white-space: normal; line-height: 1.4; margin-top: 2px; }
 .install-card-actions { display: flex; gap: 8px; margin-top: 14px; }
 .install-card-actions .btn { flex: 1; }
+
+/* ---------- 2.2: cabecera de Inicio (buscar + ajustes) ---------- */
+.home-actions { display: flex; align-items: center; gap: 8px; margin-top: -6px; margin-right: -4px; flex-shrink: 0; }
+.home-head .home-actions .icon-btn { margin: 0; }
+
+/* Sin conexión */
+.offline-note { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); background: var(--surface); border-radius: var(--r-full); padding: 8px 14px; margin: 0 0 var(--s3); }
+.card .offline-note { background: var(--bg); margin: 10px 0 0; }
+.offline-note svg { width: 16px; height: 16px; flex-shrink: 0; }
+.offline-note span { flex: 1; min-width: 0; }
+.offline-note b { font-weight: 600; color: var(--text); white-space: nowrap; }
+
+/* ---------- Tu semana ---------- */
+.week-card .card-head { gap: 10px; }
+.week-line { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.week-rings { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 2px -6px -4px; }
+.week-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px; border-radius: 12px; transition: transform var(--t-fast) var(--ease), background var(--t-fast); }
+.week-day:not([disabled]):active { transform: scale(.9); background: var(--surface-2); }
+.week-day .ring svg { display: block; }
+.week-day .ring-label svg { width: 15px; height: 15px; transform: none; stroke-width: 2.4; }
+.week-day.is-full .ring .bar { stroke-width: 4; }
+.week-day.is-full .ring-label { color: var(--ink); }
+.week-day.is-future .ring .track { stroke-dasharray: 2 4; }
+.week-day.is-empty .ring .track { stroke-dasharray: 2 4; }
+.week-dow { font-size: 12px; font-weight: 600; color: var(--text-3); line-height: 1; }
+.week-day.is-today .week-dow { color: var(--on-ink); background: var(--ink); border-radius: var(--r-full); padding: 3px 7px; margin: -3px 0; }
+.week-sheet-head { display: flex; align-items: center; gap: 16px; padding: 4px 4px 18px; }
+.week-task { gap: 14px; }
+.week-check { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.75px var(--line-strong); display: grid; place-items: center; flex-shrink: 0; transition: background var(--t-fast), box-shadow var(--t-fast); }
+.week-check svg { width: 15px; height: 15px; stroke-width: 2.4; opacity: 0; transform: scale(.6); transition: opacity var(--t-fast), transform var(--t) var(--spring); }
+.week-task.is-done .week-check { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.week-task.is-done .week-check svg { opacity: 1; transform: none; }
+.week-task.is-done .row-title { color: var(--text-3); text-decoration: line-through; }
+
+/* ---------- Cierra tu día ---------- */
+.review-card { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--ink); color: var(--on-ink); }
+.card.review-card.tappable:active { background: var(--ink); transform: scale(.985); }
+.review-card { transition: transform var(--t-fast) var(--ease); }
+.review-card .hero-chev { color: currentColor; opacity: .5; }
+.review-moon { width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--on-ink) 14%, transparent); display: grid; place-items: center; }
+.review-moon svg { width: 22px; height: 22px; }
+.review-title { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
+.review-sub { font-size: 14px; opacity: .78; margin-top: 2px; line-height: 1.35; }
+.review-sub.faint { opacity: .55; }
+.review-sheet .sheet-head { min-height: 0; }
+.review-hero { display: flex; align-items: center; gap: 18px; padding: 0 4px 6px; }
+.review-hero-text { flex: 1; min-width: 0; }
+.review-hero-text .h2 { margin-bottom: 2px; }
+.review-block { margin-top: 22px; }
+.review-row { gap: 12px; }
+.review-move { flex-shrink: 0; height: 34px; padding: 0 12px 0 8px; gap: 2px; }
+.review-done { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 2px; }
+.review-done-item { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--text-2); background: var(--surface); border-radius: var(--r-full); padding: 6px 12px 6px 8px; max-width: 100%; }
+.review-done-item svg { width: 14px; height: 14px; stroke-width: 2.4; flex-shrink: 0; }
+.review-tomorrow { background: var(--surface); border-radius: var(--r-lg); padding: 16px; }
+.review-rit { display: flex; align-items: center; gap: 12px; }
+.review-rit-say { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.review-tomorrow .agenda { margin-top: 12px; padding-top: 6px; border-top: .5px solid var(--line); }
+.review-tasks { display: flex; gap: 8px; align-items: flex-start; color: var(--text-2); margin-top: 12px; line-height: 1.4; }
+.review-tasks svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* ---------- Novedades ---------- */
+.news-card { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 16px; }
+.news-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 0; }
+.news-main:active { opacity: .6; }
+.news-badge { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--ink); color: var(--on-ink); border-radius: var(--r-full); padding: 5px 9px; flex-shrink: 0; }
+.news-title { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.news-emojis { font-size: 15px; margin-top: 3px; letter-spacing: 2px; }
+.news-x { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--text-3); flex-shrink: 0; }
+.news-x svg { width: 18px; height: 18px; }
+.news-x:active { background: var(--surface-2); }
+.news-hero { padding: 0 4px 18px; }
+.news-block + .news-block { margin-top: 26px; }
+.news-ver { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 4px 8px; text-transform: uppercase; letter-spacing: .05em; }
+.news-items { display: grid; gap: 8px; }
+.news-item { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; background: var(--surface); border-radius: var(--r-lg); padding: 12px 14px 12px 12px; }
+.news-emoji { width: 44px; height: 44px; border-radius: 12px; background: var(--elevated); box-shadow: 0 0 0 .5px var(--line); display: grid; place-items: center; font-size: 22px; }
+.news-item-t { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.news-item-s { font-size: 14px; color: var(--text-2); line-height: 1.4; margin-top: 2px; }
+
+/* ---------- Copia de seguridad ---------- */
+.backup-card { margin-bottom: var(--s4); }
+.set-note { padding: 10px 16px 14px; line-height: 1.45; }
+
+/* ---------- Buscador ---------- */
+.search-sheet .sheet-body { min-height: 62vh; }
+.search-box { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: var(--r-md); padding: 0 6px 0 14px; margin-bottom: 18px; position: sticky; top: 0; z-index: 2; box-shadow: 0 0 0 6px var(--elevated); }
+.search-box > svg { width: 20px; height: 20px; color: var(--text-2); flex-shrink: 0; }
+.search-input.input { background: transparent; border: 0; box-shadow: none; padding-left: 0; padding-right: 0; flex: 1; min-width: 0; }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-clear { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); flex-shrink: 0; }
+.search-clear svg { width: 16px; height: 16px; }
+.search-clear[hidden] { display: none; }
+.search-group + .search-group { margin-top: 20px; }
+.search-row mark { background: color-mix(in srgb, var(--ink) 14%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.search-row.is-faded .row-title { color: var(--text-2); }
+.search-more { margin: 4px 0 0 4px; }
+.search-hint { text-align: center; padding: 36px 24px; }
+.search-hint .h3 { margin-bottom: 6px; }
+.search-hint-ico { width: 56px; height: 56px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; margin: 0 auto 14px; }
+.search-hint-ico svg { width: 26px; height: 26px; color: var(--text-2); }
+.search-busy { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 0 6px; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--ink); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } .week-check svg { transition: none; } }

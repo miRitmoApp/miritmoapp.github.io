@@ -1,6 +1,6 @@
 // Punto de entrada: pestañas, navegación entre secciones, tema y modo app.
 import { h, clear, haptic } from './core/dom.js';
-import { get, subscribe } from './core/store.js';
+import { get, subscribe, isFirstRun } from './core/store.js';
 import { icon } from './ui/icons.js';
 import { closeTopSheet } from './ui/sheet.js';
 import { prune } from './domain/tasks.js';
@@ -10,9 +10,21 @@ import home from './views/home.js';
 import calendar from './views/calendar.js';
 import tasks from './views/tasks.js';
 import money from './views/money.js';
-import room from './views/room.js';
-import kids from './views/kids.js';
 import { prune as pruneKids, isLocked as isKidsLocked } from './domain/kids.js';
+import * as Events from './domain/events.js';
+import * as Backup from './services/backup.js';
+import { initNews } from './views/news.js';
+
+// Las secciones grandes (Habitación y modo niños) se cargan la primera vez que se abren: así Ritmo arranca antes.
+const lazy = (meta, load) => ({ ...meta, lazy: load });
+const room = lazy({ id: 'room', label: 'Habitación', icon: 'room', title: 'Mi habitación' }, () => import('./views/room.js'));
+const kids = lazy({ id: 'kids', label: 'Niños', icon: 'room', title: 'Modo niños', hidden: true }, () => import('./views/kids.js'));
+async function ensureLoaded(v) {
+  if (!v.lazy) return v;
+  if (!v._loading) v._loading = v.lazy().then((m) => { Object.assign(v, m.default); delete v.lazy; }).catch((e) => { v._loading = null; throw e; });
+  await v._loading;
+  return v;
+}
 import { stopTour } from './ui/tour.js';
 import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
 
@@ -44,6 +56,12 @@ function buildTabs() {
 
 function navigate(id, params = {}, { replace = false } = {}) {
   const v = VIEWS.find((x) => x.id === id) || home;
+  if (v.lazy) {
+    // Mientras llega la sección (un instante), se marca su pestaña para que el toque se note
+    [...tabbar.children].forEach((b) => (b.dataset.id === v.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    ensureLoaded(v).then(() => navigate(id, params, { replace })).catch(() => { toast('No se pudo abrir. ¿Tienes conexión?'); if (current) navigate(current.id, {}, { replace: true }); });
+    return;
+  }
   if (current) { scrollPos[current.id] = window.scrollY; if (current !== v && current.onLeave) current.onLeave(); }
   stopTour(); cancelScheduledTour();
   current = v; ctx.params = params;
@@ -57,7 +75,7 @@ function navigate(id, params = {}, { replace = false } = {}) {
 }
 
 function render(first) {
-  if (!current) return;
+  if (!current || current.lazy) return;
   const y = window.scrollY;
   const node = current.render({ ...ctx, first });
   clear(viewEl).append(node);
@@ -105,7 +123,22 @@ document.addEventListener('visibilitychange', () => {
   if (autoRenew()) return; // el permiso de Google caducó: se renueva y vuelve solo
   if (new Date().toDateString() !== lastDay) { lastDay = new Date().toDateString(); }
   current && current.onResume ? current.onResume(ctx) : render(false);
+  background();
 });
+
+// Tareas en segundo plano al abrir o volver: guardar meses para verlos sin conexión, subir lo apuntado sin
+// conexión y la copia automática en Drive. Nada de esto molesta si falla.
+let bgTimer;
+function background(delay = 2500) {
+  clearTimeout(bgTimer);
+  bgTimer = setTimeout(async () => {
+    await Events.flushQueue().then((n) => n && toast(n === 1 ? 'Evento subido a Google Calendar' : `${n} eventos subidos a Google Calendar`, { ico: 'check' })).catch(() => {});
+    await Events.prefetch().catch(() => {});
+    await Backup.autoBackup().catch(() => {});
+  }, delay);
+}
+window.addEventListener('online', () => { Events.prefetch({ force: true }).catch(() => {}); background(800); render(false); });
+window.addEventListener('offline', () => render(false));
 
 // Vuelta desde Google (inicio de sesión) y renovación automática del permiso
 const g = handleRedirect();
@@ -120,11 +153,29 @@ buildTabs();
 applyTheme();
 prune();
 pruneKids();
+initNews(isFirstRun);
 // Vista inicial: modo niños si se cerró ahí; si no, la de un enlace antiguo con #, la de antes de ir a Google o la que había
 const known = (id) => (VIEWS.some((v) => v.id === id) ? id : null);
 let startView = null;
 try { startView = known(location.hash.slice(1)) || known(g && g.back) || known(sessionStorage.getItem('ritmo:view')); } catch (e) {}
+// Accesos rápidos (mantener pulsado el icono en Android, o el atajo de Siri): ?abrir=rit|tarea|gasto|buscar
+const action = new URLSearchParams(location.search).get('abrir');
+if (action && !isKidsLocked()) startView = { tarea: 'tasks', gasto: 'money' }[action] || 'home';
 navigate(isKidsLocked() ? 'kids' : startView || 'home', {}, { replace: true });
+if (action && !isKidsLocked()) setTimeout(() => quickAction(action), 350);
+
+async function quickAction(a) {
+  if (a === 'rit') (await import('./views/rit.js')).openRit();
+  else if (a === 'tarea') (await import('./views/tasks.js')).openTaskForm({});
+  else if (a === 'gasto') (await import('./views/money.js')).openExpenseForm();
+  else if (a === 'buscar') (await import('./views/search.js')).openSearch({ go: ctx.go });
+}
+
+// Vuelta de Google tras activar la copia en Drive: se termina de activar y se hace la primera copia
+Backup.resumeEnable().then((r) => { if (r) toast(r.ok ? 'Copia automática activada' : r.message, r.ok ? { ico: 'check' } : {}); });
+background(4000);
+// Con Ritmo ya en pantalla, se preparan las secciones grandes para que al tocarlas abran al instante
+(window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => { ensureLoaded(room).catch(() => {}); ensureLoaded(kids).catch(() => {}); }, { timeout: 6000 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {}));

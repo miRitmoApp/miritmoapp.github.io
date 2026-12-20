@@ -24,6 +24,10 @@ const defaults = () => ({
     calendarId: 'primary',
     subsToCalendar: true,     // crear los cobros como eventos con aviso en Google Calendar
     onboarded: false,
+    seenVersion: '',          // última versión cuyas novedades se han visto
+    reviewedDay: '',          // día (AAAA-MM-DD) en que se cerró el día por la noche
+    driveBackup: false,       // copia automática en Google Drive
+    backup: null,             // { lastAt, lastKind: 'file'|'drive', lastHash }
   },
   tasks: [],                  // { id, title, note, date|null, repeat:{type:'none'|'daily'|'weekdays'|'custom', days:[1..7]}, done:bool, doneAt, createdAt }
   completions: {},            // { 'AAAA-MM-DD': [idTareaRepetida, …] }
@@ -40,6 +44,8 @@ const defaults = () => ({
   kids: { list: [], missions: [], log: {}, photos: [], weeks: {}, active: null, pin: null, locked: false, email: '', recovery: null },
 });
 
+/** ¿Es la primera vez que se abre Ritmo en este teléfono? (antes de crear nada) */
+export const isFirstRun = (() => { try { return !localStorage.getItem(KEY); } catch (e) { return true; } })();
 let state = load();
 const listeners = new Set();
 let saveTimer;

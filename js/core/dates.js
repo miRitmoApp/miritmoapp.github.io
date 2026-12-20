@@ -66,3 +66,14 @@ export function greeting(d = new Date()) {
 
 /** Lunes de la semana de una fecha, como 'AAAA-MM-DD'. Sirve para agrupar por semanas. */
 export const weekKey = (d = new Date()) => key(addDays(startOfDay(d), -(isoDow(d) - 1)));
+
+/** "hace un momento", "hace 5 min", "hace 2 h", "ayer", "hace 3 días" */
+export function ago(ts, now = Date.now()) {
+  const m = Math.round((now - ts) / 60000);
+  if (m < 2) return 'hace un momento';
+  if (m < 60) return `hace ${m} min`;
+  const hrs = Math.round(m / 60);
+  if (hrs < 24) return `hace ${hrs} h`;
+  const d = diffDays(new Date(ts), new Date(now));
+  return d <= 1 ? 'ayer' : `hace ${d} días`;
+}

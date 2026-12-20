@@ -11,8 +11,12 @@ import { syncSubToCalendar } from './money.js';
 import { isIOS, isAndroid } from '../core/device.js';
 import { resetTours } from '../ui/tour.js';
 import { scheduleTour } from '../ui/tours.js';
+import * as Backup from '../services/backup.js';
+import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
+import { openNews } from './news.js';
+import { relDay, hhmm } from '../core/dates.js';
 
-export const VERSION = '2.1.0';
+export const VERSION = '2.2.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -25,19 +29,21 @@ export function openSettings(focus) {
       h('div', { class: 'small muted', style: { margin: '0 4px 10px' } }, '¿Cuántos días antes quieres que te avise?'),
       segmented([1, 2, 3, 7].map((n) => ({ value: n, label: n === 1 ? '1 día' : `${n} días` })), get().settings.remindDays, (v) => { update((st) => (st.settings.remindDays = v)); if (Events.googleOn() && get().settings.subsToCalendar) syncAll(true); }))]),
     group('Notificaciones', [row({ ico: 'bell', title: 'Configurar notificaciones', sub: '¿Te llegan avisos repetidos? Arréglalo en 4 pasos', onClick: () => openNotifHelp() })]),
-    group('Ayuda', [row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
+    group('Atajos', [row({ ico: 'mic', title: 'Abrir a Rit con la voz', sub: isAndroid ? 'Accesos rápidos desde el icono de Ritmo' : 'Con Siri y un atajo de tu iPhone', onClick: () => openShortcutsHelp() })]),
+    group('Ayuda', [row({ ico: 'gift', title: 'Novedades', sub: `Lo nuevo de la versión ${VERSION} y anteriores`, onClick: () => openNews({ all: true }) }), row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
       resetTours(); s.close(); haptic(10);
       let v = 'home'; try { v = sessionStorage.getItem('ritmo:view') || 'home'; } catch (e) {}
       scheduleTour(v, { delay: 450 });
     } })]),
     group('Gastos', [row({ ico: 'card', title: 'Categorías', end: h('span', { class: 'row-end' }, String(get().categories.length), icon('right')), onClick: () => openCategories() })]),
-    group('Tus datos', [
-      row({ ico: 'download', title: 'Hacer copia de seguridad', sub: 'Un archivo con todo, también las fotos', onClick: () => doExport() }),
-      row({ ico: 'upload', title: 'Restaurar copia', sub: 'Recupera tus datos desde un archivo', onClick: () => doImport() }),
+    backupGroup(draw),
+    group('Copia en un archivo', [
+      row({ ico: 'download', title: 'Hacer copia en un archivo', sub: 'Todo en un archivo, también las fotos', onClick: () => doExport() }),
+      row({ ico: 'upload', title: 'Restaurar desde un archivo', sub: 'Recupera tus datos desde una copia', onClick: () => doImport() }),
       row({ ico: 'trash', title: h('span', { style: { color: 'var(--danger)' } }, 'Borrar todos los datos'), onClick: () => doReset(s) }),
     ]),
     installHint(),
-    h('div', { class: 'settings-foot' }, logoMark(), h('div', { class: 'h3' }, 'Ritmo'), h('div', { class: 'small faint' }, `Versión ${VERSION} · Tus datos se guardan en este teléfono`), h('div', { class: 'small faint' }, '© 2026 Ritmo. Todos los derechos reservados.')));
+    h('div', { class: 'settings-foot' }, logoMark(), h('div', { class: 'h3' }, 'Ritmo'), h('div', { class: 'small faint' }, `Versión ${VERSION} · Tus datos se guardan en este teléfono${Backup.driveOn() ? ' y en tu Google Drive' : ''}`), h('div', { class: 'small faint' }, '© 2026 Ritmo. Todos los derechos reservados.')));
   draw();
   if (focus === 'google') setTimeout(() => { const g = body.querySelector('[data-group="google"]'); g && g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450);
 }
@@ -134,40 +140,17 @@ function openCategories() {
   }
 }
 
-async function doExport() {
+export async function doExport() {
   toast('Preparando la copia…', { duration: 6000 });
   const json = await exportWithPhotos();
   const name = `ritmo-copia-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([json], name, { type: 'application/json' });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Copia de Ritmo' }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Copia de Ritmo' }); Backup.markFileBackup(); return; }
   } catch (e) { if (e.name === 'AbortError') return; }
   const a = h('a', { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove();
+  Backup.markFileBackup();
   toast('Copia descargada', { ico: 'check' });
-}
-
-// La copia incluye las fotos (en texto) para poder pasarlo todo a otro iPhone o a otra dirección.
-export async function exportWithPhotos() {
-  const { getBlob } = await import('../core/db.js');
-  const media = {};
-  for (const p of [...get().room.photos, ...(get().kids ? get().kids.photos : [])]) {
-    const b = await getBlob(p.id).catch(() => null);
-    if (b) media[p.id] = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
-  }
-  const data = JSON.parse(exportData());
-  data.media = media;
-  return JSON.stringify(data);
-}
-
-export async function importWithPhotos(text) {
-  const data = JSON.parse(text);
-  const { putBlob, forgetUrl } = await import('../core/db.js');
-  for (const [id, url] of Object.entries(data.media || {})) {
-    const blob = await (await fetch(url)).blob();
-    await putBlob(id, blob); forgetUrl(id);
-  }
-  delete data.media;
-  importData(JSON.stringify(data));
 }
 
 function doImport() {
@@ -251,3 +234,78 @@ function logoMark() {
 
 /** Sincroniza los avisos de todas las suscripciones, de una en una. */
 async function syncAll(enabled) { for (const sub of get().subs) await syncSubToCalendar(sub, enabled); }
+
+/* ---------- Copia automática en Google Drive ---------- */
+const whenText = (ts) => { const d = new Date(ts); const r = relDay(d); return `${r === 'Hoy' || r === 'Ayer' ? r.toLowerCase() : r} a las ${hhmm(d)}`; };
+
+function backupGroup(redraw) {
+  const on = Backup.driveOn();
+  const last = Backup.lastBackupAt();
+  const kind = (get().settings.backup || {}).lastKind;
+  const sub = on
+    ? (last && kind === 'drive' ? `Última copia: ${whenText(last)}` : 'Se guarda sola cada día que cambias algo')
+    : 'Cada día, tus datos y fotos en tu Google Drive';
+  const rows = [
+    row({ ico: 'cloud', title: 'Copia automática en Google Drive', sub, end: switchEl(on, async (v) => {
+      if (!v) { Backup.disableDrive(); redraw(); toast('Copia automática desactivada'); return; }
+      toast('Conectando con Google Drive…', { duration: 8000 });
+      try { await Backup.enableDrive(); haptic(14); toast('Copia hecha. A partir de ahora se guarda sola', { ico: 'check' }); }
+      catch (e) { toast(e.message || 'No se pudo activar'); }
+      redraw();
+    }) }),
+  ];
+  if (on) rows.push(
+    row({ ico: 'sync', title: 'Copiar ahora', onClick: async () => {
+      toast('Guardando la copia en Google Drive…', { duration: 10000 });
+      try { await Backup.backupToDrive({ interactive: true }); haptic(14); toast('Copia guardada en Google Drive', { ico: 'check' }); redraw(); }
+      catch (e) { toast(e.message || 'No se pudo guardar'); }
+    } }),
+    row({ ico: 'upload', title: 'Restaurar desde Google Drive', sub: 'Elige una de tus últimas 7 copias', onClick: () => pickDriveBackup() }));
+  return group('Copia de seguridad', [
+    ...rows,
+    h('p', { class: 'small faint set-note' }, 'Se guarda en una carpeta oculta de tu Google Drive que solo ve Ritmo. Ritmo no puede ver tus otros archivos.'),
+  ], { 'data-group': 'backup' });
+}
+
+async function pickDriveBackup() {
+  let files;
+  try { toast('Buscando tus copias…', { duration: 6000 }); files = await Backup.listDrive({ interactive: true }); }
+  catch (e) { toast(e.message || 'No se pudo abrir Google Drive'); return; }
+  const mb = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const sh = openSheet({ title: 'Restaurar copia', body: files.length
+    ? [h('p', { class: 'small muted', style: { margin: '0 4px 12px' } }, 'Elige una copia. Se cambiarán los datos de este teléfono por los de la copia.'),
+       h('div', { class: 'list' }, ...files.map((f) => h('button', { class: 'row tappable', style: { width: '100%', textAlign: 'left' }, onclick: async () => {
+         if (!(await confirmSheet({ title: '¿Restaurar esta copia?', message: `Copia del ${whenText(f.at)}. Lo que tienes ahora en este teléfono se sustituirá.`, confirmLabel: 'Restaurar', danger: false }))) return;
+         toast('Restaurando…', { duration: 10000 });
+         try { await Backup.restoreFromDrive(f.id); sh.close(); haptic(14); toast('Datos restaurados', { ico: 'check' }); } catch (e) { toast(e.message || 'No se pudo restaurar'); }
+       } }, h('div', { class: 'row-ico' }, icon('cloud')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, whenText(f.at).replace(/^./, (c) => c.toUpperCase())), h('div', { class: 'row-sub' }, mb(f.size))), h('span', { class: 'row-end' }, icon('right')))))]
+    : [h('p', { class: 'small muted', style: { margin: '0 4px' } }, 'Aún no hay copias en tu Google Drive.')] });
+}
+
+/* ---------- Abrir a Rit con la voz ---------- */
+function openShortcutsHelp() {
+  const step = (n, ...t) => h('li', { class: 'nh-step' }, h('span', { class: 'nh-n num' }, String(n)), h('div', { class: 'nh-main' }, h('div', { class: 'nh-text' }, ...t)));
+  const b = (t) => h('b', null, t);
+  const url = `webapp://${location.host}${location.pathname}?abrir=rit`;
+  const copy = h('button', { class: 'btn btn-secondary btn-block', style: { marginTop: '4px' }, onclick: async () => {
+    try { await navigator.clipboard.writeText(url); haptic(10); toast('Copiado', { ico: 'check' }); } catch (e) { toast('No se pudo copiar'); }
+  } }, icon('link'), h('span', null, 'Copiar el enlace del atajo'));
+  const body = isAndroid ? [
+    h('p', { class: 'small muted', style: { margin: '0 4px 6px' } }, 'Ritmo tiene accesos rápidos en su icono: llegas a Rit, a una tarea nueva o al buscador sin pasar por Inicio.'),
+    h('ol', { class: 'nh-steps' },
+      step(1, 'Mantén pulsado el icono de ', b('Ritmo'), ' en tu pantalla de inicio.'),
+      step(2, 'Elige ', b('Hablar con Rit'), ', ', b('Nueva tarea'), ', ', b('Nuevo gasto'), ' o ', b('Buscar'), '.'),
+      step(3, 'Truco: arrastra ', b('Hablar con Rit'), ' a la pantalla de inicio y tendrás a Rit a un toque.')),
+  ] : [
+    h('p', { class: 'small muted', style: { margin: '0 4px 6px' } }, 'Crea un atajo y dile a Siri «Apunta en Ritmo»: se abre Ritmo con Rit ya escuchando.'),
+    h('ol', { class: 'nh-steps' },
+      step(1, 'Toca el botón de abajo para copiar el enlace.'),
+      step(2, 'Abre la app ', b('Atajos'), ' y toca ', b('+'), '.'),
+      step(3, 'Busca la acción ', b('Abrir URL'), ' y pega el enlace.'),
+      step(4, 'Arriba, ponle de nombre ', b('Apunta en Ritmo'), ' y toca ', b('OK'), '.'),
+      step(5, 'Ya está: di ', b('«Oye Siri, apunta en Ritmo»'), '. También puedes ponerlo en el botón de acción o en la pantalla de inicio.')),
+    copy,
+    h('p', { class: 'small faint', style: { margin: '14px 4px 0' } }, 'Ritmo tiene que estar instalada en la pantalla de inicio. Si al probarlo se abre Safari en vez de Ritmo, Apple no deja abrir apps web desde Siri en tu versión de iOS.'),
+  ];
+  openSheet({ title: 'Abrir a Rit con la voz', body });
+}

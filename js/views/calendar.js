@@ -6,7 +6,7 @@ import { key, fromKey, isoDow, addDays, addMonths, monthName, dayMonth, relDay, 
 import * as Events from '../domain/events.js';
 import { subscribe } from '../core/store.js';
 import * as G from '../services/google.js';
-import { openEventForm, openDictation } from './event-sheet.js';
+import { openEventForm, openDictation, offlineNote } from './event-sheet.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { fill } from '../core/dom.js';
@@ -43,7 +43,7 @@ export default {
           !onToday ? h('button', { class: 'btn btn-secondary today-btn', onclick: () => { month = new Date(now.getFullYear(), now.getMonth(), 1); selected = now; haptic(); ctx.rerender(); } }, 'Hoy') : null,
           h('button', { class: 'icon-btn filled', 'aria-label': 'Mes anterior', onclick: () => go(-1) }, icon('left')),
           h('button', { class: 'icon-btn filled', 'aria-label': 'Mes siguiente', onclick: () => go(1) }, icon('right')))),
-      googleBanner(),
+      offlineNote(month) || googleBanner(),
       grid,
       dayAgenda(),
       h('button', { class: 'card banner series-link', onclick: () => openBulkDelete() },
@@ -95,7 +95,8 @@ function dayAgenda() {
           h('div', { class: 'ev-bar' }),
           h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, e.title),
             e.location ? h('div', { class: 'row-sub' }, icon('pin'), h('span', null, e.location)) : null,
-            e.source === 'local' && Events.googleOn() ? h('div', { class: 'row-sub' }, h('span', null, 'Solo en Ritmo')) : null))))
+            e.source === 'local' && Events.googleOn() ? h('div', { class: 'row-sub' }, h('span', null, 'Solo en Ritmo')) : null,
+            e.source === 'pending' ? h('div', { class: 'row-sub' }, icon('sync'), h('span', null, 'Se subirá a Google al volver la conexión')) : null))))
       : h('div', { class: 'card' }, empty({ title: 'Día libre', text: 'No tienes nada este día.', action: 'Añadir evento', onAction: () => openEventForm({ date: selected }), compact: true })));
 }
 
@@ -181,7 +182,7 @@ function googleBanner() {
       h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Conecta Google Calendar'), h('div', { class: 'row-sub' }, 'Verás aquí tus eventos y podrás crear nuevos')),
       icon('right', 'banner-chev'));
   }
-  if (Events.status.state === 'needs-auth' || Events.status.state === 'error') {
+  if ((Events.status.state === 'needs-auth' || Events.status.state === 'error') && navigator.onLine) {
     return h('button', { class: 'card banner', onclick: () => Events.refreshMonth(month.getFullYear(), month.getMonth(), { interactive: true }) },
       h('div', { class: 'row-ico' }, icon('sync')),
       h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, Events.status.state === 'needs-auth' ? 'Toca para actualizar' : 'No se pudo cargar Google'), h('div', { class: 'row-sub' }, Events.status.message || 'Google pide confirmar de nuevo')),
