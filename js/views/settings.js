@@ -9,7 +9,7 @@ import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
 
-export const VERSION = '1.8.1';
+export const VERSION = '1.8.2';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -21,6 +21,7 @@ export function openSettings(focus) {
     group('Avisos de cobro', [h('div', { style: { padding: '12px' } },
       h('div', { class: 'small muted', style: { margin: '0 4px 10px' } }, '¿Cuántos días antes quieres que te avise?'),
       segmented([1, 2, 3, 7].map((n) => ({ value: n, label: n === 1 ? '1 día' : `${n} días` })), get().settings.remindDays, (v) => { update((st) => (st.settings.remindDays = v)); if (Events.googleOn() && get().settings.subsToCalendar) syncAll(true); }))]),
+    group('Notificaciones', [row({ ico: 'bell', title: 'Configurar notificaciones', sub: '¿Te llegan avisos repetidos? Arréglalo en 4 pasos', onClick: () => openNotifHelp() })]),
     group('Gastos', [row({ ico: 'card', title: 'Categorías', end: h('span', { class: 'row-end' }, String(get().categories.length), icon('right')), onClick: () => openCategories() })]),
     group('Tus datos', [
       row({ ico: 'download', title: 'Hacer copia de seguridad', sub: 'Un archivo con todo, también las fotos', onClick: () => doExport() }),
@@ -175,6 +176,40 @@ async function doReset(s) {
   const { deleteBlob } = await import('../core/db.js');
   [...get().room.photos, ...get().kids.photos].forEach((p) => deleteBlob(p.id));
   resetAll(); s.close(); toast('Todo borrado');
+}
+
+/* Mini tutorial: los avisos de un evento llegan dos veces si el iPhone tiene a la vez
+   la app de Google Calendar y el Calendario del iPhone con la cuenta de Google. */
+function openNotifHelp() {
+  let pick = 'iphone';
+  const body = h('div', { class: 'notif-help' });
+  const step = (n, text, extra) => h('li', { class: 'nh-step' }, h('span', { class: 'nh-n num' }, String(n)), h('div', { class: 'nh-main' }, h('div', { class: 'nh-text' }, ...text), extra || null));
+  const b = (t) => h('b', null, t);
+  const mock = (app, emoji) => h('div', { class: 'nh-mock', 'aria-hidden': 'true' },
+    h('div', { class: 'nh-mock-row' }, h('span', { class: 'nh-mock-app' }, emoji), h('span', { class: 'nh-mock-t' }, app), icon('right')),
+    h('div', { class: 'nh-mock-row' }, h('span', { class: 'nh-mock-t' }, 'Permitir notificaciones'), h('span', { class: 'nh-mock-switch' }, h('span'))));
+  const draw = () => {
+    const iphone = pick === 'iphone';
+    const app = iphone ? 'Google Calendar' : 'Calendario';
+    fill(body,
+      h('div', { class: 'nh-hero' },
+        h('div', { class: 'nh-bells', 'aria-hidden': 'true' }, h('span', null, '🔔'), h('span', null, '🔔')),
+        h('div', { class: 'nh-hero-t' }, '¿Te avisa dos veces?'),
+        h('p', { class: 'nh-hero-s' }, 'Pasa cuando tienes la app de Google Calendar y además el Calendario del iPhone con tu cuenta de Google. Es el mismo evento, pero te avisan las dos apps.')),
+      h('div', { class: 'field-label', style: { margin: '0 4px 8px' } }, '¿Qué app quieres que te avise?'),
+      segmented([{ value: 'iphone', label: 'Calendario del iPhone' }, { value: 'google', label: 'Google Calendar' }], pick, (v) => { pick = v; haptic(); draw(); }),
+      h('ol', { class: 'nh-steps' },
+        step(1, ['Abre ', b('Ajustes'), ' en el iPhone (el engranaje gris).']),
+        step(2, ['Toca ', b('Notificaciones'), '.']),
+        step(3, ['Baja hasta ', b(app), ' y tócalo.']),
+        step(4, ['Desactiva ', b('Permitir notificaciones'), '.'], mock(app, iphone ? '📅' : '🗓️'))),
+      h('div', { class: 'nh-done' }, icon('check'), h('span', null, iphone
+        ? 'Listo. Tus eventos se siguen viendo en todas partes, pero solo te avisa el Calendario del iPhone.'
+        : 'Listo. Solo te avisa Google Calendar. Ojo: el Calendario del iPhone tampoco te avisará de sus otros eventos.')),
+      h('p', { class: 'small faint', style: { margin: '14px 4px 0' } }, 'Si no tienes instalada la app de Google Calendar, no hace falta hacer nada: ya solo te avisa el iPhone.'));
+  };
+  draw();
+  openSheet({ title: 'Configurar notificaciones', body });
 }
 
 function installHint() {

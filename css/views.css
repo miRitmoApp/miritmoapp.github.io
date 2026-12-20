@@ -296,3 +296,26 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .week-full figcaption { position: absolute; left: 10px; top: 10px; padding: 5px 10px; border-radius: var(--r-full); background: rgba(0,0,0,.5); color: #fff; font-size: 12px; font-weight: 700; }
 .week-full-meta { text-align: center; font-size: 15px; font-weight: 600; margin: 12px 0 4px; }
 .cmp img { opacity: 1; }
+
+/* Mini tutorial de notificaciones (Ajustes) */
+.nh-hero { text-align: center; padding: 6px 8px 22px; }
+.nh-bells { font-size: 40px; display: flex; justify-content: center; gap: 2px; margin-bottom: 10px; }
+.nh-bells span:first-child { transform: rotate(-14deg); } .nh-bells span:last-child { transform: rotate(14deg); opacity: .45; }
+.nh-hero-t { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 6px; }
+.nh-hero-s { color: var(--text-2); font-size: 15px; line-height: 1.4; margin: 0; }
+.nh-steps { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.nh-step { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 10px 4px; }
+.nh-n { width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.nh-text { font-size: 16px; line-height: 1.4; padding-top: 3px; }
+.nh-mock { margin-top: 12px; border-radius: 14px; background: var(--surface); overflow: hidden; }
+.nh-mock-row { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; font-size: 15px; }
+.nh-mock-row + .nh-mock-row { box-shadow: inset 0 .5px 0 var(--line-strong); }
+.nh-mock-row svg { width: 16px; height: 16px; color: var(--text-3, var(--text-2)); margin-left: auto; }
+.nh-mock-app { width: 28px; height: 28px; border-radius: 7px; background: var(--elevated); display: grid; place-items: center; font-size: 16px; }
+.nh-mock-t { flex: 1; }
+.nh-mock-switch { width: 46px; height: 28px; border-radius: 99px; background: var(--surface-2); position: relative; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.nh-mock-switch span { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.2); animation: nh-off 2.4s var(--ease-out) infinite; }
+@keyframes nh-off { 0%, 20% { transform: translateX(18px); } 45%, 100% { transform: translateX(0); } }
+.nh-done { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 14px; border-radius: var(--r-lg); background: var(--surface); font-size: 15px; line-height: 1.4; }
+.nh-done svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+@media (prefers-reduced-motion: reduce) { .nh-mock-switch span { animation: none; } }
