@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-2.7.1';
+const VERSION = 'ritmo-2.7.1-b';
 const SHELL = [
   './',
   './css/base.css',
@@ -58,7 +58,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/plans/')) return; // Google y demás: siempre por red
+  if (e.request.method !== 'GET' || url.origin !== location.origin || /\/(plans|conoce)\//.test(url.pathname)) return; // Google, planes y la web de presentación: siempre por red
   // Primero la copia guardada (rápido); en segundo plano se actualiza
   e.respondWith(caches.open(VERSION).then(async (cache) => {
     const hit = await cache.match(e.request, { ignoreSearch: true });

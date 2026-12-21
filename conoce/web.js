@@ -26,12 +26,31 @@ if ('IntersectionObserver' in window) {
 } else items.forEach((el) => el.classList.add('is-in'));
 
 /* ─── Rit: cada frase enseña su pantalla ─── */
-const says = document.querySelectorAll('.say');
-says.forEach((btn) => btn.addEventListener('click', () => {
+const says = [...document.querySelectorAll('.say')];
+const stage = document.querySelector('.rit-stage');
+const showSay = (btn) => {
   says.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-  document.querySelectorAll('.phone-stack picture').forEach((p) => p.classList.toggle('is-on', p.dataset.shot === btn.dataset.shot));
-  document.querySelector('.phone-stack').scrollIntoView({ block: 'nearest' }); // en el móvil queda debajo de las frases
+  stage.querySelectorAll('picture').forEach((p) => p.classList.toggle('is-on', p.dataset.shot === btn.dataset.shot));
+};
+let demo = 0; // temporizador de la demo automática
+says.forEach((btn) => btn.addEventListener('click', () => {
+  clearTimeout(demo); demo = -1;
+  showSay(btn);
+  stage.scrollIntoView({ block: 'nearest' });
 }));
+// La primera vez que se ve, enseña las tres frases sola una vez. Si tocas una, mandas tú.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    if (demo) return;
+    stage.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+    const turns = [...says.slice(1), says[0]];
+    const next = () => { showSay(turns.shift()); if (turns.length) demo = setTimeout(next, 2800); };
+    demo = setTimeout(next, 2800);
+  }, { threshold: .6 });
+  io.observe(stage);
+}
 
 /* ─── Lista de espera ─── */
 const form = document.getElementById('waitlist');
