@@ -1,0 +1,83 @@
+// Página de presentación de Ritmo: animaciones suaves, lista de espera de Pro y contador de visitas.
+
+/* ─── Ajustes (rellenar una vez) ───────────────────────────────────────────
+   WAITLIST: formulario de Google Forms donde se guardan los correos de la lista de espera.
+     action: la dirección del formulario acabada en /formResponse
+     email, interest, price: los «entry.NNN» de cada pregunta
+   Mientras action esté vacío, el formulario no se enseña y sale «abre en unos días».
+   ANALYTICS_TOKEN: token de Cloudflare Web Analytics (sin cookies). Vacío = sin contador. */
+const WAITLIST = { action: '', email: '', interest: '', price: '' };
+const ANALYTICS_TOKEN = '';
+
+/* ─── Barra superior con línea al hacer scroll ─── */
+const nav = document.querySelector('.nav');
+const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+/* ─── Aparición al entrar en pantalla ─── */
+const items = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  items.forEach((el) => io.observe(el));
+} else items.forEach((el) => el.classList.add('is-in'));
+
+/* ─── Lista de espera ─── */
+const form = document.getElementById('waitlist');
+const soon = document.getElementById('waitlist-soon');
+const msg = form.querySelector('.form-msg');
+const DONE_KEY = 'ritmo:waitlist';
+const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+function showDone() {
+  form.classList.add('is-done');
+  form.replaceChildren();
+  const box = document.createElement('div');
+  box.className = 'done';
+  const b = document.createElement('b'); b.textContent = '¡Estás en la lista!';
+  const s = document.createElement('span'); s.textContent = 'Te avisaremos en cuanto Ritmo Pro esté listo.';
+  box.append(b, s);
+  form.append(box);
+}
+
+if (WAITLIST.action) {
+  form.hidden = false;
+  soon.hidden = true;
+  if (localStorage.getItem(DONE_KEY)) showDone();
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = new FormData(form);
+  const email = String(data.get('email') || '').trim();
+  msg.className = 'form-msg';
+  if (!emailOk(email)) { msg.textContent = 'Revisa el correo: parece que falta algo.'; msg.classList.add('bad'); form.email.focus(); return; }
+  if (!data.get('ok')) { msg.textContent = 'Marca la casilla de abajo para poder apuntarte.'; msg.classList.add('bad'); return; }
+
+  const body = new URLSearchParams();
+  body.append(WAITLIST.email, email);
+  data.getAll('interest').forEach((v) => body.append(WAITLIST.interest, v));
+  if (data.get('price')) body.append(WAITLIST.price, data.get('price'));
+
+  const btn = form.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    // Google Forms no deja leer la respuesta desde otra web (no-cors): si la petición sale, se da por buena.
+    await fetch(WAITLIST.action, { method: 'POST', mode: 'no-cors', body });
+    localStorage.setItem(DONE_KEY, '1');
+    showDone();
+  } catch (err) {
+    btn.disabled = false; btn.textContent = 'Apuntarme';
+    msg.textContent = 'No se ha podido enviar. ¿Tienes conexión? Prueba otra vez.';
+    msg.classList.add('bad');
+  }
+});
+
+/* ─── Contador de visitas sin cookies (Cloudflare Web Analytics) ─── */
+if (ANALYTICS_TOKEN) {
+  const s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.dataset.cfBeacon = JSON.stringify({ token: ANALYTICS_TOKEN });
+  document.head.append(s);
+}
