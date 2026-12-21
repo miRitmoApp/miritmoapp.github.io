@@ -4,31 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacidad · Ritmo</title>
+<meta name="description" content="Política de privacidad de Ritmo: qué datos usa, dónde se guardan y cómo usa tu cuenta de Google.">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 56px 24px; line-height: 1.6; color: #0A0A0A; background: #fff; }
-  @media (prefers-color-scheme: dark) { body { color: #F5F5F5; background: #000; } }
-  h1 { font-size: 34px; letter-spacing: -.03em; margin: 0 0 8px; }
-  h2 { font-size: 18px; margin-top: 32px; }
-  p, li { color: inherit; opacity: .85; }
-  .muted { opacity: .55; font-size: 14px; }
-</style>
+<link rel="stylesheet" href="legal.css">
 </head>
 <body>
+<main>
+  <a class="back" href="conoce/">← Ritmo</a>
   <h1>Privacidad</h1>
-  <p class="muted">Ritmo · Última actualización: 20 de diciembre de 2026</p>
-  <p>Ritmo es una app personal para organizar el día. Está pensada para un único usuario, su propietario.</p>
-  <h2>Qué datos usa</h2>
+  <p class="muted">Última actualización: 21 de diciembre de 2026</p>
+
+  <p class="lead">Ritmo guarda tus datos en tu teléfono, no en nuestros servidores. No tiene publicidad, no vende datos y solo usa tu cuenta de Google si tú la conectas.</p>
+
+  <h2 id="responsable">1. Quién es el responsable</h2>
+  <p>Ritmo es un proyecto independiente desarrollado en España. Para cualquier duda sobre privacidad o para ejercer tus derechos, escríbenos desde <b>Ajustes › Ayuda</b> dentro de la app.</p>
+
+  <h2 id="datos">2. Qué datos usa Ritmo y dónde se guardan</h2>
   <ul>
-    <li><b>Tareas, gastos, suscripciones, ideas y fotos:</b> se guardan solo en tu dispositivo. No se envían a ningún servidor.</li>
-    <li><b>Google Calendar:</b> si lo conectas, Ritmo lee y crea eventos en tu calendario directamente desde tu dispositivo, usando el permiso que tú das a Google. Ritmo no guarda ni comparte esos datos con nadie.</li>
+    <li><b>Tareas, gastos, suscripciones, eventos, notas de sueño, fotos y modo niños:</b> se guardan solo en el almacenamiento de tu teléfono. No se envían a ningún servidor de Ritmo.</li>
+    <li><b>Sin cuentas:</b> Ritmo no te pide registrarte ni crea ningún perfil tuyo en internet.</li>
+    <li><b>Dictado por voz:</b> usa el reconocimiento de voz de tu teléfono o de tu navegador. Ritmo solo recibe el texto, lo interpreta en tu teléfono y no guarda el audio.</li>
   </ul>
-  <h2>Qué no hace</h2>
+
+  <h2 id="google">3. Cómo usa Ritmo tu cuenta de Google</h2>
+  <p>Conectar Google es opcional. Si lo haces, Ritmo pide estos permisos:</p>
+  <table>
+    <tr><th>Permiso</th><th>Para qué</th></tr>
+    <tr><td>Ver tus calendarios<br><code>calendar.readonly</code></td><td>Enseñarte tu agenda en Inicio y en Calendario, y elegir en qué calendario se apuntan las cosas.</td></tr>
+    <tr><td>Ver y editar eventos<br><code>calendar.events</code></td><td>Crear los eventos que dictas o escribes, los avisos de cobro de tus suscripciones y el aviso para dormir; editarlos o borrarlos cuando tú lo pides. Si activas los pagos automáticos, leer y borrar solo los eventos auxiliares «Pago Ritmo» que crea tu propio Atajo.</td></tr>
+    <tr><td>Carpeta privada de la app en Drive<br><code>drive.appdata</code></td><td>Solo si activas la copia automática: guardar y recuperar una copia de seguridad de tus datos de Ritmo. Es un espacio oculto al que solo Ritmo tiene acceso; Ritmo no puede ver el resto de tu Drive.</td></tr>
+  </table>
   <ul>
-    <li>No vende, comparte ni analiza tus datos.</li>
-    <li>No usa publicidad ni rastreadores.</li>
+    <li>Todo ocurre <b>directamente entre tu teléfono y Google</b>. Ritmo no tiene servidores que reciban, guarden o lean tus datos de Google.</li>
+    <li>Ritmo <b>no vende, no comparte y no transfiere</b> tus datos de Google a nadie, no los usa para publicidad y no los usa para entrenar modelos de inteligencia artificial.</li>
+    <li>El acceso dura una hora y se renueva mientras uses la app. Puedes quitarlo cuando quieras en Ajustes › Google Calendar o en <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
   </ul>
-  <h2>Cómo quitar el acceso</h2>
-  <p>Puedes desconectar Google desde Ajustes en la app, o retirar el permiso en <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Para borrar tus datos locales, usa Ajustes → «Borrar todos los datos».</p>
+  <p class="note">El uso y la transferencia que hace Ritmo de la información recibida de las API de Google cumplen la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de Uso limitado.</p>
+
+  <h2 id="lista">4. Lista de espera de Ritmo Pro</h2>
+  <p>Si te apuntas en la <a href="conoce/#pro">página de Ritmo</a>, guardamos tu correo y tus respuestas (qué te interesa y cuánto pagarías).</p>
+  <ul>
+    <li><b>Para qué:</b> avisarte cuando salga Ritmo Pro y saber qué funciones preparar primero. Nada más.</li>
+    <li><b>Base legal:</b> tu consentimiento, que puedes retirar en cualquier momento.</li>
+    <li><b>Dónde:</b> en un formulario de Google Forms (Google es el proveedor que lo almacena). Google puede tratar datos fuera de la UE con las garantías del Marco de Privacidad de Datos UE-EE. UU.</li>
+    <li><b>Cuánto tiempo:</b> hasta que salga Pro y te avisemos, o hasta que pidas la baja.</li>
+    <li><b>Edad:</b> para apuntarte necesitas tener 14 años o más.</li>
+  </ul>
+
+  <h2 id="visitas">5. Visitas a la página</h2>
+  <p>La página de presentación puede contar visitas con Cloudflare Web Analytics, que no usa cookies ni identifica a nadie. La app en sí no usa ningún contador ni rastreador.</p>
+
+  <h2 id="ninos">6. Niños</h2>
+  <p>El modo niños lo configura un adulto en su propio teléfono. Los nombres, estrellas, misiones y fotos de los niños se quedan solo en ese teléfono y nunca salen de él, salvo en la copia de seguridad que el adulto decida guardar en su propio Google Drive.</p>
+
+  <h2 id="derechos">7. Tus derechos</h2>
+  <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad de tus datos. Los datos de la app los controlas tú: se borran en Ajustes › «Borrar todos los datos» o desinstalando Ritmo. Para la lista de espera, escríbenos y te borramos. Si crees que no hemos atendido bien tu petición, puedes reclamar ante la <a href="https://www.aepd.es">Agencia Española de Protección de Datos</a>.</p>
+
+  <h2 id="cambios">8. Cambios</h2>
+  <p>Si esta política cambia, lo verás aquí con la nueva fecha. Si el cambio es importante, lo contaremos también en las novedades de la app.</p>
+
+  <section class="en" lang="en">
+    <h2>Summary in English (Google API data)</h2>
+    <p>Ritmo is a client-side web app. If the user connects Google, Ritmo requests <code>calendar.readonly</code> (show the user's agenda and calendar list), <code>calendar.events</code> (create, edit and delete events the user dictates or asks for) and, only if the user enables backups, <code>drive.appdata</code> (store and restore a backup in the app's hidden Drive folder). All requests go directly from the user's device to Google. Ritmo has no backend, does not store, sell, share or transfer Google user data, does not use it for advertising, and does not use it to train AI models. Ritmo's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+  </section>
+
+  <footer><a href="conoce/">Ritmo</a> · <a href="terminos.html">Términos</a> · © 2026 Ritmo</footer>
+</main>
 </body>
 </html>
