@@ -306,3 +306,29 @@ body.toasting #fabs .fab { pointer-events: none; }
 .lang-list .row-title { font-weight: 600; }
 .lang-check svg { width: 20px; height: 20px; color: var(--text); }
 body.lang-switching #app, body.lang-switching #layer { opacity: 0; transition: opacity .3s var(--ease); }
+
+/* ---------- Avisos de un evento ---------- */
+.rem { margin-bottom: var(--s3); }
+.rem .segmented { margin-bottom: 8px; }
+.rem-list { background: var(--surface); border-radius: var(--r-md); }
+.rem-list[hidden] { display: none; }
+.rem-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 9px 10px 9px var(--s4); border-radius: var(--r-md); }
+.rem-row + .rem-row::before { content: ""; position: absolute; top: 0; right: 0; left: var(--s4); border-top: .5px solid var(--line); }
+.rem-row:active { background: var(--surface-2); }
+.rem-row:has(.rem-select:focus-visible) { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.rem-row .row-title { white-space: normal; line-height: 1.25; }
+.rem-row .row-sub { white-space: normal; }
+/* El selector del teléfono ocupa toda la fila (invisible): se abre tocando en cualquier sitio */
+.rem-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; }
+.rem-value { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; max-width: 60%; font-size: 16px; font-weight: 600; text-align: right; }
+.rem-value svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-3); }
+.rem-side { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex-shrink: 0; max-width: 60%; }
+.rem-side .rem-value { max-width: none; }
+.rem-row.has-time .row-main { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; padding: 1px 0 7px; }
+.rem-time { position: relative; z-index: 1; width: auto; min-width: 74px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; outline: none; background: var(--surface-2); font-size: 16px; font-weight: 600; text-align: center; appearance: none; -webkit-appearance: none; }
+.rem-time::-webkit-date-and-time-value { text-align: center; margin: 0; }
+.rem-time::-webkit-calendar-picker-indicator { display: none; }
+.rem-time:focus-visible { box-shadow: 0 0 0 1.5px var(--line-strong); }
+.rem-warn { color: var(--danger); }
+.rem-note { margin: 2px 4px 0; line-height: 1.4; }
+.rem-foot .link-btn { padding: 12px 4px 4px; }

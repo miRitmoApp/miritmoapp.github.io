@@ -20,6 +20,7 @@ const defaults = () => ({
     name: '',
     theme: 'auto',            // auto | light | dark
     remindDays: 2,            // aviso de cobro: días antes
+    eventReminders: null,     // avisos de los eventos nuevos, en minutos antes ([1440, 60]); null = los de tu Google Calendar
     googleClientId: '',
     calendarId: 'primary',
     subsToCalendar: true,     // crear los cobros como eventos con aviso en Google Calendar

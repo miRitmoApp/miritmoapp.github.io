@@ -19,6 +19,8 @@ import * as Streak from '../domain/streak.js';
 import { speechSupported, listen } from '../services/speech.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Events from '../domain/events.js';
+import * as Reminders from '../domain/reminders.js';
+import { openReminders } from '../ui/reminders.js';
 
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
@@ -140,6 +142,7 @@ export function openRit() {
       fill(result, h('div', { class: 'rit-plan' },
         h('div', { class: 'rit-plan-ico' }, icon('calendar')),
         h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, ev.title), h('div', { class: 'row-sub' }, h('span', null, when)), ev.rrule ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, 'Se repite')) : null, noteLine(ev.detail))),
+        reminderLine(ev),
         actions('Mejor como tarea'));
     } else {
       if (!task.title) { say('No he pillado qué es. ¿Me lo repites?'); return; }
@@ -149,6 +152,14 @@ export function openRit() {
         h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, task.title), h('div', { class: 'row-sub' }, h('span', null, `${taskWhen(task)}${task.time ? ` · a las ${task.time}` : ''}`)), noteLine(task.detail))),
         actions('Mejor en el calendario'));
     }
+  }
+
+  /** Con qué avisos se va a apuntar. Se toca para cambiarlos. */
+  function reminderLine(ev) {
+    if (!Events.googleOn()) return null;
+    if (!plan.reminders) plan.reminders = Reminders.forNew(ev.allDay);
+    return h('button', { class: 'rit-rem', onclick: () => { haptic(); openReminders({ list: plan.reminders, allDay: ev.allDay, start: () => ev.start, repeats: () => !!ev.rrule, onDone: (l) => { if (plan) { plan.reminders = l; show(); } } }); } },
+      icon('bell'), h('span', { class: 'rit-rem-t' }, ev.allDay ? Reminders.summaryDay(plan.reminders) : Reminders.summary(plan.reminders)), h('span', { class: 'rit-rem-go' }, 'Cambiar'));
   }
 
   // Lo que se dijo de más no se pierde: va a la nota
@@ -170,7 +181,7 @@ export function openRit() {
         done(`¡Apuntado! ${money(x.amount)} en ${Money.category(x.categoryId).name}`);
       } else if (plan.kind === 'event') {
         const ev = plan.ev;
-        await Events.create({ title: ev.title, start: ev.start, end: ev.end, allDay: ev.allDay, rrule: ev.rrule || null, location: '', note: ev.detail || '' });
+        await Events.create({ title: ev.title, start: ev.start, end: ev.end, allDay: ev.allDay, rrule: ev.rrule || null, location: '', note: ev.detail || '', reminders: plan.reminders });
         done(`¡Hecho! ${ev.title}, ${relDay(ev.start).toLowerCase()}${ev.allDay ? '' : ` a las ${hhmm(ev.start)}`}`);
       } else {
         const t = plan.task;

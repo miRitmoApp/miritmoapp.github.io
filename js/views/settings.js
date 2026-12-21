@@ -18,6 +18,8 @@ import { openNews } from './news.js';
 import { relDay, hhmm } from '../core/dates.js';
 
 import { openHomeEditor } from './home-edit.js';
+import * as Reminders from '../domain/reminders.js';
+import { openReminders } from '../ui/reminders.js';
 
 export const VERSION = '2.8.0';
 
@@ -117,6 +119,9 @@ function googleGroup(redraw) {
   return group('Calendario', [
     row({ ico: 'google', title: 'Google Calendar conectado', sub: 'Tus eventos se ven y se crean en Google' }),
     row({ ico: 'calendar', title: 'Calendario', end: calName, onClick: () => pickCalendar(redraw) }),
+    row({ ico: 'bell', title: 'Avisos de tus eventos', sub: Reminders.summary(Reminders.defaults()), onClick: () => openReminders({
+      title: 'Avisos de tus eventos', text: 'Los eventos nuevos llevarán estos avisos, también los que le dictes a Rit. Después puedes cambiarlos en cada evento.',
+      list: Reminders.defaults(), always: false, onDone: (l) => { Reminders.setDefaults(l); haptic(12); toast('Guardado', { ico: 'check' }); redraw(); } }) }),
     phoneCalRow(redraw),
     row({ ico: 'bell', title: 'Cobros en el calendario', sub: 'Aviso de Google antes de cada cobro', end: switchEl(st.subsToCalendar, (v) => { update((x) => (x.settings.subsToCalendar = v), { silent: true }); syncAll(v); toast(v ? 'Avisos creados en Google' : 'Avisos quitados de Google', { ico: 'check' }); }) }),
     row({ title: h('span', { style: { color: 'var(--danger)' } }, 'Desconectar'), onClick: async () => {

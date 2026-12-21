@@ -180,6 +180,18 @@ function googleError(status, msg = '') {
   return 'Google no ha aceptado el cambio. Prueba otra vez';
 }
 
+/* ---------- Avisos ---------- */
+const DEFAULT_REM = 'ritmo:gdefrem'; // los avisos que tu Google Calendar pone solo (llegan con la lista de eventos)
+const split = (list = []) => ({ popup: list.filter((x) => x.method !== 'email').map((x) => x.minutes), email: list.filter((x) => x.method === 'email').map((x) => x.minutes) });
+/** Avisos por defecto de tu Google Calendar: { popup: [minutos], email: [minutos] }, o null si aún no se sabe. */
+export function defaultReminders() { try { return JSON.parse(localStorage.getItem(DEFAULT_REM)); } catch (e) { return null; } }
+/** Los que lleva un evento: { list, email } o { auto: true } si usa los de por defecto. */
+const remindersFrom = (r) => { if (!r) return null; if (r.useDefault) return { auto: true }; const { popup, email } = split(r.overrides); return { list: popup, email }; };
+/** Como los pide Google. Los avisos por correo que ya hubiera se conservan (Ritmo no los toca). */
+const remindersTo = (ev) => ({ useDefault: false, overrides: [...ev.reminders.map((minutes) => ({ method: 'popup', minutes })), ...(ev.emailReminders || []).map((minutes) => ({ method: 'email', minutes }))].slice(0, 5) });
+/** Cambia solo los avisos (sirve para toda una serie, con el id de la serie). */
+export const setReminders = (id, ev, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'PATCH', body: { reminders: remindersTo(ev) } });
+
 const calId = () => encodeURIComponent(get().settings.calendarId || 'primary');
 
 export async function listEvents(from, to, opts = {}) {
@@ -187,6 +199,7 @@ export async function listEvents(from, to, opts = {}) {
   do {
     const d = await call(`/calendars/${calId()}/events`, { ...opts, params: { timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: 250, pageToken, q: opts.q } });
     out.push(...(d.items || []).filter((e) => e.status !== 'cancelled').map(fromGoogle));
+    if (d.defaultReminders) localStorage.setItem(DEFAULT_REM, JSON.stringify(split(d.defaultReminders)));
     pageToken = d.nextPageToken;
   } while (pageToken);
   return out;
@@ -222,7 +235,7 @@ export async function endSeriesBefore(ev, opts = {}) {
 export function disconnect() {
   const t = saved();
   try { if (t && window.google) google.accounts.oauth2.revoke(t); } catch (e) {}
-  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('ritmo:gconnected'); localStorage.removeItem('ritmo:ghint'); localStorage.removeItem('ritmo:gscope'); localStorage.removeItem('ritmo:gwantdrive');
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('ritmo:gconnected'); localStorage.removeItem('ritmo:ghint'); localStorage.removeItem('ritmo:gscope'); localStorage.removeItem('ritmo:gwantdrive'); localStorage.removeItem(DEFAULT_REM);
 }
 
 /** Conexiones de antes: apunta la cuenta en cuanto haya permiso, para que la renovación no falle. */
@@ -247,14 +260,15 @@ function toGoogle(ev, patch = false) {
     if (patch) { g.start.date = null; g.end.date = null; }
   }
   if (ev.rrule) g.recurrence = [ev.rrule];
-  if (ev.reminderMinutes != null) g.reminders = { useDefault: false, overrides: [{ method: 'popup', minutes: ev.reminderMinutes }] };
+  if (ev.reminders) g.reminders = remindersTo(ev);
+  else if (ev.reminderMinutes != null) g.reminders = { useDefault: false, overrides: [{ method: 'popup', minutes: ev.reminderMinutes }] };
   return g;
 }
 
 function fromGoogle(g) {
   const allDay = !!(g.start && g.start.date);
   const parse = (x) => (x.date ? new Date(x.date + 'T00:00:00') : new Date(x.dateTime));
-  return { id: g.id, title: g.summary || '(Sin título)', start: parse(g.start), end: parse(g.end), allDay, location: g.location || '', note: g.description || '', link: g.htmlLink, recurring: !!g.recurringEventId, seriesId: g.recurringEventId || null, source: 'google' };
+  return { id: g.id, title: g.summary || '(Sin título)', start: parse(g.start), end: parse(g.end), allDay, location: g.location || '', note: g.description || '', link: g.htmlLink, recurring: !!g.recurringEventId, seriesId: g.recurringEventId || null, rem: remindersFrom(g.reminders), source: 'google' };
 }
 
 export { update as _update };

@@ -2,18 +2,19 @@
 import { h, svg, haptic } from '../core/dom.js';
 import { icon } from './icons.js';
 
-/** Control segmentado tipo iOS con indicador deslizante. */
+/** Control segmentado tipo iOS con indicador deslizante. Con value null no hay nada elegido todavía. */
 export function segmented(options, value, onChange) {
   const thumb = h('div', { class: 'thumb' });
   const wrap = h('div', { class: 'segmented', role: 'tablist' }, thumb);
-  const idx = Math.max(0, options.findIndex((o) => o.value === value));
+  const idx = value == null ? -1 : Math.max(0, options.findIndex((o) => o.value === value));
   options.forEach((o, i) => wrap.append(h('button', {
     'aria-pressed': String(i === idx), role: 'tab',
-    onclick: () => { if (o.value === value) return; haptic(); place(i); setTimeout(() => onChange(o.value), 0); },
+    onclick: () => { if (o.value === value) return; value = o.value; haptic(); place(i); setTimeout(() => onChange(o.value), 0); },
   }, o.label)));
   const place = (i) => {
+    thumb.style.opacity = i < 0 ? '0' : '';
     thumb.style.width = `calc((100% - 6px) / ${options.length})`;
-    thumb.style.transform = `translateX(${i * 100}%)`;
+    thumb.style.transform = `translateX(${Math.max(0, i) * 100}%)`;
     [...wrap.querySelectorAll('button')].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
   };
   place(idx);
