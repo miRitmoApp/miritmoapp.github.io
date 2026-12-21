@@ -280,6 +280,8 @@ body.toasting #fabs .fab { pointer-events: none; }
 /* El dedito que enseña el gesto */
 .tour-hand { position: fixed; width: 0; height: 0; pointer-events: none; display: none; transition: left 420ms var(--ease), top 420ms var(--ease); }
 .tour.on .tour-hand[class*="g-"] { display: block; }
+.tour-hand { opacity: 1; transition: left 420ms var(--ease), top 420ms var(--ease), opacity 200ms var(--ease); }
+.tour-hand.hide { opacity: 0; }
 .tour-finger { position: absolute; left: -10px; top: 0; font-size: 34px; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); transform-origin: 30% 0; }
 .tour-ripple { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .55); opacity: 0; }
 .tour-hand.g-tap .tour-finger { animation: tourTap 1.6s var(--ease) infinite; }

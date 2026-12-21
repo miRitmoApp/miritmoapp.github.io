@@ -16,7 +16,7 @@ import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
 import { relDay, hhmm } from '../core/dates.js';
 
-export const VERSION = '2.5.0';
+export const VERSION = '2.5.1';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });

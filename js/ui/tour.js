@@ -65,12 +65,19 @@ export function startTour(id, steps, { force = false, onEnd } = {}) {
     const r = el.getBoundingClientRect(), pad = s.pad ?? 8, cs = getComputedStyle(el);
     const br = cs.borderRadius === '50%' ? r.width / 2 + pad : (parseFloat(cs.borderRadius) || 12) + pad / 2;
     Object.assign(hole.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px`, borderRadius: `${Math.min(br, (r.height + pad * 2) / 2)}px` });
-    // El dedo, en el centro de lo iluminado (o un poco a la derecha si es para deslizar)
-    const hx = s.gesture === 'swipe-left' ? r.left + r.width * 0.72 : r.left + r.width / 2;
-    Object.assign(hand.style, { left: `${hx}px`, top: `${r.top + r.height / 2}px` });
-    // La tarjeta: debajo si cabe; si no, encima; si no, abajo del todo
-    const ch = card.offsetHeight || 200, gap = 14;
-    const below = r.bottom + pad + gap, above = r.top - pad - gap - ch;
+    // El dedo solo aparece donde ayuda y no estorba: sobre los botones pequeños (en su centro) y, para
+    // enseñar a deslizar una fila, en su lado derecho, que suele estar libre. En lo grande (tarjetas,
+    // el mes, misiones) basta el borde que late: así el dedo nunca tapa texto.
+    const small = r.width <= 120 && r.height <= 80;
+    const swipeRow = s.gesture === 'swipe-left' && r.height <= 90;
+    const showHand = small || swipeRow;
+    const hx = swipeRow && !small ? r.right - 40 : r.left + r.width / 2;
+    const hy = r.top + r.height / 2;
+    Object.assign(hand.style, { left: `${hx}px`, top: `${hy}px` });
+    hand.classList.toggle('hide', !showHand);
+    // La tarjeta: debajo si cabe (dejando sitio al dedo); si no, encima; si no, abajo del todo
+    const ch = card.offsetHeight || 200;
+    const below = Math.max(r.bottom + pad + 14, showHand ? hy + 70 : 0), above = r.top - pad - 14 - ch;
     card.style.bottom = '';
     if (below + ch < H - 12) card.style.top = `${below}px`;
     else if (above > 12) card.style.top = `${above}px`;
@@ -85,7 +92,7 @@ export function startTour(id, steps, { force = false, onEnd } = {}) {
     next.textContent = i === list.length - 1 ? '¡Entendido!' : 'Siguiente';
     skip.hidden = i === list.length - 1;
     [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
-    hand.className = `tour-hand ${s.sel && s.gesture ? `g-${s.gesture}` : ''}`;
+    hand.className = `tour-hand ${s.sel && s.gesture ? `g-${s.gesture}` : ''}`; hand.classList.add('hide');
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
     const el = s.sel ? find(s.sel) : null;
     if (el) {

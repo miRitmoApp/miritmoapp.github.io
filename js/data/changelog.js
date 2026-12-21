@@ -8,6 +8,7 @@ export const CHANGELOG = [
       { emoji: '💳', title: 'Apple Pay se apunta solo', text: 'Prepara una vez la automatización de Atajos (Gastos te guía) y cada pago aparece en Gastos con su comercio y categoría.' },
       { emoji: '🎙️', title: 'Rit va al grano', text: 'Al dictar, el título se queda con lo esencial y todo lo demás que digas pasa a la nota.' },
       { emoji: '🔧', title: 'Inicio bien cuadrado', text: 'Los títulos largos ya no se salen de la pantalla: siguen en la línea de abajo.' },
+      { emoji: '👆', title: 'Tutoriales más limpios', text: 'El dedito solo sale en los botones pequeños y ya nunca tapa el texto.' },
     ],
   },
   {
