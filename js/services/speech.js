@@ -1,4 +1,5 @@
 // Dictado por voz con el reconocimiento del propio iPhone (Safari).
+import { locale } from '../core/i18n.js';
 // Pensado para los fallos típicos de iOS: se corta en las pausas, repite trozos, termina sin texto "final",
 // a veces no avisa de que ha terminado y, si queda una escucha anterior "colgada", la siguiente no oye nada.
 import { isIOS, isAndroid } from '../core/device.js';
@@ -73,7 +74,7 @@ export function listen({ onText, onEnd, onError }) {
     attempts++;
     const rec = new SR();
     r = rec;
-    rec.lang = 'es-ES'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.lang = locale(); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
     rec.onstart = rec.onaudiostart = () => { started = true; clearTimeout(startWatch); };
     rec.onresult = (e) => {
       started = true; clearTimeout(startWatch);

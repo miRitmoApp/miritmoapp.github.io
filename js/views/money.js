@@ -1,5 +1,6 @@
 // Gastos y suscripciones: en qué se va tu dinero y qué te van a cobrar.
 import { h, haptic } from '../core/dom.js';
+import { locale, t } from '../core/i18n.js';
 import { get, update } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { segmented, empty, art, fab, pageHead, sectionTitle, switchEl } from '../ui/widgets.js';
@@ -154,7 +155,7 @@ function subs() {
         const n = diffDays(new Date(), date);
         const soon = n <= M.remindDays();
         const row = h('div', { class: 'row tappable', onclick: () => !row.dataset.swiped && openSubForm(s) },
-          h('div', { class: `sub-date ${soon ? 'soon' : ''}` }, h('span', null, date.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')), h('b', { class: 'num' }, date.getDate())),
+          h('div', { class: `sub-date ${soon ? 'soon' : ''}` }, h('span', null, date.toLocaleDateString(locale(), { month: 'short' }).replace('.', '')), h('b', { class: 'num' }, date.getDate())),
           h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, s.name), h('div', { class: 'row-sub' }, soon ? icon('bell') : null, h('span', null, `${s.cycle === 'yearly' ? 'Anual' : 'Mensual'} · ${inDays(n)}`))),
           h('div', { class: 'row-amt num' }, money(s.price)));
         return swipeable(row, () => deleteSub(s));
@@ -220,7 +221,7 @@ export async function syncSubToCalendar(sub, enabled = true) {
     if (!enabled) { if (sub.gEventId) { await G.deleteEvent(sub.gEventId); update((s) => (s.subs.find((x) => x.id === sub.id).gEventId = null), { silent: true }); } return; }
     const start = M.nextCharge(sub);
     const rr = sub.cycle === 'yearly' ? 'RRULE:FREQ=YEARLY' : `RRULE:FREQ=MONTHLY;BYMONTHDAY=${sub.day >= 31 ? -1 : sub.day}`;
-    const ev = { title: `Cobro: ${sub.name} (${money(sub.price)})`, allDay: true, start, end: new Date(start.getTime() + 86400000), rrule: rr, note: 'Creado por Ritmo', reminderMinutes: Math.max(0, M.remindDays() * 1440 - 540) };
+    const ev = { title: t(`Cobro: ${sub.name} (${money(sub.price)})`), allDay: true, start, end: new Date(start.getTime() + 86400000), rrule: rr, note: t('Creado por Ritmo'), reminderMinutes: Math.max(0, M.remindDays() * 1440 - 540) };
     const res = sub.gEventId ? await G.updateEvent(sub.gEventId, ev, { interactive: true }) : await G.createEvent(ev, { interactive: true });
     update((s) => { const x = s.subs.find((y) => y.id === sub.id); if (x) x.gEventId = res.id; }, { silent: true });
   } catch (e) { toast(`Aviso en Google no creado: ${e.message}`); }

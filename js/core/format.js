@@ -1,9 +1,13 @@
-const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const eurRound = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+import { lang, locale } from './i18n.js';
+
+const ES = lang() === 'es';
+const eur = new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eurRound = new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
 /** 1234.5 → "1234,50 €" (Intl en español no agrupa miles de 4 cifras; forzamos el punto para que se lea mejor) */
 export function money(n, { round = false } = {}) {
   const s = (round && Math.abs(n) >= 100 ? eurRound : eur).format(n || 0);
+  if (!ES) return s;
   return s.replace(/^(-?)(\d{4,})/, (_, sign, int) => sign + int.replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
 }
 

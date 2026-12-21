@@ -1,5 +1,9 @@
 // Entiende frases en español como "el jueves a las 5 dentista" y las convierte en un evento.
-// Funciona sin internet y sin enviar tu voz a ningún sitio.
+// Funciona sin internet y sin enviar tu voz a ningún sitio. En otros idiomas, nlp-langs.js pasa antes las fechas y horas a español.
+import { lang } from '../core/i18n.js';
+import { toSpanish } from './nlp-langs.js';
+
+const prep = (text) => (lang() === 'es' ? text : toSpanish(text, lang()));
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DAYS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
@@ -23,7 +27,9 @@ const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const isoDow = (d) => ((d.getDay() + 6) % 7) + 1;
 
-export function parseEvent(text, now = new Date()) {
+export function parseEvent(text, now = new Date()) { return readEvent(prep(text), now); }
+
+function readEvent(text, now = new Date()) {
   const original = String(text || '').replace(/\s+/g, ' ').trim();
   let src = fold(original);
   const spans = [];
@@ -280,7 +286,7 @@ export function essence(input) {
  * "entre semana leer 20 minutos", "cada día beber agua". Devuelve título, día y repetición para Tareas.
  */
 export function parseTask(text, now = new Date()) {
-  let src = String(text || '').replace(/\s+/g, ' ').trim();
+  let src = String(prep(text) || '').replace(/\s+/g, ' ').trim();
   let repeat = null, days = [];
   const f = () => fold(src);
   const cut = (re) => { const m = re.exec(f()); if (!m) return null; src = (src.slice(0, m.index) + ' ' + src.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(); return m; };
@@ -300,7 +306,7 @@ export function parseTask(text, now = new Date()) {
   }
 
   // El resto (día concreto, hora) lo entiende el lector de eventos
-  const ev = parseEvent(src, now);
+  const ev = readEvent(src, now);
   let title = ev.title || essence(cleanTitle(src)).title;
   const detail = ev.detail || '';
   let date = null, time = null;

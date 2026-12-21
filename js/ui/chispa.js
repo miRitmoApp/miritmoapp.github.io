@@ -1,6 +1,7 @@
 // «Chispa»: la mascota del modo niños. Un personajito propio, dibujado en SVG y animado con CSS.
 // Flota, parpadea, mira a los lados, salta cuando se completa una misión y se duerme por la noche.
 import { h, haptic } from '../core/dom.js';
+import { t as tr } from '../core/i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs = {}, ...kids) => {
@@ -75,6 +76,7 @@ export function createChispa({ onTap } = {}) {
 
   const setMood = (m) => { mood = m; el.classList.remove('mood-idle', 'mood-happy', 'mood-sleep'); el.classList.add(`mood-${m}`); };
   const say = (t) => {
+    t = tr(t); // se traduce antes de escribirlo letra a letra
     if (text.dataset.full === t) return;
     text.dataset.full = t;
     clearInterval(typeT);

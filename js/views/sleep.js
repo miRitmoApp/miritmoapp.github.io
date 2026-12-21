@@ -1,5 +1,6 @@
 // Noche: tu horario de sueño, cómo has dormido cada noche, el estudio de tu semana y qué hacer para dormir mejor.
 import { h, haptic, fill } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { icon } from '../ui/icons.js';
 import { ring, fab, segmented, switchEl, sectionTitle } from '../ui/widgets.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
@@ -193,7 +194,7 @@ async function toggleReminder(on, ctx) {
       const start = fromKey(todayKey()); const m = S.toMin(s.bed) - 30;
       start.setHours(Math.floor(((m + 1440) % 1440) / 60), ((m + 1440) % 1440) % 60, 0, 0);
       if (start < new Date()) start.setDate(start.getDate() + 1);
-      const ev = await Events.create({ title: '🌙 Prepárate para dormir', start, end: new Date(start.getTime() + 15 * 60000), allDay: false, rrule: 'RRULE:FREQ=DAILY', note: `Creado por Ritmo · a dormir a las ${s.bed}`, reminderMinutes: 0, location: '' });
+      const ev = await Events.create({ title: t('🌙 Prepárate para dormir'), start, end: new Date(start.getTime() + 15 * 60000), allDay: false, rrule: 'RRULE:FREQ=DAILY', note: t(`Creado por Ritmo · a dormir a las ${s.bed}`), reminderMinutes: 0, location: '' });
       S.setReminder({ id: ev.seriesId || ev.id, bed: s.bed });
       toast(`Te avisaré cada día a las ${S.fromMin(m)}`, { ico: 'check' });
     } else if (s.reminder) {

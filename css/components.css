@@ -301,3 +301,8 @@ body.toasting #fabs .fab { pointer-events: none; }
   .tour-hole, .tour-card, .tour-hand { transition: none; }
   .tour-hole::after, .tour-finger, .tour-ripple { animation: none !important; }
 }
+
+/* Idioma */
+.lang-list .row-title { font-weight: 600; }
+.lang-check svg { width: 20px; height: 20px; color: var(--text); }
+body.lang-switching #app, body.lang-switching #layer { opacity: 0; transition: opacity .3s var(--ease); }

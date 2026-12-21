@@ -1,5 +1,6 @@
 // Ajustes: nombre, tema, Google Calendar, avisos, categorías y copias de seguridad.
 import { h, haptic, uid, fill } from '../core/dom.js';
+import { t, LANGS, lang, setLang } from '../core/i18n.js';
 import { get, update, exportData, importData, resetAll } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { segmented, switchEl } from '../ui/widgets.js';
@@ -16,7 +17,7 @@ import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
 import { relDay, hhmm } from '../core/dates.js';
 
-export const VERSION = '2.5.2';
+export const VERSION = '2.6.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -24,6 +25,7 @@ export function openSettings(focus) {
   const draw = () => fill(body, 
     group('Tú', [row({ title: 'Tu nombre', end: h('input', { class: 'inline-input', placeholder: 'Para saludarte', value: get().settings.name, onchange: (e) => update((st) => (st.settings.name = e.target.value.trim())) }) })]),
     group('Apariencia', [h('div', { style: { padding: '12px 12px 0' } }, segmented([{ value: 'auto', label: 'Automático' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Oscuro' }], get().settings.theme, (v) => update((st) => (st.settings.theme = v))))]),
+    group('Idioma', [row({ ico: 'globe', title: 'Idioma de la app', end: h('span', { class: 'row-end' }, h('span', { 'data-no-i18n': '' }, LANGS.find((x) => x.id === lang()).name), icon('right')), onClick: () => openLanguages() })]),
     googleGroup(draw),
     group('Avisos de cobro', [h('div', { style: { padding: '12px' } },
       h('div', { class: 'small muted', style: { margin: '0 4px 10px' } }, '¿Cuántos días antes quieres que te avise?'),
@@ -46,6 +48,25 @@ export function openSettings(focus) {
     h('div', { class: 'settings-foot' }, logoMark(), h('div', { class: 'h3' }, 'Ritmo'), h('div', { class: 'small faint' }, `Versión ${VERSION} · Tus datos se guardan en este teléfono${Backup.driveOn() ? ' y en tu Google Drive' : ''}`), h('div', { class: 'small faint' }, '© 2026 Ritmo. Todos los derechos reservados.')));
   draw();
   if (focus === 'google') setTimeout(() => { const g = body.querySelector('[data-group="google"]'); g && g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450);
+}
+
+/** Elegir idioma. Cada idioma sale con su nombre en ese idioma, para que cualquiera encuentre el suyo. */
+function openLanguages() {
+  const current = lang();
+  const s = openSheet({ title: 'Idioma', body: h('div', { class: 'lang-list' },
+    h('div', { class: 'list' }, ...LANGS.map((l) => h('button', {
+      class: 'row tappable', style: { width: '100%', textAlign: 'left' }, 'aria-pressed': String(l.id === current), 'data-no-i18n': '',
+      onclick: () => {
+        haptic(10);
+        if (l.id === current) return s.close();
+        update((st) => (st.settings.lang = l.id), { silent: true });
+        setLang(l.id);
+        document.body.classList.add('lang-switching');
+        setTimeout(() => location.reload(), 380);
+      },
+    }, h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, l.name)),
+    h('span', { class: 'row-end lang-check' }, l.id === current ? icon('check') : null)))),
+    h('div', { class: 'small faint', style: { margin: '12px 6px 0' } }, 'Toda la app cambia al idioma que elijas, también el dictado por voz.')) });
 }
 
 function group(title, children, attrs = {}) {
@@ -182,7 +203,7 @@ export async function doExport() {
   const name = `ritmo-copia-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([json], name, { type: 'application/json' });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Copia de Ritmo' }); Backup.markFileBackup(); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: t('Copia de Ritmo') }); Backup.markFileBackup(); return; }
   } catch (e) { if (e.name === 'AbortError') return; }
   const a = h('a', { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove();
   Backup.markFileBackup();
@@ -386,7 +407,7 @@ async function openDeviceInfo() {
 function devContact(info) {
   if (!DEV_PHONE) return [];
   const digits = DEV_PHONE.replace(/[^\d]/g, '');
-  const msg = `Hola, tengo un problema con Ritmo:\n\n(cuéntalo aquí)\n\n${info}`;
+  const msg = `${t('Hola, tengo un problema con Ritmo:')}\n\n${t('(cuéntalo aquí)')}\n\n${info}`;
   return [
     h('div', { class: 'section-title', style: { marginTop: '26px' } }, 'Hablar con el desarrollador'),
     h('p', { class: 'small muted', style: { margin: '0 4px 10px' } }, 'Escríbele por WhatsApp (se envía esta información para que lo arregle antes) o llámale.'),

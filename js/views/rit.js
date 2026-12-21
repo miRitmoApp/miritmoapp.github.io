@@ -8,6 +8,7 @@ import { toast } from '../ui/toast.js';
 import { createRit } from '../ui/rit.js';
 import { key, todayKey, addDays, relDay, hhmm } from '../core/dates.js';
 import { parseEvent, parseTask } from '../services/nlp.js';
+import { quote } from '../core/i18n.js';
 import { speechSupported, listen } from '../services/speech.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Events from '../domain/events.js';
@@ -66,7 +67,7 @@ export function openRit() {
     rit.set('listen'); mic.classList.add('is-listening');
     say('Te escucho…'); heard.dataset.empty = 'true'; heard.textContent = '';
     rec = listen({
-      onText: (t) => { heard.dataset.empty = 'false'; heard.textContent = `«${t}»`; },
+      onText: (t) => { heard.dataset.empty = 'false'; heard.textContent = quote(t); },
       onEnd: (t, aborted) => {
         rec = null; mic.classList.remove('is-listening');
         if (aborted) { rit.set('idle'); return; }
@@ -81,7 +82,7 @@ export function openRit() {
   function understand(text) {
     text = String(text || '').trim();
     if (!text) return;
-    heard.dataset.empty = 'false'; heard.textContent = `«${text}»`;
+    heard.dataset.empty = 'false'; heard.textContent = quote(text);
     rit.set('think');
     setTimeout(() => {
       const ev = parseEvent(text), task = parseTask(text);

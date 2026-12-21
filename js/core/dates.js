@@ -1,4 +1,6 @@
-// Utilidades de fechas en español. Las fechas "de calendario" se guardan como 'AAAA-MM-DD' (sin zona horaria).
+// Utilidades de fechas (en el idioma elegido; el español es el de siempre).
+import { lang, locale } from './i18n.js';
+// Las fechas "de calendario" se guardan como 'AAAA-MM-DD' (sin zona horaria).
 const pad = (n) => String(n).padStart(2, '0');
 
 export const key = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -15,7 +17,8 @@ export const diffDays = (a, b) => Math.round((startOfDay(b) - startOfDay(a)) / 8
 export const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const fmt = (opts) => new Intl.DateTimeFormat('es-ES', opts);
+const ES = lang() === 'es';
+const fmt = (opts) => new Intl.DateTimeFormat(locale(), opts);
 const F = {
   long: fmt({ weekday: 'long', day: 'numeric', month: 'long' }),
   dayMonth: fmt({ day: 'numeric', month: 'long' }),
@@ -28,12 +31,14 @@ const F = {
 
 export const longDate = (d) => cap(F.long.format(d));
 export const dayMonth = (d) => F.dayMonth.format(d);
-export const dayShortMonth = (d) => F.dayShortMonth.format(d).replace('.', '');
+export const dayShortMonth = (d) => (ES ? F.dayShortMonth.format(d).replace('.', '') : F.dayShortMonth.format(d));
 export const weekdayName = (d) => cap(F.weekday.format(d));
 export const monthName = (d) => cap(F.month.format(d));
-export const monthYear = (d) => cap(F.monthYear.format(d)).replace(' de ', ' ');
-export const DOW_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-export const DOW_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+export const monthYear = (d) => (ES ? cap(F.monthYear.format(d)).replace(' de ', ' ') : cap(F.monthYear.format(d)));
+const DOW = { es: 'LMXJVSD', en: 'MTWTFSS', fr: 'LMMJVSD', pt: 'STQQSSD', it: 'LMMGVSD', de: 'MDMDFSS' };
+export const DOW_SHORT = [...(DOW[lang()] || DOW.es)];
+export const DOW_NAMES = ES ? ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+  : [...Array(7)].map((_, i) => F.weekday.format(new Date(2024, 0, 1 + i)));
 
 /** "Hoy", "Mañana", "Ayer", "Jueves", "Jueves 8 ene" */
 export function relDay(d, { withDate = false } = {}) {

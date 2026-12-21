@@ -1,6 +1,7 @@
 // Modo niños: misiones con estrellas para ordenar el cuarto y ayudar en casa.
 // El niño solo puede marcar misiones. Todo lo demás está en la zona de padres (se abre manteniendo pulsado).
 import { h, haptic, fill } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { get, subscribe } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { segmented } from '../ui/widgets.js';
@@ -67,7 +68,7 @@ async function guard(action, why) {
 }
 
 /* ---------- Recuperación por correo ---------- */
-const mailLink = (email, code) => `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent('Ritmo · Código de recuperación del modo niños')}&body=${encodeURIComponent(`Tu código de recuperación es:\n\n${code}\n\nSi olvidas el código de padres, pulsa «¿Lo has olvidado?» en el modo niños de Ritmo y escribe este código para poner uno nuevo.\n\nGuarda este correo y no se lo enseñes al niño.`)}`;
+const mailLink = (email, code) => `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(t('Ritmo · Código de recuperación del modo niños'))}&body=${encodeURIComponent([t('Tu código de recuperación es:'), code, t('Si olvidas el código de padres, pulsa «¿Lo has olvidado?» en el modo niños de Ritmo y escribe este código para poner uno nuevo.'), t('Guarda este correo y no se lo enseñes al niño.')].join('\n\n'))}`;
 const maskEmail = (e) => { const [u, d] = String(e).split('@'); return d ? `${u.slice(0, 2)}${'•'.repeat(Math.max(1, Math.min(6, u.length - 2)))}@${d}` : ''; };
 
 /** Pide el correo de los padres, crea un código de recuperación y lo manda a su correo. */

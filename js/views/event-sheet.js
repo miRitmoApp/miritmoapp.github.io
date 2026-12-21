@@ -1,5 +1,6 @@
 // Hojas para crear/editar eventos y para dictar un plan por voz.
 import { h, haptic, fill, clear } from '../core/dom.js';
+import { locale } from '../core/i18n.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { icon } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
@@ -181,7 +182,7 @@ export function openDictation() {
   function summaryCard(p) {
     const when = p.allDay ? `${relDay(p.start, { withDate: true })} · Todo el día` : `${relDay(p.start, { withDate: true })} · ${hhmm(p.start)} – ${hhmm(p.end)}`;
     return h('div', { class: 'dict-card' },
-      h('div', { class: 'dict-card-date' }, h('span', null, p.start.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')), h('b', null, p.start.getDate())),
+      h('div', { class: 'dict-card-date' }, h('span', null, p.start.toLocaleDateString(locale(), { month: 'short' }).replace('.', '')), h('b', null, p.start.getDate())),
       h('div', { class: 'row-main' },
         h('div', { class: 'row-title wrap' }, p.title || 'Sin título'),
         h('div', { class: 'row-sub' }, icon(p.allDay ? 'calendar' : 'clock'), h('span', null, when)),

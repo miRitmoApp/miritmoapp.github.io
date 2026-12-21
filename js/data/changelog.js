@@ -2,6 +2,12 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.6.0', date: '2026-12-21', title: 'Ritmo habla tu idioma',
+    items: [
+      { emoji: '🌍', title: 'Seis idiomas', text: 'En Ajustes › Idioma puedes poner Ritmo en español, inglés, francés, portugués, italiano o alemán. Todo cambia: textos, fechas, euros y el dictado.' },
+    ],
+  },
+  {
     version: '2.5.2', date: '2026-12-21', title: 'Apple Pay, paso a paso',
     items: [
       { emoji: '👣', title: 'Guía con dibujos', text: 'Configurar Apple Pay automático ahora va pantalla a pantalla, con un dibujo de lo que verás en Atajos y el sitio exacto que tienes que tocar. Si te vas a Atajos y vuelves, sigue donde lo dejaste.' },
