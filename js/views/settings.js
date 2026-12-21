@@ -371,7 +371,7 @@ function openShortcutsHelp() {
 }
 
 /* Correo de ayuda de Ritmo (en Información del teléfono). Si cambia, cámbialo también en privacy.html y terminos.html. */
-const HELP_EMAIL = 'miritmoapp@gmail.com';
+const HELP_EMAIL = 'ayuda.miritmoapp@gmail.com';
 
 /* ---------- Información del teléfono (para averiguar fallos, como datos que se borran) ---------- */
 async function openDeviceInfo() {
