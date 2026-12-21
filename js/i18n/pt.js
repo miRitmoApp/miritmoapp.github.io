@@ -1575,7 +1575,7 @@ export default {
   "Buenas noches, {}": "Boa noite, {}",
   "{n} de {n} tareas esta semana": "{n} de {n} tarefas esta semana",
   "{n} de {n} hechas": "{n} de {n} feitas",
-  "Ritmo habla tu idioma": "O Ritmo fala a sua língua",
+  "Ritmo habla tu idioma": "O Ritmo fala a tua língua",
   "Seis idiomas": "Seis idiomas",
-  "En Ajustes › Idioma puedes poner Ritmo en español, inglés, francés, portugués, italiano o alemán. Todo cambia: textos, fechas, euros y el dictado.": "Em Definições › Idioma pode pôr o Ritmo em espanhol, inglês, francês, português, italiano ou alemão. Tudo muda: textos, datas, euros e o ditado.",
+  "En Ajustes › Idioma puedes poner Ritmo en español, inglés, francés, portugués, italiano o alemán. Todo cambia: textos, fechas, euros y el dictado.": "Em Definições › Idioma podes pôr o Ritmo em espanhol, inglês, francês, português, italiano ou alemão. Tudo muda: textos, datas, euros e o ditado.",
 };
