@@ -36,51 +36,47 @@ export function announcePayments(list, go) {
   toast(msg, { action: 'Ver', onAction: () => go && go('money') });
 }
 
-/** Guía paso a paso para crear la automatización en Atajos. */
+/** Hoja de Apple Pay: qué es, botón a la guía paso a paso y activar. */
 export function openPayGuide() {
   const google = G.isConfigured() && G.wasConnected();
-  const calName = h('b', null, 'tu calendario de Google');
-  if (google) G.listCalendars().then((cs) => { const id = get().settings.calendarId || 'primary'; const c = cs.find((x) => (id === 'primary' ? x.primary : x.id === id)); if (c) calName.textContent = `«${c.name}»`; }).catch(() => {});
-  const b = (t) => h('b', null, t);
-  const step = (n, text, extra) => h('li', { class: 'nh-step' }, h('span', { class: 'nh-n num' }, String(n)), h('div', { class: 'nh-main' }, h('div', { class: 'nh-text' }, ...text), extra || null));
-  const copyBtn = h('button', { class: 'chip pay-copy', onclick: async () => {
-    try { await navigator.clipboard.writeText('Pago Ritmo · '); haptic(10); toast('Copiado: «Pago Ritmo · »', { ico: 'check' }); } catch (e) { toast('Escríbelo tal cual: Pago Ritmo ·'); }
-  } }, icon('copy'), 'Copiar «Pago Ritmo · »');
-  // Cómo queda el evento en Atajos, dibujado
-  const mock = h('div', { class: 'pay-mock', 'aria-hidden': 'true' },
-    h('div', { class: 'pay-mock-head' }, h('span', { class: 'pay-mock-app' }, '📅'), 'Añadir nuevo evento'),
-    h('div', { class: 'pay-mock-row' }, h('span', null, 'Título'), h('span', { class: 'pay-mock-val' }, 'Pago Ritmo · ', h('i', null, 'Importe'), ' · ', h('i', null, 'Comercio'))),
-    h('div', { class: 'pay-mock-row' }, h('span', null, 'Calendario'), h('span', { class: 'pay-mock-val' }, 'el de Ritmo')),
-    h('div', { class: 'pay-mock-row' }, h('span', null, 'Empieza / Acaba'), h('span', { class: 'pay-mock-val' }, 'Ahora')));
-  const trigger = h('div', { class: 'pay-mock', 'aria-hidden': 'true' },
-    h('div', { class: 'pay-mock-head' }, h('span', { class: 'pay-mock-app' }, '💳'), 'Cuando pague con… (Transacción)'),
-    h('div', { class: 'pay-mock-row' }, h('span', null, 'Tarjetas'), h('span', { class: 'pay-mock-val' }, 'las tuyas')),
-    h('div', { class: 'pay-mock-row' }, h('span', null, 'Ejecutar'), h('span', { class: 'pay-mock-val' }, h('i', null, 'Inmediatamente'))));
-
+  let calLabel = 'tu calendario de Google (tu Gmail)';
+  if (google) G.listCalendars().then((cs) => { const id = get().settings.calendarId || 'primary'; const c = cs.find((x) => (id === 'primary' ? x.primary : x.id === id)); if (c) calLabel = `«${c.name}»`; }).catch(() => {});
   const on = P.payOn();
-  const actBtn = h('button', { class: 'btn btn-primary btn-block', onclick: async () => {
-    if (!google) { s.close(); setTimeout(() => import('./settings.js').then((m) => m.openSettings('google')), 320); return; }
-    if (!on) { P.setPayOn(true); haptic(14); toast('¡Activado! Tu próximo pago con Apple Pay aparecerá aquí', { ico: 'check' }); }
+  const started = +localStorage.getItem('ritmo.payStep') > 0;
+
+  async function activate() {
+    if (!google) { setTimeout(() => import('./settings.js').then((m) => m.openSettings('google')), 320); return; }
+    if (!P.payOn()) { P.setPayOn(true); haptic(14); toast('¡Activado! Tu próximo pago con Apple Pay aparecerá en Gastos', { ico: 'check' }); }
+    const got = await P.syncPayments();
+    if (got.length) announcePayments(got);
+  }
+  const openSteps = () => { haptic(); import('./pay-steps.js').then((m) => m.openPaySteps({ calName: () => h('b', null, calLabel), activated: on, onActivate: () => { s.close(); activate(); } })); };
+
+  const actBtn = h('button', { class: `btn btn-block ${on ? 'btn-primary' : 'btn-secondary'}`, onclick: async () => {
+    if (!google) { s.close(); activate(); return; }
+    if (!on) { s.close(); activate(); return; }
     actBtn.disabled = true; actBtn.textContent = 'Buscando pagos…';
     const got = await P.syncPayments();
     actBtn.disabled = false; actBtn.textContent = 'Buscar pagos ahora';
-    if (got.length) { announcePayments(got); s.close(); } else if (on) toast('No hay pagos nuevos. Paga algo con Apple Pay y vuelve a mirar');
+    if (got.length) { announcePayments(got); s.close(); } else toast('No hay pagos nuevos. Paga algo con Apple Pay y vuelve a mirar');
   } }, !google ? 'Primero, conecta Google Calendar' : on ? 'Buscar pagos ahora' : 'Ya lo he creado: activar');
   const offBtn = on ? h('button', { class: 'btn btn-ghost btn-block', onclick: () => { P.setPayOn(false); haptic(); toast('Apple Pay automático desactivado'); s.close(); } }, 'Desactivar') : null;
 
   const s = openSheet({ title: 'Apple Pay automático', body: h('div', { class: 'notif-help pay-guide' },
     h('div', { class: 'nh-hero' },
       h('div', { class: 'pay-hero-ico', 'aria-hidden': 'true' }, h('span', null, '💳'), h('span', { class: 'pay-hero-arrow' }, '→'), h('span', null, '📊')),
-      h('div', { class: 'nh-hero-t' }, 'Pagas y se apunta solo'),
-      h('p', { class: 'nh-hero-s' }, 'Cada vez que pagas con Apple Pay, tu teléfono avisa a Ritmo y el gasto aparece en Gastos con su importe, el comercio y una categoría. Se prepara una vez, en 2 minutos.')),
-    !google ? h('div', { class: 'pay-warn' }, icon('google'), h('span', null, 'Hace falta tener Google Calendar conectado en Ritmo: el pago viaja por ahí.')) : null,
-    h('ol', { class: 'nh-steps' },
-      step(1, ['Comprueba que tu cuenta de Google está en el calendario del teléfono: ', b('Ajustes › Apps › Calendario › Cuentas'), '. Si no está, añádela.']),
-      step(2, ['Abre la app ', b('Atajos'), ', ve a ', b('Automatización'), ' y toca ', b('+'), '.']),
-      step(3, ['Elige ', b('Transacción'), '. Marca tus tarjetas, deja «Cualquier comercio» y elige ', b('Ejecutar inmediatamente'), '. Toca ', b('Siguiente'), '.'], trigger),
-      step(4, ['Toca ', b('Nueva automatización en blanco'), ' › ', b('Añadir acción'), ' y busca ', b('Añadir nuevo evento'), '.']),
-      step(5, ['En el título escribe ', b('Pago Ritmo · '), ' y después toca las variables ', b('Importe'), ' y ', b('Comercio'), ' (separadas por « · »). Calendario: ', calName, '. Quita los avisos.'], h('div', null, copyBtn, mock)),
-      step(6, ['Toca ', b('OK'), '. ¡Listo! Paga algo con Apple Pay y abre Ritmo: lo verás en Gastos.'])),
+      h('div', { class: 'nh-hero-t' }, on ? 'Ya está funcionando' : 'Pagas y se apunta solo'),
+      h('p', { class: 'nh-hero-s' }, on ? 'Cada pago con Apple Pay aparece en Gastos al abrir Ritmo, con su importe, el comercio y una categoría.' : 'Cada vez que pagas con Apple Pay, el gasto aparece en Gastos con su importe y el comercio. Se prepara una sola vez en la app Atajos.')),
+    !google ? h('div', { class: 'pay-warn' }, icon('google'), h('span', null, 'Primero conecta Google Calendar en Ritmo: el pago viaja por ahí.')) : null,
+    h('div', { class: 'pay-flow', 'aria-hidden': 'true' },
+      h('div', null, h('b', null, '💳'), 'Pagas con el móvil'), h('i', null, '→'),
+      h('div', null, h('b', null, '📅'), 'Atajos lo apunta en tu calendario'), h('i', null, '→'),
+      h('div', null, h('b', null, '📊'), 'Ritmo lo pasa a Gastos')),
+    h('button', { class: 'pay-start', onclick: openSteps },
+      h('span', { class: 'pay-start-n', 'aria-hidden': 'true' }, '👣'),
+      h('span', null, h('div', { class: 'pay-start-t' }, on ? 'Ver la guía otra vez' : started ? 'Seguir la guía' : 'Configurar paso a paso'),
+        h('div', { class: 'pay-start-s' }, started && !on ? 'Seguimos donde lo dejaste' : '12 pasos con dibujos · unos 3 minutos')),
+      icon('right')),
     h('div', { class: 'pay-notes' },
       h('div', null, icon('check'), h('span', null, 'Ritmo borra ese evento auxiliar del calendario en cuanto apunta el gasto: tu agenda no se llena de pagos.')),
       h('div', null, icon('lock'), h('span', null, 'No pasa por ningún servidor: va de tu teléfono a tu Google Calendar y de ahí a Ritmo.')),
