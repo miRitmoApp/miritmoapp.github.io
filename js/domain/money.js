@@ -54,6 +54,7 @@ export function saveExpense(data) {
 }
 export function removeExpense(id) {
   const idx = get().expenses.findIndex((x) => x.id === id); const snap = get().expenses[idx];
+  if (idx < 0) return () => {}; // ya no existe: no se borra otro por error
   update((s) => s.expenses.splice(idx, 1));
   return () => update((s) => s.expenses.splice(idx, 0, snap));
 }
@@ -68,6 +69,7 @@ export function saveSub(data) {
 }
 export function removeSub(id) {
   const idx = get().subs.findIndex((x) => x.id === id); const snap = get().subs[idx];
+  if (idx < 0) return { snap: null, undo: () => {} };
   update((s) => s.subs.splice(idx, 1));
   return { snap, undo: () => update((s) => s.subs.splice(idx, 0, snap)) };
 }

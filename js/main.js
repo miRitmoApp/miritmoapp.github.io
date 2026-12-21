@@ -1,6 +1,6 @@
 // Punto de entrada: pestañas, navegación entre secciones, tema y modo app.
 import { h, clear, haptic } from './core/dom.js';
-import { get, subscribe, isFirstRun, recoverIfLost } from './core/store.js';
+import { get, update, subscribe, isFirstRun, recoverIfLost } from './core/store.js';
 import { icon } from './ui/icons.js';
 import { closeTopSheet } from './ui/sheet.js';
 import { prune } from './domain/tasks.js';
@@ -18,7 +18,8 @@ import { initNews } from './views/news.js';
 import { stopTour, skipTour } from './ui/tour.js';
 import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
 import { announceCheckIn } from './views/streak.js';
-import { syncPayments } from './domain/pay.js';
+import { syncPayments, recategorizeOthers } from './domain/pay.js';
+const RECAT = '2.7.0';
 import { announcePayments } from './views/pay.js';
 
 // Las secciones grandes (Habitación y modo niños) se cargan la primera vez que se abren: así Ritmo arranca antes.
@@ -144,6 +145,8 @@ function background(delay = 2500) {
     await Events.flushQueue().then((n) => n && toast(n === 1 ? 'Evento subido a Google Calendar' : `${n} eventos subidos a Google Calendar`, { ico: 'check' })).catch(() => {});
     // Pagos de Apple Pay que han llegado por el calendario (si está activado)
     await syncPayments().then((got) => announcePayments(got, ctx.go)).catch(() => {});
+    // Una vez por versión: los pagos que se quedaron en «Otros» se vuelven a mirar con las reglas nuevas
+    if (get().settings.recatAt !== RECAT) { try { const n = recategorizeOthers(); update((s) => { s.settings.recatAt = RECAT; }, { silent: true }); if (n) toast(n === 1 ? '1 pago de Apple Pay ya tiene su categoría' : `${n} pagos de Apple Pay ya tienen su categoría`, { ico: 'sparkle' }); } catch (e) {} }
     await Events.prefetch().catch(() => {});
     await Backup.autoBackup().catch(() => {});
   }, delay);

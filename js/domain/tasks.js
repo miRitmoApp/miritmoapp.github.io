@@ -61,6 +61,7 @@ export function save(data) {
 
 export function remove(id) {
   const s = get(); const idx = s.tasks.findIndex((x) => x.id === id);
+  if (idx < 0) return () => {}; // ya no existe (p. ej. doble toque): no se borra otra por error
   const snapshot = s.tasks[idx];
   update((st) => { st.tasks.splice(idx, 1); });
   return () => update((st) => { st.tasks.splice(Math.min(idx, st.tasks.length), 0, snapshot); });

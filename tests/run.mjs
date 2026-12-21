@@ -1,0 +1,158 @@
+// Pruebas automáticas de Ritmo (sin instalar nada): `node tests/run.mjs`
+// Comprueban lo que no se ve a simple vista: que Rit entiende las frases en los 6 idiomas, que los pagos de
+// Apple Pay caen en su categoría, que el dictado lee bien fechas y horas, y que los 5 diccionarios de idiomas
+// están completos (la regla de Ritmo: todo lo nuevo, traducido a todos los idiomas).
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
+
+const ROOT = new URL('../', import.meta.url);
+const PART = process.env.RITMO_TEST_PART;
+
+// Lo mínimo del navegador que usan los módulos al cargarse
+const mem = new Map();
+globalThis.localStorage = { getItem: (k) => (k === 'ritmo:lang' ? process.env.RITMO_LANG || 'es' : mem.get(k) ?? null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+globalThis.window = { addEventListener() {} };
+if (!globalThis.navigator) Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true });
+
+let fails = 0, passes = 0;
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function check(name, got, want) {
+  const ok = typeof want === 'function' ? want(got) : eq(got, want);
+  if (ok) passes++; else { fails++; console.log(`✗ ${name}\n    obtenido: ${JSON.stringify(got)}\n    esperado: ${typeof want === 'function' ? want.toString() : JSON.stringify(want)}`); }
+}
+const imp = (p) => import(new URL(p, ROOT).href);
+
+if (!PART) {
+  /* ---------- Rit: gastos y preguntas (services/intent.js) ---------- */
+  const { readIntent } = await imp('js/services/intent.js');
+  const cats = ['comida', 'transporte', 'ocio', 'compras', 'casa', 'salud', 'regalos', 'otros'].map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) }));
+  const now = new Date(2026, 11, 21, 18, 0); // lunes
+  const R = (lang, text) => readIntent(text, { lang, now, categories: cats });
+  const exp = (lang, text, amount, categoryId, note) => {
+    const r = R(lang, text);
+    check(`[${lang}] gasto «${text}»`, r && [r.kind, r.amount, r.categoryId, r.note], ['expense', amount, categoryId, note]);
+  };
+  const kind = (lang, text, k, extra = {}) => {
+    const r = R(lang, text);
+    check(`[${lang}] «${text}» es ${k}`, r && { kind: r.kind, ...Object.fromEntries(Object.keys(extra).map((x) => [x, x === 'from' ? r.from.getDate() : r[x]])) }, { kind: k, ...extra });
+  };
+  const none = (lang, text) => check(`[${lang}] «${text}» no es gasto ni pregunta`, R(lang, text), null);
+
+  exp('es', '15 euros en transporte', 15, 'transporte', '');
+  exp('es', 'he gastado 12 en la cena con Laura', 12, 'comida', 'Cena con Laura');
+  exp('es', '12€ cena', 12, 'comida', 'Cena');
+  exp('es', 'gasto de 8,50 en el metro', 8.5, 'transporte', 'Metro');
+  exp('es', 'he pagado 20 pavos de gasolina', 20, 'transporte', 'Gasolina');
+  exp('es', 'ayer gasté 30 euros en la bolera', 30, 'ocio', 'Bolera');
+  check('[es] «ayer» pone el gasto ayer', R('es', 'ayer gasté 30 euros en la bolera').date.getDate(), 20);
+  exp('en', 'I spent 12 euros on lunch', 12, 'comida', 'Lunch');
+  exp('en', '15 € on transport', 15, 'transporte', '');
+  exp('fr', "j'ai dépensé 12 euros au restaurant", 12, 'comida', 'Restaurant');
+  exp('pt', 'gastei 12 euros no jantar', 12, 'comida', 'Jantar');
+  exp('pt', '15 € em transporte', 15, 'transporte', '');
+  exp('it', 'ho speso 12 euro al ristorante', 12, 'comida', 'Ristorante');
+  exp('de', 'ich habe 12 Euro für Abendessen ausgegeben', 12, 'comida', 'Abendessen');
+  exp('de', '15 € für Benzin', 15, 'transporte', 'Benzin');
+
+  kind('es', '¿qué tengo mañana?', 'agenda', { label: 'tomorrow', days: 1, from: 22 });
+  kind('es', 'oye, ¿qué tengo el viernes?', 'agenda', { days: 1, from: 25 });
+  kind('es', 'qué me queda esta semana', 'agenda', { label: 'week', days: 7 });
+  kind('es', 'qué tengo la semana que viene', 'agenda', { label: 'nextWeek', from: 28 });
+  kind('es', 'qué tengo este fin de semana', 'agenda', { label: 'weekend', from: 26, days: 2 });
+  kind('es', 'cuánto he gastado este mes', 'spent', { period: 'month', categoryId: null });
+  kind('es', 'cuánto he gastado en comida', 'spent', { categoryId: 'comida' });
+  kind('es', 'cuánto llevo gastado esta semana', 'spent', { period: 'week' });
+  kind('es', 'cómo voy esta semana', 'how', { period: 'week' });
+  kind('es', 'dame un resumen del mes', 'how', { period: 'month' });
+  kind('en', 'what do I have tomorrow', 'agenda', { label: 'tomorrow' });
+  kind('en', 'how much money have I spent today', 'spent', { period: 'today' });
+  kind('en', 'how am I doing this week', 'how');
+  kind('fr', "qu'est-ce que j'ai demain", 'agenda', { label: 'tomorrow' });
+  kind('fr', 'combien j’ai dépensé ce mois', 'spent', { period: 'month' });
+  kind('pt', 'o que tenho amanhã', 'agenda', { label: 'tomorrow' });
+  kind('pt', 'quanto gastei este mês', 'spent');
+  kind('it', 'cosa ho domani', 'agenda', { label: 'tomorrow' });
+  kind('it', 'quanto ho speso questo mese', 'spent');
+  kind('de', 'was habe ich morgen', 'agenda', { label: 'tomorrow' });
+  kind('de', 'wie viel habe ich diesen Monat ausgegeben', 'spent');
+  kind('de', 'wie läuft meine Woche', 'how');
+
+  none('es', 'mañana comprar pan');
+  none('es', 'el jueves dentista a las 5');
+  none('es', 'comprar entradas de 30 euros el viernes');
+  none('es', 'pagar 50 euros de luz mañana');
+  none('es', 'comprar los pendientes de Ana');
+  none('en', 'buy bread tomorrow');
+  none('de', 'morgen Brot kaufen');
+
+  /* ---------- Apple Pay: importe, comercio y categoría (domain/pay.js) ---------- */
+  const P = await imp('js/domain/pay.js');
+  const S = await imp('js/core/store.js');
+  check('pago «Pago Ritmo · 1.234,50 € · Mercadona»', P.parsePay('Pago Ritmo · 1.234,50 € · Mercadona'), { amount: 1234.5, merchant: 'Mercadona' });
+  check('pago con guiones', P.parsePay('Pago Ritmo - 4,50 € - TGB Gran Vía'), { amount: 4.5, merchant: 'TGB Gran Vía' });
+  const cat = { 'BOLERA OCIO CENTER S.L.': 'ocio', 'RESTAURANTE LA TAGLIATELLA': 'comida', 'Bowling Palace': 'ocio', 'Rest. Casa Pepe': 'comida', 'ESTACION DE SERVICIO': 'transporte', 'Farmacia Lda Garcia': 'salud', 'Mercadona': 'comida', 'Cafetería Luna': 'comida', 'ZARA': 'compras', 'Casa Lucio': 'otros', 'Floristería Rosa': 'regalos' };
+  for (const [m, c] of Object.entries(cat)) check(`categoría de «${m}»`, P.guessCategory(m), c);
+  check('comercio en limpio', P.merchantKey('BOLERA OCIO CENTER S.L. 1234'), 'bolera ocio center');
+  // Aprender: cambias Casa Lucio a Comida y los pagos de allí que estaban en Otros se corrigen
+  S.update((s) => { s.expenses = [{ id: 'a', amount: 30, categoryId: 'otros', note: 'CASA LUCIO S.L.', date: '2026-12-20', createdAt: '', source: 'applepay' }, { id: 'b', amount: 5, categoryId: 'otros', note: 'Otro sitio', date: '2026-12-20', createdAt: '', source: 'applepay' }]; });
+  check('aprende el comercio y corrige los pagos de allí', P.learnMerchant('Casa Lucio', 'comida'), 1);
+  check('lo aprendido manda en los pagos nuevos', P.guessCategory('Casa Lucio'), 'comida');
+  check('los demás pagos no se tocan', S.get().expenses.find((e) => e.id === 'b').categoryId, 'otros');
+
+  /* ---------- Borrar algo que ya no existe no borra otra cosa ---------- */
+  const T = await imp('js/domain/tasks.js');
+  S.update((s) => { s.tasks = [{ id: 'x', title: 'A', repeat: { type: 'none', days: [] }, createdAt: '' }]; });
+  T.remove('no-existe');
+  check('borrar una tarea que no existe', S.get().tasks.length, 1);
+
+  /* ---------- Dictado en español (services/nlp.js) ---------- */
+  const N = await imp('js/services/nlp.js');
+  const ev = N.parseEvent('el jueves dentista a las 5', now);
+  check('evento: día y hora', [ev.start.getDate(), ev.start.getHours(), ev.allDay], [24, 17, false]);
+  check('evento: título', ev.title.toLowerCase(), (x) => x.includes('dentista'));
+  const tk = N.parseTask('todos los lunes y jueves sacar la basura', now);
+  check('tarea que se repite', [tk.repeat, tk.days], ['custom', [1, 4]]);
+
+  /* ---------- Tu mes (domain/month.js) ---------- */
+  const M = await imp('js/domain/month.js');
+  check('los 3 primeros días se enseña el mes anterior', M.featured(new Date(2027, 0, 2)), { y: 2026, m: 11, closed: true });
+  check('después, el mes en curso', M.featured(new Date(2026, 11, 21)), { y: 2026, m: 11, closed: false });
+  const st = M.stats(2026, 11, now);
+  check('tu mes: gastado', st.money.spent, 35);
+
+  /* ---------- Los diccionarios de idiomas ---------- */
+  const dir = fileURLToPath(new URL('js/i18n/', ROOT));
+  const dicts = {};
+  for (const f of readdirSync(dir)) dicts[f.replace('.js', '')] = (await imp(`js/i18n/${f}`)).default;
+  const langs = Object.keys(dicts);
+  check('hay 5 idiomas además del español', langs.sort(), ['de', 'en', 'fr', 'it', 'pt']);
+  const all = new Set(langs.flatMap((l) => Object.keys(dicts[l])));
+  for (const l of langs) {
+    const missing = [...all].filter((k) => !(k in dicts[l]));
+    check(`[${l}] tiene todas las frases`, missing.slice(0, 5), []);
+    const holes = Object.entries(dicts[l]).filter(([k, v]) => (k.match(/\{n?\}/g) || []).length !== (v.match(/\{\d?n?\}/g) || []).length).map(([k]) => k);
+    check(`[${l}] huecos {n} y {} bien puestos`, holes.slice(0, 5), []);
+    const empty = Object.entries(dicts[l]).filter(([, v]) => !String(v).trim()).map(([k]) => k);
+    check(`[${l}] sin traducciones vacías`, empty.slice(0, 5), []);
+  }
+
+  // La traducción en pantalla, en otro proceso con la app en inglés
+  const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, RITMO_TEST_PART: 'i18n', RITMO_LANG: 'en' }, encoding: 'utf8' });
+  process.stdout.write(r.stdout); process.stderr.write(r.stderr);
+  const m = /i18n:(\d+):(\d+)/.exec(r.stdout); if (m) { passes += +m[1]; fails += +m[2]; } else fails++;
+
+  console.log(fails ? `\n${fails} fallos, ${passes} bien` : `\nTodo bien: ${passes} pruebas`);
+  process.exit(fails ? 1 : 0);
+} else {
+  globalThis.document = { documentElement: {}, body: {}, createTreeWalker: () => ({ nextNode: () => null }) };
+  globalThis.MutationObserver = class { observe() {} };
+  const I = await imp('js/core/i18n.js');
+  await I.initI18n();
+  check('[en] frase fija', I.t('Ajustes'), 'Settings');
+  check('[en] con número', I.t('Te quedan 3 tareas'), (x) => /3/.test(x) && !/quedan/.test(x));
+  check('[en] Rit: agenda', I.t('Mañana: 2 cosas por hacer'), (x) => /Tomorrow/.test(x) && /2/.test(x));
+  check('[en] Rit: gasto', I.t('¡Apuntado! 12,00 € en Comida'), (x) => /Food/.test(x) && !/Apuntado/.test(x));
+  check('[en] Tu mes', I.t('Tu mes'), (x) => x !== 'Tu mes');
+  console.log(`i18n:${passes}:${fails}`);
+}

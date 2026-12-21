@@ -21,6 +21,8 @@ import * as Backup from '../services/backup.js';
 import { toast } from '../ui/toast.js';
 import { ritCard } from './rit.js';
 import { nightCard } from './night-card.js';
+import { monthCard } from './month.js';
+import { homeLayout, openHomeEditor } from './home-edit.js';
 import { isMobile, isInstalled, isInAppBrowser, isIOS, isAndroid } from '../core/device.js';
 import { openSheet } from '../ui/sheet.js';
 
@@ -49,31 +51,40 @@ export default {
             h('button', { class: 'icon-btn filled', 'aria-label': 'Ajustes', onclick: () => openSettings() }, icon('gear')))),
         h('h1', { class: 'h1' }, `${greeting(now)}${name}`)),
 
-      // Progreso del día: el anillo de Ritmo
-      h('button', { class: 'card hero tappable', onclick: () => ctx.go('tasks') },
-        ring(total ? done / total : 0, { size: 84, stroke: 8, label: h('span', { class: 'hero-pct num' }, total ? `${Math.round((done / total) * 100)}%` : '—') }),
-        h('div', { class: 'hero-text' },
-          h('div', { class: 'h2 num' }, total ? `${done} de ${total}` : 'Sin tareas'),
-          h('div', { class: 'muted caption' }, heroLine(done, total))),
-        icon('right', 'hero-chev')),
-
-      // De noche: repaso del día y plan de mañana
-      reviewCard(),
-      installCard(ctx),
-      newsCard(ctx),
-      backupCard(ctx),
-      // Rit, el asistente: le dictas y lo apunta donde toca
-      ritCard(),
-
-      agendaCard(ctx, now),
-      tasksCard(ctx, pending, total),
-      nightCard(ctx),
-      weekCard(),
-      roomCard(ctx),
-      kidsCard(ctx),
-      chargesCard(ctx));
+      ...homeCards(ctx, now, { day, done, total, pending }),
+      h('button', { class: 'link-btn home-edit-btn', onclick: () => { haptic(); openHomeEditor(); } }, icon('edit'), 'Personalizar Inicio'));
   },
 };
+
+/* Las tarjetas de Inicio en el orden que tú elijas (Ajustes › Personalizar Inicio). Los avisos que salen solos
+   (cierra tu día, instalar, novedades, copia) van justo debajo del progreso del día, o arriba si lo has ocultado. */
+function homeCards(ctx, now, { done, total, pending }) {
+  const make = {
+    // Progreso del día: el anillo de Ritmo
+    hero: () => h('button', { class: 'card hero tappable', onclick: () => ctx.go('tasks') },
+      ring(total ? done / total : 0, { size: 84, stroke: 8, label: h('span', { class: 'hero-pct num' }, total ? `${Math.round((done / total) * 100)}%` : '—') }),
+      h('div', { class: 'hero-text' },
+        h('div', { class: 'h2 num' }, total ? `${done} de ${total}` : 'Sin tareas'),
+        h('div', { class: 'muted caption' }, heroLine(done, total))),
+      icon('right', 'hero-chev')),
+    rit: () => ritCard(), // Rit, el asistente: le dictas y lo apunta donde toca
+    agenda: () => agendaCard(ctx, now),
+    tasks: () => tasksCard(ctx, pending, total),
+    night: () => nightCard(ctx),
+    week: () => weekCard(),
+    month: () => monthCard(),
+    room: () => roomCard(ctx),
+    kids: () => kidsCard(ctx),
+    charges: () => chargesCard(ctx),
+  };
+  const { order, hidden } = homeLayout();
+  const visible = order.filter((id) => !hidden.has(id));
+  const notices = [reviewCard(), installCard(ctx), newsCard(ctx), backupCard(ctx)];
+  const cards = visible.map((id) => { try { return make[id](); } catch (e) { console.error('Inicio', id, e); return null; } });
+  const at = visible[0] === 'hero' ? 1 : 0;
+  cards.splice(at, 0, ...notices);
+  return cards;
+}
 
 /* Si se usa desde el navegador y no instalada, Google se desconecta cada hora y los datos pueden perderse.
    Se avisa en Inicio con los pasos para instalarla. */

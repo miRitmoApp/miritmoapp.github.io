@@ -151,6 +151,7 @@ export async function remove(ev) {
     return null;
   }
   const idx = get().events.findIndex((x) => x.id === ev.id); const snap = get().events[idx];
+  if (idx < 0) return () => {}; // ya no existe: no se borra otro por error
   update((s) => s.events.splice(idx, 1));
   return () => update((s) => s.events.splice(idx, 0, snap));
 }

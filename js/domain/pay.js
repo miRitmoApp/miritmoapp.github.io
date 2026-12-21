@@ -30,20 +30,62 @@ export function parsePay(title) {
   return { amount, merchant };
 }
 
-// Categoría según el comercio (se puede cambiar luego tocando el gasto)
+// Categoría según el comercio. Primero lo que Ritmo ha aprendido de ti (si un día cambiaste «Bolera Ocio Center»
+// a Ocio, los siguientes pagos allí ya van a Ocio); si no, por el nombre: marcas conocidas y palabras típicas
+// (restaurante, bolera, farmacia…). Apple Pay solo le pasa a Atajos el importe y el nombre del comercio: ni la
+// ubicación ni la categoría de Wallet, así que esto es todo lo que se puede saber del pago.
 const RULES = [
-  ['comida', /mercadona|lidl|carrefour|\bdia\b|aldi|eroski|alcampo|consum|hipercor|supermerc|super\b|mcdonald|burger|kfc|telepizza|domino|pizza|starbucks|glovo|just ?eat|uber ?eats|deliveroo|restaur|\bbar\b|cafe|cafeter|panader|bakery|food|kebab|sushi|taco|tgb|vips|goiko|100 montaditos/i],
-  ['transporte', /renfe|metro|\bemt\b|\btmb\b|alsa|bus\b|cabify|uber(?! ?eats)|bolt|free ?now|taxi|gasolin|repsol|cepsa|\bbp\b|galp|shell|parking|aparcamiento|bicing|iryo|ouigo|ryanair|vueling|iberia|peaje/i],
-  ['ocio', /cine|yelmo|cinesa|netflix|spotify|steam|playstation|psn|xbox|nintendo|ticketmaster|entradas|bolera|museo|teatro|concierto|parque|disney|hbo|prime video|twitch|app store|google play/i],
-  ['salud', /farmacia|clinica|clínica|dentist|hospital|optica|óptica|fisio|gimnas|basic.?fit|mcfit|dir |holmes|sanitas|adeslas/i],
-  ['casa', /ikea|leroy|bricomart|bricor|iberdrola|endesa|naturgy|holaluz|vodafone|movistar|orange|digi|jysk|maisons du monde/i],
-  ['compras', /amazon|zara|primark|shein|h ?& ?m|pull ?& ?bear|bershka|stradivarius|mango|decathlon|corte ingl|mediamarkt|fnac|aliexpress|apple|vinted|wallapop|nike|adidas|foot ?locker|jd sports|sephora|druni|primor|tienda/i],
+  ['comida', /mercadona|lidl|carrefour|\bdia\b|aldi|eroski|alcampo|consum|hipercor|ahorramas|bonpreu|caprabo|gadis|froiz|covirán|coviran|spar\b|supercor|supermerc|super\b|hiper|mcdonald|burger|kfc|telepizza|domino|pizz|starbucks|glovo|just ?eat|uber ?eats|deliveroo|restaur|\brest\b|asador|\bbar\b|bares\b|tasca|taberna|cervece|meson|mesón|bocater|sandwich|heladeri|helados|churrer|pasteler|panader|horno\b|bakery|cafe|caffe|coffee|cafeter|food|kebab|doner|sushi|ramen|wok\b|poke|taco|tgb|vips|goiko|montaditos|foster|ginos|tagliatella|five guys|popeyes|subway|dunkin|granier|rodilla|tapas|sidrer|marisquer|brasa|grill|cocina|comida|pollos?\b|frutas|fruteria|carnicer|pescader|charcuter|alimenta|ultramarinos/i],
+  ['transporte', /renfe|metro|\bemt\b|\btmb\b|alsa|bus\b|cabify|uber(?! ?eats)|bolt|free ?now|taxi|gasolin|estaci[oó]n de servicio|repsol|cepsa|moeve|\bbp\b|galp|shell|petronor|ballenoil|plenoil|parking|aparcamiento|\bparq|bicing|iryo|ouigo|ryanair|vueling|iberia|peaje|autopista|telpark|empark/i],
+  ['ocio', /cine|yelmo|cinesa|kinepolis|ocine|netflix|spotify|steam|playstation|psn|xbox|nintendo|ticketmaster|entradas|bolera|bowling|bolos|karting|escape|laser|billar|recreativ|arcade|parque|zoo|acuario|aquarium|discoteca|disco\b|pub\b|club\b|sala\b|padel|pádel|piscina|golf|paintball|trampolin|jump|feria|museo|teatro|concierto|festival|disney|hbo|prime video|twitch|app store|google play|apple\.com\/bill|juguet|game|ocio|fun\b|park\b/i],
+  ['salud', /farmacia|parafarm|\bfarma|clinica|clínica|dentist|dental|hospital|optica|óptica|fisio|gimnas|basic.?fit|mcfit|\bgym|fitness|dir |holmes|sanitas|adeslas|veterinar|medic|médic|salud/i],
+  ['casa', /ikea|leroy|bricomart|bricor|bricodepot|ferreter|bazar|chino\b|iberdrola|endesa|naturgy|holaluz|repsol luz|vodafone|movistar|orange|digi|jysk|maisons du monde|tiger|action\b|normal\b|lavander|tintorer|hogar/i],
+  ['regalos', /regal|floris|flores|detalles|gift/i],
+  ['compras', /amazon|zara|primark|shein|h ?& ?m|pull ?& ?bear|bershka|stradivarius|mango|lefties|kiabi|decathlon|corte ingl|mediamarkt|fnac|worten|pccomponentes|aliexpress|temu|apple|vinted|wallapop|nike|adidas|foot ?locker|jd sports|sprinter|sephora|druni|primor|douglas|kiko|tienda|shop|store|outlet|moda|zapater|calzado|libreri|papeler/i],
 ];
-function guessCategory(merchant) {
+
+/** El comercio, en limpio, para recordar su categoría: «BOLERA OCIO CENTER S.L. 1234» → «bolera ocio center» */
+export function merchantKey(m) {
+  return String(m || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\b(s\.?\s?l\.?|s\.?\s?a\.?|s\.?\s?l\.?\s?u\.?|sl|sa|slu|ltd|inc|gmbh|sas|srl)\b\.?/g, ' ')
+    .replace(/[\d*#/\\.,:;·'"()\-–—_]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export function guessCategory(merchant) {
   const cats = get().categories.map((c) => c.id);
+  const learned = (get().settings.merchantCats || {})[merchantKey(merchant)];
+  if (learned && cats.includes(learned)) return learned;
   const hit = RULES.find(([, re]) => re.test(merchant || ''));
   const id = hit ? hit[0] : 'otros';
   return cats.includes(id) ? id : cats.includes('otros') ? 'otros' : cats[0];
+}
+
+/**
+ * Cuando cambias a mano la categoría de un pago de Apple Pay, Ritmo lo recuerda para ese comercio
+ * y corrige los demás pagos de ese mismo sitio que se habían quedado en «Otros». Devuelve cuántos ha corregido.
+ */
+export function learnMerchant(merchant, categoryId) {
+  const k = merchantKey(merchant);
+  if (!k || k === 'apple pay') return 0;
+  let fixed = 0;
+  update((s) => {
+    s.settings.merchantCats = { ...(s.settings.merchantCats || {}), [k]: categoryId };
+    // Que no crezca sin fin: se guardan los últimos 300 comercios
+    const keys = Object.keys(s.settings.merchantCats);
+    if (keys.length > 300) for (const old of keys.slice(0, keys.length - 300)) delete s.settings.merchantCats[old];
+    for (const e of s.expenses) if (e.source === 'applepay' && e.categoryId === 'otros' && merchantKey(e.note) === k && e.categoryId !== categoryId) { e.categoryId = categoryId; fixed++; }
+  });
+  return fixed;
+}
+
+/** Al actualizar: los pagos de Apple Pay que se quedaron en «Otros» se vuelven a mirar con las reglas nuevas. */
+export function recategorizeOthers() {
+  const list = get().expenses.filter((e) => e.source === 'applepay' && e.categoryId === 'otros' && !e.catByHand);
+  const changes = list.map((e) => [e.id, guessCategory(e.note)]).filter(([, c]) => c !== 'otros');
+  if (!changes.length) return 0;
+  const map = new Map(changes);
+  update((s) => s.expenses.forEach((e) => { if (map.has(e.id)) e.categoryId = map.get(e.id); }), { silent: true });
+  return changes.length;
 }
 
 let busy = false;

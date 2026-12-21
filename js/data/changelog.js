@@ -2,6 +2,16 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.7.0', date: '2026-12-21', title: 'Rit te contesta',
+    items: [
+      { emoji: '💬', title: 'Pregúntale a Rit', text: 'Dile «¿qué tengo mañana?», «¿cuánto he gastado este mes?» o «¿cómo voy esta semana?» y te lo enseña con tus datos.' },
+      { emoji: '💶', title: 'Gastos con la voz', text: 'Di «12 euros en la cena» y Rit lo apunta en Gastos con su categoría.' },
+      { emoji: '💳', title: 'Apple Pay pone la categoría', text: 'Restaurantes, boleras, gasolineras… los pagos ya caen en su sitio. Y si cambias uno, Ritmo aprende ese comercio para la próxima vez.' },
+      { emoji: '📅', title: 'Tu mes', text: 'Un resumen de cada mes: tareas hechas día a día, lo que has gastado comparado con el mes pasado y cómo has dormido.' },
+      { emoji: '🧩', title: 'Inicio a tu gusto', text: 'Oculta las tarjetas que no uses y cámbialas de orden. Lo tienes abajo del todo en Inicio: «Personalizar Inicio».' },
+    ],
+  },
+  {
     version: '2.6.0', date: '2026-12-21', title: 'Ritmo habla tu idioma',
     items: [
       { emoji: '🌍', title: 'Seis idiomas', text: 'En Ajustes › Idioma puedes poner Ritmo en español, inglés, francés, portugués, italiano o alemán. Todo cambia: textos, fechas, euros y el dictado.' },

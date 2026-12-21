@@ -1,14 +1,21 @@
 // Rit en Inicio: te saluda, resume tu día y apunta lo que le dictes.
 // Si lleva hora, va al calendario; si se repite o no tiene hora, va a tareas. Se puede cambiar antes de apuntar.
+// También apunta gastos («15 euros en transporte») y contesta preguntas sobre tus datos («¿qué tengo mañana?»,
+// «¿cuánto he gastado este mes?», «¿cómo voy esta semana?»). Todo con reglas (services/intent.js), sin IA de pago.
 import { h, haptic, fill } from '../core/dom.js';
 import { get } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { openSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { createRit } from '../ui/rit.js';
-import { key, todayKey, addDays, relDay, hhmm } from '../core/dates.js';
+import { key, todayKey, addDays, relDay, hhmm, fromKey, weekKey } from '../core/dates.js';
+import { money } from '../core/format.js';
 import { parseEvent, parseTask } from '../services/nlp.js';
-import { quote } from '../core/i18n.js';
+import { quote, lang } from '../core/i18n.js';
+import { readIntent } from '../services/intent.js';
+import { guessCategory as merchantCategory } from '../domain/pay.js';
+import * as Money from '../domain/money.js';
+import * as Streak from '../domain/streak.js';
 import { speechSupported, listen } from '../services/speech.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Events from '../domain/events.js';
@@ -54,7 +61,7 @@ export function openRit() {
     h('div', { class: 'rit-stage' }, rit.el, bubble),
     heard, result,
     h('div', { class: 'rit-input-row' }, input, mic),
-    h('div', { class: 'rit-examples small faint' }, 'Prueba: «el jueves dentista a las 5» · «todos los lunes sacar la basura» · «mañana comprar pan»'),
+    h('div', { class: 'rit-examples small faint' }, 'Prueba: «el jueves dentista a las 5» · «12 € en la cena» · «¿qué tengo mañana?»'),
   ], onClose: () => { if (rec) rec.abort(); } });
   sh.el.classList.add('rit-sheet');
 
@@ -84,10 +91,15 @@ export function openRit() {
     if (!text) return;
     heard.dataset.empty = 'false'; heard.textContent = quote(text);
     rit.set('think');
-    setTimeout(() => {
+    setTimeout(async () => {
       const ev = parseEvent(text), task = parseTask(text);
-      const kind = !ev.allDay && task.repeat === 'none' ? 'event' : 'task';
-      plan = { kind, ev, task };
+      const intent = readIntent(text, { lang: lang(), categories: get().categories });
+      if (intent && intent.kind !== 'expense') { plan = null; rit.set('idle'); try { await answer(intent); } catch (e) { say('No he podido mirarlo. Prueba otra vez'); } return; }
+      if (intent) {
+        // Un comercio que Ritmo ya conoce (de Apple Pay) manda sobre las palabras sueltas
+        if (intent.categoryId === 'otros' && intent.note) intent.categoryId = merchantCategory(intent.note);
+        plan = { kind: 'expense', ev, task, exp: intent };
+      } else plan = { kind: !ev.allDay && task.repeat === 'none' ? 'event' : 'task', ev, task };
       rit.set('idle');
       show();
     }, 450);
@@ -105,7 +117,22 @@ export function openRit() {
   }
 
   function show() {
-    const { kind, ev, task } = plan;
+    const { kind, ev, task, exp } = plan;
+    if (kind === 'expense') {
+      const cat = Money.category(exp.categoryId);
+      say('Lo apunto en tus gastos:');
+      const cats = h('div', { class: 'rit-cats', role: 'group', 'aria-label': 'Categoría' }, ...get().categories.map((c) => h('button', {
+        class: 'rit-cat', 'aria-pressed': String(c.id === exp.categoryId),
+        onclick: () => { haptic(); exp.categoryId = c.id; show(); },
+      }, icon(c.icon), h('span', null, c.name))));
+      fill(result, h('div', { class: 'rit-plan' },
+        h('div', { class: 'rit-plan-ico' }, icon(cat.icon)),
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap num' }, money(exp.amount)), h('div', { class: 'row-sub' }, h('span', null, `${cat.name} · ${relDay(exp.date)}`)), noteLine(exp.note))),
+        cats,
+        actions('Mejor como tarea'));
+      const on = cats.querySelector('[aria-pressed="true"]'); if (on) cats.scrollLeft = Math.max(0, on.offsetLeft - 16);
+      return;
+    }
     if (kind === 'event') {
       if (!ev.title) { say('No he pillado qué es. ¿Me lo repites?'); return; }
       say(`Te lo apunto en el calendario${Events.googleOn() ? ' de Google' : ''}:`);
@@ -130,14 +157,18 @@ export function openRit() {
   function actions(otherLabel) {
     return h('div', { class: 'rit-actions' },
       h('button', { class: 'btn btn-primary btn-block', onclick: (e) => save(e.currentTarget) }, icon('check'), 'Apúntalo'),
-      h('button', { class: 'btn btn-ghost btn-block', onclick: () => { plan.kind = plan.kind === 'event' ? 'task' : 'event'; haptic(); show(); } }, otherLabel));
+      h('button', { class: 'btn btn-ghost btn-block', onclick: () => { plan.kind = plan.kind === 'event' ? 'task' : plan.kind === 'expense' ? 'task' : 'event'; haptic(); show(); } }, otherLabel));
   }
 
   async function save(btn) {
     if (!plan) return;
     btn.disabled = true;
     try {
-      if (plan.kind === 'event') {
+      if (plan.kind === 'expense') {
+        const x = plan.exp;
+        Money.saveExpense({ amount: x.amount, categoryId: x.categoryId, note: x.note || '', date: key(x.date), source: 'rit' });
+        done(`¡Apuntado! ${money(x.amount)} en ${Money.category(x.categoryId).name}`);
+      } else if (plan.kind === 'event') {
         const ev = plan.ev;
         await Events.create({ title: ev.title, start: ev.start, end: ev.end, allDay: ev.allDay, rrule: ev.rrule || null, location: '', note: ev.detail || '' });
         done(`¡Hecho! ${ev.title}, ${relDay(ev.start).toLowerCase()}${ev.allDay ? '' : ` a las ${hhmm(ev.start)}`}`);
@@ -153,9 +184,102 @@ export function openRit() {
   function done(text) {
     haptic(16); rit.set('happy'); say(text);
     plan = null; input.value = '';
-    fill(result, h('div', { class: 'rit-actions' },
-      h('button', { class: 'btn btn-secondary btn-block', onclick: () => { rit.set('idle'); fill(result); heard.textContent = ''; heard.dataset.empty = 'true'; toggleMic(); } }, icon('mic'), 'Apuntar otra cosa'),
-      h('button', { class: 'btn btn-ghost btn-block', onclick: () => sh.close() }, 'Listo')));
+    fill(result, again('Apuntar otra cosa'));
+  }
+
+  const again = (label) => h('div', { class: 'rit-actions' },
+    h('button', { class: 'btn btn-secondary btn-block', onclick: () => { rit.set('idle'); fill(result); heard.textContent = ''; heard.dataset.empty = 'true'; toggleMic(); } }, icon('mic'), label),
+    h('button', { class: 'btn btn-ghost btn-block', onclick: () => sh.close() }, 'Listo'));
+
+  /* ---------- Preguntas: Rit contesta con tus datos, sin inventar nada ---------- */
+
+  async function answer(q) {
+    input.value = '';
+    if (q.kind === 'agenda') return answerAgenda(q);
+    if (q.kind === 'spent') return answerSpent(q);
+    return answerHow(q);
+  }
+
+  async function answerAgenda({ from, days, label }) {
+    const list = Array.from({ length: days }, (_, i) => addDays(from, i));
+    // Si el mes aún no está descargado de Google, se pide (y si no hay conexión, se usa lo guardado)
+    if (Events.googleOn()) {
+      const months = [...new Set(list.map((d) => `${d.getFullYear()}-${d.getMonth()}`))];
+      await Promise.all(months.map((m) => { const [y, mo] = m.split('-').map(Number); return Events.hasMonth(y, mo) ? null : Events.refreshMonth(y, mo).catch(() => {}); }));
+    }
+    const now = new Date();
+    const byDay = list.map((d) => {
+      const k = key(d);
+      const evs = Events.on(d).filter((e) => k !== todayKey() || e.allDay || e.end > now);
+      const tasks = Tasks.forDay(k).filter((x) => !x.done);
+      return { d, evs, tasks, n: evs.length + tasks.length };
+    });
+    const total = byDay.reduce((a, x) => a + x.n, 0);
+    const name = days === 1 ? relDay(from) : { week: 'Esta semana', nextWeek: 'La semana que viene', weekend: 'Este finde' }[label] || 'Esta semana';
+    if (!total) { rit.set('happy'); say(`${name} lo tienes libre`); fill(result, again('Preguntar otra cosa')); return; }
+    say(total === 1 ? `${name}: 1 cosa por hacer` : `${name}: ${total} cosas por hacer`);
+    const MAX = days === 1 ? 8 : 4;
+    fill(result, h('div', { class: 'rit-answer' }, ...byDay.filter((x) => x.n).map((x) => {
+      const rows = [
+        ...x.evs.map((e) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time num' }, e.allDay ? 'Todo el día' : hhmm(e.start)), h('span', { class: 'rit-ans-title' }, e.title))),
+        ...x.tasks.map(({ t, overdue }) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time' }, icon(Tasks.isRoutine(t) ? 'repeat' : 'tasks')), h('span', { class: 'rit-ans-title' }, t.title), overdue ? h('span', { class: 'badge' }, 'Atrasada') : null)),
+      ];
+      return h('div', { class: 'rit-ans-day' },
+        days > 1 ? h('div', { class: 'rit-ans-head' }, relDay(x.d, { withDate: true })) : null,
+        ...rows.slice(0, MAX),
+        rows.length > MAX ? h('div', { class: 'rit-ans-more small muted' }, `y ${rows.length - MAX} más`) : null);
+    })), again('Preguntar otra cosa'));
+  }
+
+  function answerSpent({ period, categoryId }) {
+    const now = new Date();
+    const tk = todayKey(), yk = key(addDays(now, -1)), wk = weekKey(now);
+    const ex = get().expenses;
+    let list = period === 'today' ? ex.filter((e) => e.date === tk)
+      : period === 'yesterday' ? ex.filter((e) => e.date === yk)
+      : period === 'week' ? ex.filter((e) => e.date >= wk && e.date <= tk)
+      : Money.expensesIn(now.getFullYear(), now.getMonth());
+    if (categoryId) list = list.filter((e) => e.categoryId === categoryId);
+    const total = Money.sum(list);
+    const name = { today: 'Hoy', yesterday: 'Ayer', week: 'Esta semana', month: 'Este mes' }[period];
+    const cat = categoryId ? Money.category(categoryId).name : '';
+    if (!total) { rit.set('happy'); say(cat ? `${name} no has gastado nada en ${cat}` : `${name} no has gastado nada`); fill(result, again('Preguntar otra cosa')); return; }
+    say(cat ? `${name}: ${money(total)} en ${cat}` : `${name}: ${money(total)} gastados`);
+    const budget = get().budget;
+    const rows = categoryId
+      ? list.slice(0, 6).map((e) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time' }, relDay(fromKey(e.date))), h('span', { class: 'rit-ans-title' }, e.note || cat), h('span', { class: 'rit-ans-amt num' }, money(e.amount))))
+      : Money.byCategory(list).slice(0, 5).map((x) => h('div', { class: 'rit-ans-row' },
+          h('span', { class: 'rit-ans-time' }, icon(x.cat.icon)), h('span', { class: 'rit-ans-title' }, x.cat.name),
+          h('span', { class: 'rit-ans-bar', 'aria-hidden': 'true' }, h('i', { style: { width: `${Math.max(6, Math.round((x.total / total) * 100))}%` } })),
+          h('span', { class: 'rit-ans-amt num' }, money(x.total))));
+    const left = budget > 0 && period === 'month' && !categoryId ? budget - total : null;
+    fill(result, h('div', { class: 'rit-answer' }, h('div', { class: 'rit-ans-day' }, ...rows),
+      left == null ? null : h('div', { class: 'rit-ans-foot small muted' }, left >= 0 ? `Te quedan ${money(left)} de tu presupuesto` : `Te has pasado ${money(-left)} del presupuesto`)),
+      again('Preguntar otra cosa'));
+  }
+
+  async function answerHow({ period }) {
+    if (period === 'month') {
+      say('Aquí tienes tu mes');
+      fill(result, h('div', { class: 'rit-actions' },
+        h('button', { class: 'btn btn-primary btn-block', onclick: () => { sh.close(); import('./month.js').then((m) => m.openMonth()); } }, icon('sparkle'), 'Ver tu mes'),
+        h('button', { class: 'btn btn-ghost btn-block', onclick: () => sh.close() }, 'Listo')));
+      return;
+    }
+    const { weekDays } = await import('./week.js');
+    const days = weekDays().filter((x) => !x.future);
+    const done = days.reduce((a, x) => a + x.done, 0), total = days.reduce((a, x) => a + x.total, 0);
+    const full = days.filter((x) => x.full).length;
+    const spent = Money.sum(get().expenses.filter((e) => e.date >= weekKey() && e.date <= todayKey()));
+    const st = Streak.streakInfo();
+    rit.set(total && done / total >= 0.6 ? 'happy' : 'idle');
+    say(total ? `Esta semana: ${done} de ${total} tareas hechas` : 'Esta semana aún no tienes tareas');
+    const row = (ico, label, value) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time' }, icon(ico)), h('span', { class: 'rit-ans-title' }, label), h('span', { class: 'rit-ans-amt num' }, value));
+    fill(result, h('div', { class: 'rit-answer' }, h('div', { class: 'rit-ans-day' },
+      row('check', 'Días completos', `${full} de ${days.length}`),
+      row('flame', 'Racha', st.count === 1 ? '1 día' : `${st.count} días`),
+      row('wallet', 'Gastado esta semana', money(spent)))),
+    again('Preguntar otra cosa'));
   }
 
   say(pick(['¿Qué te apunto?', 'Dime, ¿qué quieres apuntar?', 'Cuéntame, te lo organizo']));

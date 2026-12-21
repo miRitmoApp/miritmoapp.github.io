@@ -13,7 +13,7 @@ import * as M from '../domain/money.js';
 import * as Events from '../domain/events.js';
 import * as G from '../services/google.js';
 import { payCard, announcePayments } from './pay.js';
-import { syncPayments } from '../domain/pay.js';
+import { syncPayments, learnMerchant, merchantKey } from '../domain/pay.js';
 
 let tab = 'expenses';
 let cursor = new Date(); // mes que se está viendo
@@ -121,8 +121,13 @@ export function openExpenseForm(exp) {
   const date = h('input', { class: 'input', type: 'date', value: st.date, max: todayKey(), onchange: (e) => (st.date = e.target.value || st.date) });
   const saveBtn = h('button', { class: 'btn btn-primary btn-block', disabled: !(parseAmount(st.amount) > 0), onclick: () => {
     const v = parseAmount(st.amount); if (!(v > 0)) return;
-    M.saveExpense({ ...(exp ? { id: exp.id } : {}), amount: v, categoryId: st.categoryId, note: st.note.trim(), date: st.date });
-    haptic(12); s.close(); toast(exp ? 'Gasto actualizado' : `${money(v)} apuntados`, { ico: 'check' });
+    const recat = exp && exp.source === 'applepay' && exp.categoryId !== st.categoryId;
+    M.saveExpense({ ...(exp ? { id: exp.id } : {}), amount: v, categoryId: st.categoryId, note: st.note.trim(), date: st.date, ...(recat ? { catByHand: true } : {}) });
+    haptic(12); s.close();
+    // Pago de Apple Pay al que le cambias la categoría: Ritmo aprende el comercio para los próximos pagos
+    const learn = recat && merchantKey(exp.note) && merchantKey(exp.note) !== 'apple pay';
+    if (learn) { learnMerchant(exp.note, st.categoryId); toast(`Aprendido: lo de ${exp.note} irá a ${M.category(st.categoryId).name}`, { ico: 'sparkle', duration: 4200 }); }
+    else toast(exp ? 'Gasto actualizado' : `${money(v)} apuntados`, { ico: 'check' });
   } }, exp ? 'Guardar' : 'Apuntar gasto');
   const foot = [saveBtn];
   if (exp) foot.push(h('button', { class: 'btn btn-block btn-ghost', style: { color: 'var(--danger)' }, onclick: () => { s.close(); const undo = M.removeExpense(exp.id); toast('Gasto borrado', { action: 'Deshacer', onAction: undo }); } }, 'Borrar gasto'));

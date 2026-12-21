@@ -17,7 +17,9 @@ import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
 import { relDay, hhmm } from '../core/dates.js';
 
-export const VERSION = '2.6.0';
+import { openHomeEditor } from './home-edit.js';
+
+export const VERSION = '2.7.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -26,6 +28,7 @@ export function openSettings(focus) {
     group('Tú', [row({ title: 'Tu nombre', end: h('input', { class: 'inline-input', placeholder: 'Para saludarte', value: get().settings.name, onchange: (e) => update((st) => (st.settings.name = e.target.value.trim())) }) })]),
     group('Apariencia', [h('div', { style: { padding: '12px 12px 0' } }, segmented([{ value: 'auto', label: 'Automático' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Oscuro' }], get().settings.theme, (v) => update((st) => (st.settings.theme = v))))]),
     group('Idioma', [row({ ico: 'globe', title: 'Idioma de la app', end: h('span', { class: 'row-end' }, h('span', { 'data-no-i18n': '' }, LANGS.find((x) => x.id === lang()).name), icon('right')), onClick: () => openLanguages() })]),
+    group('Inicio', [row({ ico: 'home', title: 'Personalizar Inicio', sub: 'Elige qué tarjetas ves y en qué orden', onClick: () => openHomeEditor() })]),
     googleGroup(draw),
     group('Avisos de cobro', [h('div', { style: { padding: '12px' } },
       h('div', { class: 'small muted', style: { margin: '0 4px 10px' } }, '¿Cuántos días antes quieres que te avise?'),
