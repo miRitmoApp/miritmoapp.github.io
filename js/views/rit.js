@@ -111,17 +111,20 @@ export function openRit() {
       const when = ev.allDay ? `${relDay(ev.start, { withDate: true })} · Todo el día` : `${relDay(ev.start, { withDate: true })} · ${hhmm(ev.start)} – ${hhmm(ev.end)}`;
       fill(result, h('div', { class: 'rit-plan' },
         h('div', { class: 'rit-plan-ico' }, icon('calendar')),
-        h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, ev.title), h('div', { class: 'row-sub' }, h('span', null, when)), ev.rrule ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, 'Se repite')) : null)),
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, ev.title), h('div', { class: 'row-sub' }, h('span', null, when)), ev.rrule ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, 'Se repite')) : null, noteLine(ev.detail))),
         actions('Mejor como tarea'));
     } else {
       if (!task.title) { say('No he pillado qué es. ¿Me lo repites?'); return; }
       say(task.repeat !== 'none' ? 'Lo apunto como rutina en tus tareas:' : 'Lo apunto en tus tareas:');
       fill(result, h('div', { class: 'rit-plan' },
         h('div', { class: 'rit-plan-ico' }, icon(task.repeat !== 'none' ? 'repeat' : 'tasks')),
-        h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, task.title), h('div', { class: 'row-sub' }, h('span', null, `${taskWhen(task)}${task.time ? ` · a las ${task.time}` : ''}`)))),
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, task.title), h('div', { class: 'row-sub' }, h('span', null, `${taskWhen(task)}${task.time ? ` · a las ${task.time}` : ''}`)), noteLine(task.detail))),
         actions('Mejor en el calendario'));
     }
   }
+
+  // Lo que se dijo de más no se pierde: va a la nota
+  const noteLine = (t) => (t ? h('div', { class: 'row-sub plan-note' }, icon('edit'), h('span', null, `Nota: ${t}`)) : null);
 
   function actions(otherLabel) {
     return h('div', { class: 'rit-actions' },
@@ -135,12 +138,12 @@ export function openRit() {
     try {
       if (plan.kind === 'event') {
         const ev = plan.ev;
-        await Events.create({ title: ev.title, start: ev.start, end: ev.end, allDay: ev.allDay, rrule: ev.rrule || null, location: '', note: '' });
+        await Events.create({ title: ev.title, start: ev.start, end: ev.end, allDay: ev.allDay, rrule: ev.rrule || null, location: '', note: ev.detail || '' });
         done(`¡Hecho! ${ev.title}, ${relDay(ev.start).toLowerCase()}${ev.allDay ? '' : ` a las ${hhmm(ev.start)}`}`);
       } else {
         const t = plan.task;
         const d = t.date ? key(t.date) : todayKey();
-        Tasks.save({ title: t.title, note: t.time ? `A las ${t.time}` : '', repeat: { type: t.repeat, days: t.repeat === 'custom' ? t.days : [] }, date: t.repeat === 'none' ? d : null });
+        Tasks.save({ title: t.title, note: [t.time ? `A las ${t.time}` : '', t.detail].filter(Boolean).join(' · '), repeat: { type: t.repeat, days: t.repeat === 'custom' ? t.days : [] }, date: t.repeat === 'none' ? d : null });
         done(`¡Apuntado! ${t.title}${t.repeat !== 'none' ? `, ${taskWhen(t).toLowerCase()}` : d === todayKey() ? ', hoy' : d === key(addDays(new Date(), 1)) ? ', mañana' : ''}`);
       }
     } catch (e) { btn.disabled = false; rit.set('idle'); say(e.message || 'No he podido apuntarlo. Prueba otra vez'); }

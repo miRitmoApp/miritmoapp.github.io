@@ -50,6 +50,15 @@ export const TOURS = {
       { sel: q('#fabs .fab:not(.round)'), emoji: '➕', title: 'Añade lo que quieras', text: 'Un paso del plan, una compra o una foto, según donde estés.', gesture: 'tap', pad: 6 },
     ],
   },
+  sleep: {
+    when: () => !!document.querySelector('#view .sleep-hero'),
+    steps: [
+      { sel: '#view .sleep-hero', emoji: '🌙', title: 'La salud de tu sueño', text: 'Una nota de 0 a 100 con lo que duermes, lo regular que eres y cómo te levantas.', pad: 4 },
+      { sel: q('#view .sleep-quick, #view .sleep-today'), emoji: '😄', title: 'Cada mañana, un toque', text: 'Toca la carita de cómo te has levantado y queda apuntado con tu horario. «Ajustar» si dormiste otras horas.', gesture: 'tap', pad: 4 },
+      { sel: '#view .sleep-chart', emoji: '📊', title: 'Tu semana', text: 'Cada barra es una noche. La franja rayada es lo que te toca dormir. Toca una barra para cambiarla.', pad: 4 },
+      { sel: q('#view .sleep-tips'), emoji: '🧠', title: 'Consejos para ti', text: 'Cambian según tus datos: lo más importante, arriba.', pad: 4 },
+    ],
+  },
   // Modo niños: solo cuando ya hay un perfil (la bienvenida se explica sola). Habla al niño y a sus padres.
   kids: {
     when: () => !!document.querySelector('#view .kid-hero'),

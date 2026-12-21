@@ -11,6 +11,8 @@ import { money, parseAmount } from '../core/format.js';
 import * as M from '../domain/money.js';
 import * as Events from '../domain/events.js';
 import * as G from '../services/google.js';
+import { payCard, announcePayments } from './pay.js';
+import { syncPayments } from '../domain/pay.js';
 
 let tab = 'expenses';
 let cursor = new Date(); // mes que se está viendo
@@ -19,6 +21,8 @@ export default {
   id: 'money', label: 'Gastos', icon: 'wallet', title: 'Gastos',
   render(ctx) {
     if (ctx.params.tab) { tab = ctx.params.tab; ctx.params.tab = null; }
+    // Al entrar, mira si hay pagos nuevos de Apple Pay
+    if (ctx.first) syncPayments().then((got) => announcePayments(got, ctx.go));
     ctx.setFab(tab === 'expenses' ? fab('Gasto', () => openExpenseForm()) : fab('Suscripción', () => openSubForm()));
     return h('div', null,
       pageHead({ title: tab === 'expenses' ? 'Gastos' : 'Suscripciones' }),
@@ -48,17 +52,18 @@ function expenses(ctx) {
     budget > 0 ? budgetBar(total, budget, isThisMonth) : h('button', { class: 'link-btn', style: { marginTop: '6px', marginLeft: '-4px' }, onclick: () => openBudget() }, icon('plus'), 'Poner presupuesto mensual'),
     list.length ? breakdown(list, total) : null);
 
-  if (!list.length) return [head, summary, empty({ art: art('money'), title: isThisMonth ? 'Sin gastos este mes' : 'Sin gastos ese mes', text: 'Apunta cada gasto en dos toques y verás a dónde va tu dinero.', action: isThisMonth ? 'Apuntar gasto' : null, onAction: () => openExpenseForm() })];
+  const pay = isThisMonth ? payCard() : null;
+  if (!list.length) return [head, summary, pay, empty({ art: art('money'), title: isThisMonth ? 'Sin gastos este mes' : 'Sin gastos ese mes', text: 'Apunta cada gasto en dos toques y verás a dónde va tu dinero.', action: isThisMonth ? 'Apuntar gasto' : null, onAction: () => openExpenseForm() })];
 
   const byDay = new Map();
   list.forEach((e) => { if (!byDay.has(e.date)) byDay.set(e.date, []); byDay.get(e.date).push(e); });
-  return [head, summary, ...[...byDay.entries()].map(([d, es]) => h('div', { class: 'section' },
+  return [head, summary, pay, ...[...byDay.entries()].map(([d, es]) => h('div', { class: 'section' },
     sectionTitle(relDay(fromKey(d), { withDate: true }), h('span', { class: 'num' }, money(M.sum(es)))),
     h('div', { class: 'list' }, ...es.map((e) => {
       const c = M.category(e.categoryId);
       const row = h('div', { class: 'row tappable', onclick: () => !row.dataset.swiped && openExpenseForm(e) },
         h('div', { class: 'row-ico' }, icon(c.icon)),
-        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.note || c.name), e.note ? h('div', { class: 'row-sub' }, c.name) : null),
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.note || c.name), e.note || e.source ? h('div', { class: 'row-sub' }, h('span', null, c.name), e.source === 'applepay' ? h('span', { class: 'pay-tag' }, 'Apple Pay') : null) : null),
         h('div', { class: 'row-amt num' }, money(e.amount)));
       return swipeable(row, () => { const undo = M.removeExpense(e.id); toast('Gasto borrado', { action: 'Deshacer', onAction: undo }); });
     }))))];

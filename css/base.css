@@ -17,7 +17,7 @@ svg { display: block; flex-shrink: 0; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-#app { min-height: 100dvh; }
+#app { min-height: 100dvh; overflow-x: clip; } /* nada puede ensanchar la pantalla y descuadrarla */
 
 /* Barra superior compacta: aparece al hacer scroll, como en iOS */
 .topbar {

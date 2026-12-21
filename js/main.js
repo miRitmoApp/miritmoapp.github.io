@@ -18,11 +18,14 @@ import { initNews } from './views/news.js';
 import { stopTour, skipTour } from './ui/tour.js';
 import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
 import { announceCheckIn } from './views/streak.js';
+import { syncPayments } from './domain/pay.js';
+import { announcePayments } from './views/pay.js';
 
 // Las secciones grandes (Habitación y modo niños) se cargan la primera vez que se abren: así Ritmo arranca antes.
 const lazy = (meta, load) => ({ ...meta, lazy: load });
 const room = lazy({ id: 'room', label: 'Habitación', icon: 'room', title: 'Mi habitación' }, () => import('./views/room.js'));
 const kids = lazy({ id: 'kids', label: 'Niños', icon: 'room', title: 'Modo niños', hidden: true }, () => import('./views/kids.js'));
+const sleep = lazy({ id: 'sleep', label: 'Noche', icon: 'moon2', title: 'Noche', hidden: true }, () => import('./views/sleep.js'));
 async function ensureLoaded(v) {
   if (!v.lazy) return v;
   if (!v._loading) v._loading = v.lazy().then((m) => { Object.assign(v, m.default); delete v.lazy; }).catch((e) => { v._loading = null; throw e; });
@@ -30,7 +33,7 @@ async function ensureLoaded(v) {
   return v;
 }
 // Para añadir una sección nueva: crea su archivo en /views y añádela aquí.
-const VIEWS = [home, calendar, tasks, money, room, kids]; // las que tienen hidden: true no salen en la barra
+const VIEWS = [home, calendar, tasks, money, room, kids, sleep]; // las que tienen hidden: true no salen en la barra
 const viewEl = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
 const topbar = document.getElementById('topbar');
@@ -139,6 +142,8 @@ function background(delay = 2500) {
   clearTimeout(bgTimer);
   bgTimer = setTimeout(async () => {
     await Events.flushQueue().then((n) => n && toast(n === 1 ? 'Evento subido a Google Calendar' : `${n} eventos subidos a Google Calendar`, { ico: 'check' })).catch(() => {});
+    // Pagos de Apple Pay que han llegado por el calendario (si está activado)
+    await syncPayments().then((got) => announcePayments(got, ctx.go)).catch(() => {});
     await Events.prefetch().catch(() => {});
     await Backup.autoBackup().catch(() => {});
   }, delay);

@@ -162,6 +162,7 @@ export function parseEvent(text, now = new Date()) {
   let title = original;
   spans.sort((a, b) => b[0] - a[0]).forEach(([a, b]) => { title = title.slice(0, a) + ' ' + title.slice(b); });
   title = cleanTitle(title);
+  const ess = essence(title);
 
   let start = null, end = null, allDay = true;
   if (date) {
@@ -175,7 +176,7 @@ export function parseEvent(text, now = new Date()) {
       if (end <= start) end = new Date(start.getTime() + 3600000);
     } else end = addDays(start, 1);
   }
-  return { title, start, end, allDay, rrule, understood: !!date };
+  return { title: ess.title, detail: ess.detail, start, end, allDay, rrule, understood: !!date };
 }
 
 function adjustHour(h, dp) {
@@ -216,6 +217,64 @@ function cleanTitle(t) {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 }
 
+/* ---------- Lo esencial ----------
+   Al hablar se dice mucho más de lo que cabe en un título: «tengo que ir a entregar los pedidos de Vinted y
+   Wallapop a Correos porque si no me los cancelan». El título se queda con lo esencial («Entregar pedidos de
+   Vinted y Wallapop») y la frase entera pasa a la nota, para no perder nada. */
+const MAX_WORDS = 7;
+// Muletillas y relleno que sobran en cualquier sitio
+const NOISE = /\b(?:por favor|porfa|oye|vale|pues|a ver|bueno|o sea|sabes|en plan|eh|em|mm|vamos|venga|tal|osea)\b,?/gi;
+// Cómo se empieza a pedir algo: se quitan para quedarse con la acción
+const LEADS = [
+  'no se me puede olvidar', 'no se me olvide', 'que no se me olvide', 'no te olvides de', 'no olvides', 'no me olvide de',
+  'me tengo que acordar de', 'tengo que acordarme de', 'acordarme de', 'tendria que', 'tendre que', 'tengo que', 'tenemos que', 'hay que', 'he de',
+  'me gustaria', 'quiero', 'quisiera', 'necesito', 'debo', 'deberia', 'me toca', 'toca', 'intentar', 'intenta', 'voy a', 'vamos a', 'tocaria',
+  'lo de', 'lo del', 'algo de',
+];
+const BRANDS = ['vinted', 'wallapop', 'amazon', 'correos', 'mercadona', 'ikea', 'zara', 'netflix', 'spotify', 'google', 'apple', 'iphone', 'whatsapp', 'instagram', 'tiktok', 'youtube', 'lidl', 'carrefour', 'decathlon', 'primark', 'shein', 'aliexpress', 'seur', 'mrw', 'gls', 'dhl', 'ups', 'renfe', 'navidad', 'ritmo'];
+// Donde empieza la explicación (el porqué, el cómo…): a partir de ahí, a la nota
+const CUTS = [' porque ', ' ya que ', ' para que ', ' pero ', ' aunque ', ' y luego ', ' y despues ', ' y asi ', ' asi que ', ' antes de que ', ' cuando ', ' si no ', ' que si ', ' que me ', ' que le ', ' que te ', ' que nos ', ' que es ', ' que esta ', ' que tengo ', ' que hay ', ' o sea ', ' es decir '];
+const ARTICLES = ['el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'mis', 'tus', 'sus'];
+const isInf = (w) => /^[a-zñ]{2,}(ar|er|ir)(le|la|lo|les|las|los|me|te|se|nos)?$/.test(w);
+
+export function essence(input) {
+  const full = String(input || '').replace(NOISE, ' ').replace(/\s+/g, ' ').trim();
+  if (!full) return { title: '', detail: '' };
+  let s = full;
+  // 1) Sin «tengo que», «no se me puede olvidar»…
+  for (let pass = 0; pass < 3; pass++) {
+    const f = fold(s);
+    const hit = LEADS.find((w) => f.startsWith(w + ' '));
+    if (hit) s = s.slice(hit.length).trim();
+  }
+  // «ir a comprar» → «comprar» (pero «ir al médico» se queda)
+  { const f = fold(s); const m = /^(?:ir|irme|pasar|pasarme) (?:a|por) ([a-zñ]+)/.exec(f); if (m && isInf(m[1])) s = s.slice(f.indexOf(m[1])); }
+  // 2) Se corta donde empieza la explicación
+  { const f = fold(` ${s} `); let at = -1;
+    CUTS.forEach((c) => { const i = f.indexOf(c); if (i > 0 && f.slice(1, i).split(' ').length >= 2 && (at < 0 || i < at)) at = i; });
+    if (at > 0) s = s.slice(0, at - 1).trim();
+    const comma = s.indexOf(','); if (comma > 0 && s.slice(0, comma).split(' ').length >= 2) s = s.slice(0, comma); }
+  // 3) Estilo título: «entregar los pedidos» → «entregar pedidos»
+  let words = s.split(' ').filter(Boolean);
+  if (words.length > 2 && isInf(fold(words[0])) && ARTICLES.includes(fold(words[1]))) words.splice(1, 1);
+  // 4) Como mucho unas 7 palabras: se corta antes de una preposición si se puede
+  if (words.length > MAX_WORDS) {
+    const PREP = ['a', 'al', 'en', 'con', 'para', 'por', 'desde', 'hasta', 'sobre', 'que', 'antes', 'despues', 'cuando', 'donde'];
+    let cut = MAX_WORDS;
+    for (let i = MAX_WORDS; i >= 3; i--) if (PREP.includes(fold(words[i] || ''))) { cut = i; break; }
+    // «Vinted y Wallapop»: no se deja una «y» colgando ni se parte una pareja
+    words = words.slice(0, cut);
+  }
+  while (words.length > 1 && ['a', 'al', 'de', 'del', 'y', 'e', 'o', 'en', 'con', 'para', 'por', 'que', ...ARTICLES].includes(fold(words[words.length - 1]))) words.pop();
+  let title = words.map((w) => (BRANDS.includes(fold(w)) ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ').replace(/[,.;:]+$/, '').trim();
+  if (!title) title = full;
+  title = title.charAt(0).toUpperCase() + title.slice(1);
+  // La nota guarda la frase entera solo si el título se ha quedado corto respecto a lo dicho
+  const bare = (x) => fold(x).split(/\W+/).filter((w) => w && !ARTICLES.includes(w)).join('');
+  const detail = bare(title) === bare(full) ? '' : full.charAt(0).toUpperCase() + full.slice(1).replace(/\s*([.!?])?$/, '.');
+  return { title, detail };
+}
+
 /**
  * Entiende una tarea dicha o escrita: "mañana comprar pan", "todos los lunes y jueves sacar la basura",
  * "entre semana leer 20 minutos", "cada día beber agua". Devuelve título, día y repetición para Tareas.
@@ -242,7 +301,8 @@ export function parseTask(text, now = new Date()) {
 
   // El resto (día concreto, hora) lo entiende el lector de eventos
   const ev = parseEvent(src, now);
-  let title = ev.title || cleanTitle(src);
+  let title = ev.title || essence(cleanTitle(src)).title;
+  const detail = ev.detail || '';
   let date = null, time = null;
   if (!repeat) {
     if (ev.rrule) {
@@ -254,5 +314,5 @@ export function parseTask(text, now = new Date()) {
     if (!repeat && ev.understood && ev.start) date = ev.start;
   }
   if (ev.start && !ev.allDay) time = `${String(ev.start.getHours()).padStart(2, '0')}:${String(ev.start.getMinutes()).padStart(2, '0')}`;
-  return { title, repeat: repeat || 'none', days, date, time };
+  return { title, detail, repeat: repeat || 'none', days, date, time };
 }

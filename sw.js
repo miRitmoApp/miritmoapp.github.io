@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-2.4.3';
+const VERSION = 'ritmo-2.5.0';
 const SHELL = [
   './',
   './css/base.css',
@@ -29,7 +29,7 @@ const SHELL = [
   './js/services/google.js',
   './js/services/nlp.js',
   './js/services/speech.js',
-  './js/ui/album.js', './js/ui/pin.js', './js/core/device.js', './js/ui/chispa.js', './js/ui/rit.js', './js/views/rit.js', './js/ui/tour.js', './js/ui/tours.js', './js/domain/streak.js', './js/views/streak.js',
+  './js/ui/album.js', './js/ui/pin.js', './js/core/device.js', './js/ui/chispa.js', './js/ui/rit.js', './js/views/rit.js', './js/ui/tour.js', './js/ui/tours.js', './js/domain/streak.js', './js/views/streak.js', './js/domain/pay.js', './js/views/pay.js', './js/domain/sleep.js', './js/views/sleep.js', './js/views/night-card.js',
   './js/ui/icons.js',
   './js/services/backup.js', './js/views/search.js', './js/views/week.js', './js/views/review.js', './js/views/news.js', './js/data/changelog.js', './js/domain/room.js',
   './js/ui/sheet.js',

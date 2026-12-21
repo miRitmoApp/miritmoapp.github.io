@@ -3,6 +3,7 @@ import { get, update, emit } from '../core/store.js';
 import { uid } from '../core/dom.js';
 import { key } from '../core/dates.js';
 import * as G from '../services/google.js';
+import { isPayTitle } from './pay.js';
 
 const CACHE = 'ritmo:gcache';
 const CACHE_AT = 'ritmo:gcacheAt';  // cuándo se descargó cada mes (para «actualizado hace…» sin conexión)
@@ -34,7 +35,8 @@ export async function refreshMonth(y, m, { interactive = false } = {}) {
     status.state = 'loading'; status.message = '';
     try {
       const from = new Date(y, m, 1), to = new Date(y, m + 1, 1);
-      cache[k] = await G.listEvents(from, to, { interactive });
+      // Los «Pago Ritmo» de Apple Pay no son citas: no se enseñan (Gastos los recoge y los borra)
+      cache[k] = (await G.listEvents(from, to, { interactive })).filter((e) => !isPayTitle(e.title));
       cacheAt[k] = Date.now();
       saveCache(); try { localStorage.setItem(CACHE_AT, JSON.stringify(cacheAt)); } catch (e) {}
       status.state = 'ok';

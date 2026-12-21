@@ -20,6 +20,7 @@ import { newsCard } from './news.js';
 import * as Backup from '../services/backup.js';
 import { toast } from '../ui/toast.js';
 import { ritCard } from './rit.js';
+import { nightCard } from './night-card.js';
 import { isMobile, isInstalled, isInAppBrowser, isIOS, isAndroid } from '../core/device.js';
 import { openSheet } from '../ui/sheet.js';
 
@@ -66,6 +67,7 @@ export default {
 
       agendaCard(ctx, now),
       tasksCard(ctx, pending, total),
+      nightCard(ctx),
       weekCard(),
       roomCard(ctx),
       kidsCard(ctx),

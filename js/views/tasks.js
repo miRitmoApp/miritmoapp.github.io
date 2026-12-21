@@ -183,7 +183,10 @@ export function openTaskForm({ task, preset, date, dictate } = {}) {
       if (k === todayKey()) st.when = 'today'; else if (k === key(addDays(new Date(), 1))) st.when = 'tomorrow'; else { st.when = 'date'; st.date = k; }
       bits.push(relDay(p.date, { withDate: st.when === 'date' }));
     }
-    if (p.time) { const n = `A las ${p.time}`; if (!st.note.trim()) { st.note = n; note.value = n; } bits.push(p.time); }
+    // Lo que se dijo de más (el porqué, los detalles) va a la nota, con la hora delante si la hay
+    const extra = [p.time ? `A las ${p.time}` : '', p.detail].filter(Boolean).join(' · ');
+    if (extra && !st.note.trim()) { st.note = extra; note.value = extra; }
+    if (p.time) bits.push(p.time);
     drawRepeat(); drawWhen();
     haptic(12);
     say(bits.length ? `Entendido: ${bits.join(' · ')}` : 'Entendido. Elige el día abajo si quieres', 'ok');

@@ -2,6 +2,15 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.5.0', date: '2026-12-21', title: 'Duerme mejor, gasta claro',
+    items: [
+      { emoji: '🌙', title: 'Nueva sección: Noche', text: 'Pon tu horario, apunta cada mañana cómo has dormido con un toque y mira tu semana, tu nota de sueño y consejos hechos para ti. Está en Inicio, en «Tu noche».' },
+      { emoji: '💳', title: 'Apple Pay se apunta solo', text: 'Prepara una vez la automatización de Atajos (Gastos te guía) y cada pago aparece en Gastos con su comercio y categoría.' },
+      { emoji: '🎙️', title: 'Rit va al grano', text: 'Al dictar, el título se queda con lo esencial y todo lo demás que digas pasa a la nota.' },
+      { emoji: '🔧', title: 'Inicio bien cuadrado', text: 'Los títulos largos ya no se salen de la pantalla: siguen en la línea de abajo.' },
+    ],
+  },
+  {
     version: '2.4.3', date: '2026-12-20', title: 'Todo en tu calendario',
     items: [
       { emoji: '📅', title: 'El calendario del teléfono', text: 'En Ajustes › Calendario, «Verlo en el calendario del teléfono» te guía para que Ritmo y tu calendario muestren lo mismo.' },

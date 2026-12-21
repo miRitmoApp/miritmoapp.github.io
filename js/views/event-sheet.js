@@ -44,6 +44,7 @@ function eventFields(init) {
     focusTitle: () => title.focus(),
     setFrom(p) {
       if (p.title != null) { st.title = p.title; title.value = p.title; }
+      if (p.detail != null) st.note = p.detail; // lo que se dijo de más, en la nota del evento
       if (p.start) { st.date = key(p.start); date.value = st.date; }
       st.allDay = !!p.allDay; allDaySw.querySelector('input').checked = st.allDay; times.style.display = st.allDay ? 'none' : '';
       if (!p.allDay && p.start) { st.from = hhmm(p.start); st.to = hhmm(p.end); from.value = st.from; to.value = st.to; }
@@ -185,7 +186,8 @@ export function openDictation() {
         h('div', { class: 'row-title wrap' }, p.title || 'Sin título'),
         h('div', { class: 'row-sub' }, icon(p.allDay ? 'calendar' : 'clock'), h('span', null, when)),
         p.rrule ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, rruleLabel(p.rrule))) : null,
-        !p.understood ? h('div', { class: 'row-sub' }, h('span', null, 'No he oído fecha: lo pongo hoy')) : null),
+        !p.understood ? h('div', { class: 'row-sub' }, h('span', null, 'No he oído fecha: lo pongo hoy')) : null,
+        p.detail ? h('div', { class: 'row-sub plan-note' }, icon('edit'), h('span', null, p.detail)) : null),
       h('button', { class: 'icon-btn filled', 'aria-label': 'Corregir', onclick: () => { editBox.hidden = !editBox.hidden; } }, icon('edit')));
   }
 
