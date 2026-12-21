@@ -2,6 +2,12 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.7.1', date: '2026-12-21', title: 'Menos permisos de Google',
+    items: [
+      { emoji: '🔒', title: 'Ritmo pide menos permisos', text: 'Ahora Ritmo solo pide ver y editar tus eventos y la lista de tus calendarios. Si ya tenías Google conectado, toca «Reconectar con Google» en Inicio una vez y listo.' },
+    ],
+  },
+  {
     version: '2.7.0', date: '2026-12-21', title: 'Rit te contesta',
     items: [
       { emoji: '💬', title: 'Pregúntale a Rit', text: 'Dile «¿qué tengo mañana?», «¿cuánto he gastado este mes?» o «¿cómo voy esta semana?» y te lo enseña con tus datos.' },

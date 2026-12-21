@@ -19,7 +19,7 @@ import { relDay, hhmm } from '../core/dates.js';
 
 import { openHomeEditor } from './home-edit.js';
 
-export const VERSION = '2.7.0';
+export const VERSION = '2.7.1';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
