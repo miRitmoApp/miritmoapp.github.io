@@ -78,7 +78,7 @@ export function openPayGuide() {
       step(1, ['Comprueba que tu cuenta de Google está en el calendario del teléfono: ', b('Ajustes › Apps › Calendario › Cuentas'), '. Si no está, añádela.']),
       step(2, ['Abre la app ', b('Atajos'), ', ve a la pestaña ', b('Automatización'), ' y toca ', b('+'), ' (arriba a la derecha).']),
       step(3, ['Baja casi hasta el final de la lista, a la sección ', b('Cartera'), ', y toca ', b('Transacción'), ' (en iOS 26 puede llamarse ', b('Cartera'), '). Atajo: escribe «Cartera» en el buscador de arriba.']),
-      step(4, ['Deja marcadas tus tarjetas, y «Cualquier categoría» y «Cualquier comercio». Abajo elige ', b('Ejecutar inmediatamente'), ' y toca ', b('Siguiente'), '.'], trigger),
+      step(4, ['Deja marcadas tus tarjetas, y «Cualquier categoría» y «Cualquier comercio». Abajo elige ', b('Ejecutar inmediatamente'), ' (en iOS 26: interruptor ', b('Automatización'), ' encendido) y toca ', b('Siguiente'), '.'], trigger),
       step(5, ['Toca ', b('Nueva automatización en blanco'), ', luego ', b('Añadir acción'), ', busca ', b('Añadir nuevo evento'), ' (la del calendario) y tócala.']),
       step(6, ['Toca la palabra azul ', b('Evento'), ' y escribe ', b('Pago Ritmo - '), '. En la barra de encima del teclado desliza hasta ', b('Entrada del atajo'), ' y tócala; toca la burbuja y elige ', b('Importe'), '. Escribe « - », repite y elige ', b('Comercio'), '.'], h('div', null, copyBtn, mock)),
       step(7, ['La fecha sale como «Mañana a las…»: toca cada fecha, ', b('Seleccionar variable'), ' y elige ', b('Fecha actual'), '. Si no, el gasto saldría con fecha de mañana.']),
