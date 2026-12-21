@@ -25,6 +25,14 @@ if ('IntersectionObserver' in window) {
   items.forEach((el) => io.observe(el));
 } else items.forEach((el) => el.classList.add('is-in'));
 
+/* ─── Rit: cada frase enseña su pantalla ─── */
+const says = document.querySelectorAll('.say');
+says.forEach((btn) => btn.addEventListener('click', () => {
+  says.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  document.querySelectorAll('.phone-stack picture').forEach((p) => p.classList.toggle('is-on', p.dataset.shot === btn.dataset.shot));
+  document.querySelector('.phone-stack').scrollIntoView({ block: 'nearest' }); // en el móvil queda debajo de las frases
+}));
+
 /* ─── Lista de espera ─── */
 const form = document.getElementById('waitlist');
 const soon = document.getElementById('waitlist-soon');
