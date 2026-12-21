@@ -44,14 +44,14 @@ export function openPayGuide() {
   const b = (t) => h('b', null, t);
   const step = (n, text, extra) => h('li', { class: 'nh-step' }, h('span', { class: 'nh-n num' }, String(n)), h('div', { class: 'nh-main' }, h('div', { class: 'nh-text' }, ...text), extra || null));
   const copyBtn = h('button', { class: 'chip pay-copy', onclick: async () => {
-    try { await navigator.clipboard.writeText('Pago Ritmo · '); haptic(10); toast('Copiado: «Pago Ritmo · »', { ico: 'check' }); } catch (e) { toast('Escríbelo tal cual: Pago Ritmo ·'); }
-  } }, icon('copy'), 'Copiar «Pago Ritmo · »');
+    try { await navigator.clipboard.writeText('Pago Ritmo - '); haptic(10); toast('Copiado: «Pago Ritmo - »', { ico: 'check' }); } catch (e) { toast('Escríbelo tal cual: Pago Ritmo -'); }
+  } }, icon('copy'), 'Copiar «Pago Ritmo - »');
   // Cómo queda el evento en Atajos, dibujado
   const mock = h('div', { class: 'pay-mock', 'aria-hidden': 'true' },
     h('div', { class: 'pay-mock-head' }, h('span', { class: 'pay-mock-app' }, '📅'), 'Añadir nuevo evento'),
-    h('div', { class: 'pay-mock-row' }, h('span', null, 'Título'), h('span', { class: 'pay-mock-val' }, 'Pago Ritmo · ', h('i', null, 'Importe'), ' · ', h('i', null, 'Comercio'))),
+    h('div', { class: 'pay-mock-row' }, h('span', null, 'Título'), h('span', { class: 'pay-mock-val' }, 'Pago Ritmo - ', h('i', null, 'Importe'), ' - ', h('i', null, 'Comercio'))),
     h('div', { class: 'pay-mock-row' }, h('span', null, 'Calendario'), h('span', { class: 'pay-mock-val' }, 'el de Ritmo')),
-    h('div', { class: 'pay-mock-row' }, h('span', null, 'Empieza / Acaba'), h('span', { class: 'pay-mock-val' }, 'Ahora')));
+    h('div', { class: 'pay-mock-row' }, h('span', null, 'Desde / hasta'), h('span', { class: 'pay-mock-val' }, 'Fecha actual')));
   const trigger = h('div', { class: 'pay-mock', 'aria-hidden': 'true' },
     h('div', { class: 'pay-mock-head' }, h('span', { class: 'pay-mock-app' }, '💳'), 'Cartera › Transacción'),
     h('div', { class: 'pay-mock-row' }, h('span', null, 'Tarjetas'), h('span', { class: 'pay-mock-val' }, 'las tuyas')),
@@ -80,9 +80,10 @@ export function openPayGuide() {
       step(3, ['Baja casi hasta el final de la lista, a la sección ', b('Cartera'), ', y toca ', b('Transacción'), ' (en iOS 26 puede llamarse ', b('Cartera'), '). Atajo: escribe «Cartera» en el buscador de arriba.']),
       step(4, ['Deja marcadas tus tarjetas, y «Cualquier categoría» y «Cualquier comercio». Abajo elige ', b('Ejecutar inmediatamente'), ' y toca ', b('Siguiente'), '.'], trigger),
       step(5, ['Toca ', b('Nueva automatización en blanco'), ', luego ', b('Añadir acción'), ', busca ', b('Añadir nuevo evento'), ' (la del calendario) y tócala.']),
-      step(6, ['Toca la palabra azul ', b('Evento'), ' y escribe ', b('Pago Ritmo · '), '. En la barra que sale encima del teclado toca ', b('Entrada del atajo'), '; vuelve a tocarla y elige ', b('Importe'), '. Escribe « · », repite y elige ', b('Comercio'), '.'], h('div', null, copyBtn, mock)),
-      step(7, ['Toca la palabra azul ', b('Calendario'), ' y elige ', calName, '. Toca ', b('OK'), ' arriba. No pulses ▶: se probaría con datos vacíos.']),
-      step(8, ['¡Listo! Vuelve aquí, toca ', b('Ya lo he creado: activar'), ' y paga algo con Apple Pay. Al abrir Ritmo lo verás en Gastos.'])),
+      step(6, ['Toca la palabra azul ', b('Evento'), ' y escribe ', b('Pago Ritmo - '), '. En la barra de encima del teclado desliza hasta ', b('Entrada del atajo'), ' y tócala; toca la burbuja y elige ', b('Importe'), '. Escribe « - », repite y elige ', b('Comercio'), '.'], h('div', null, copyBtn, mock)),
+      step(7, ['La fecha sale como «Mañana a las…»: toca cada fecha, ', b('Seleccionar variable'), ' y elige ', b('Fecha actual'), '. Si no, el gasto saldría con fecha de mañana.']),
+      step(8, ['Toca la flecha azul ', b('›'), ' de la acción y en Calendario elige ', calName, '. Vuelve con ', b('‹'), '. No pulses ▶: se probaría con datos vacíos.']),
+      step(9, ['¡Listo! Vuelve aquí, toca ', b('Ya lo he creado: activar'), ' y paga algo con Apple Pay. Al abrir Ritmo lo verás en Gastos.'])),
     h('div', { class: 'pay-notes' },
       h('div', null, icon('check'), h('span', null, 'Ritmo borra ese evento auxiliar del calendario en cuanto apunta el gasto: tu agenda no se llena de pagos.')),
       h('div', null, icon('lock'), h('span', null, 'No pasa por ningún servidor: va de tu teléfono a tu Google Calendar y de ahí a Ritmo.')),
