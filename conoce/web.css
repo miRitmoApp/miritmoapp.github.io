@@ -1,6 +1,8 @@
 /* Página de presentación de Ritmo. Mismo lenguaje visual que la app: blanco y negro, mucho aire. */
+/* En Apple se usa la letra del sistema; en Windows y Android, Inter (licencia OFL en fuente/) */
+@font-face { font-family: "Inter Web"; src: url(fuente/inter-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Web", "Helvetica Neue", system-ui, sans-serif;
   --bg: #FFFFFF; --bg-2: #F5F5F4; --surface-2: #EBEBEA;
   --text: #0A0A0A; --text-2: #6B6B6F; --line: rgba(0,0,0,.08);
   --ink: #0A0A0A; --on-ink: #FFFFFF;
@@ -70,9 +72,20 @@ p { margin: 0; }
 .say:focus-visible, .shots:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .say[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
 .say[aria-pressed=true] span { color: inherit; opacity: .7; }
-.phone-stack { display: grid; scroll-margin: 72px 0 20px; }
-.phone-stack picture { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s; }
-.phone-stack picture.is-on { opacity: 1; visibility: visible; }
+.phone-stack { display: grid; }
+/* La pantalla nueva entra por encima y la anterior se va cuando ya está tapada: así no parpadea */
+.phone-stack picture { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0s .4s, visibility 0s .4s; }
+.phone-stack picture.is-on { z-index: 1; opacity: 1; visibility: visible; transition: opacity .4s var(--ease); }
+/* En el móvil el teléfono asoma por arriba y se ve lo que importa, a la vez que las frases */
+@media (max-width: 859px) {
+  .rit { gap: 16px; }
+  .says { gap: 6px; }
+  .say { padding: 12px 18px; border-radius: 16px; }
+  .say b { font-size: 17px; }
+  .say span { display: none; }
+  .rit-stage { --stage: min(240px, 62vw); width: 100%; max-width: 30rem; height: calc(var(--stage) * 1.7); padding-bottom: 22px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: 28px; background: var(--bg-2); scroll-margin-bottom: 14px; }
+  .rit-stage .phone { --w: var(--stage); }
+}
 @media (min-width: 860px) { .rit { grid-template-columns: 1fr 1fr; padding-block: 128px; } .rit-text { justify-self: start; } }
 
 /* Funciones */
@@ -96,7 +109,13 @@ p { margin: 0; }
 .shots .phone { --w: min(250px, 64vw); margin-bottom: 20px; box-shadow: 0 0 0 1.5px #3A3A3C, 0 16px 36px rgba(0,0,0,.14); }
 .shots b { font-size: 19px; letter-spacing: -.02em; }
 .shots span { color: var(--text-2); font-size: 15px; }
-@media (min-width: 1000px) { .shots { justify-content: space-between; gap: 20px; } .shots li { width: 230px; } .shots .phone { --w: 230px; } }
+@supports (width: 1cqw) {
+  @media (min-width: 860px) {
+    .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; overflow: visible; }
+    .shots li { width: auto; container-type: inline-size; }
+    .shots .phone { --w: 100cqw; }
+  }
+}
 
 /* Invitación a probarla */
 .try { display: grid; gap: 16px; justify-items: center; text-align: center; padding: 96px var(--pad) 0; }

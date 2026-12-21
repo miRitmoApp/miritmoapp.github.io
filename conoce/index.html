@@ -10,12 +10,18 @@
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Ritmo · Tu día, en orden">
   <meta property="og:description" content="Dilo en voz alta y Ritmo lo apunta. Agenda, tareas, gastos y modo niños. Gratis.">
-  <meta property="og:image" content="https://miritmoapp.github.io/icons/icon-512.png">
+  <meta property="og:image" content="https://miritmoapp.github.io/conoce/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ritmo en el móvil: Inicio, Rit y modo niños">
+  <meta property="og:site_name" content="Ritmo">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="https://miritmoapp.github.io/conoce/">
   <meta property="og:type" content="website">
   <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="conoce.css?v=2">
+  <link rel="stylesheet" href="web.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -41,8 +47,8 @@
       <div class="hero-phone reveal">
         <div class="phone">
           <picture>
-            <source srcset="img/home-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/home-light.webp?v=2" alt="Pantalla de Inicio de Ritmo con el progreso del día, Rit y la agenda" width="786" height="1704" decoding="async" fetchpriority="high">
+            <source srcset="capturas/home-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/home-light.webp" alt="Pantalla de Inicio de Ritmo con el progreso del día, Rit y la agenda" width="786" height="1704" decoding="async" fetchpriority="high">
           </picture>
         </div>
       </div>
@@ -54,25 +60,25 @@
         <h2>Díselo.<br>Él lo apunta.</h2>
         <p class="rit-lead">Habla o escribe como lo harías con un amigo. Toca una frase y mira qué hace:</p>
         <div class="says">
-          <button type="button" class="say" aria-pressed="true" data-shot="rit-evento"><b>«El jueves, dentista a las 5»</b><span>Lo pone en tu calendario, con su día y su hora.</span></button>
+          <button type="button" class="say" aria-pressed="true" data-shot="rit-evento"><b>«El lunes, dentista a las 5»</b><span>Lo pone en tu calendario, con su día y su hora.</span></button>
           <button type="button" class="say" aria-pressed="false" data-shot="rit-gasto"><b>«12 € en la cena»</b><span>Lo suma a tus gastos, ya en su categoría.</span></button>
           <button type="button" class="say" aria-pressed="false" data-shot="rit-agenda"><b>«¿Qué tengo mañana?»</b><span>Te enseña tus planes y tareas de mañana.</span></button>
         </div>
       </div>
-      <div class="phone phone-stack">
+      <div class="rit-stage"><div class="phone phone-stack">
           <picture data-shot="rit-evento" class="is-on">
-            <source srcset="img/rit-evento-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/rit-evento-light.webp?v=2" alt="Rit apunta el dentista en el calendario" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/rit-evento-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/rit-evento-light.webp" alt="Rit apunta el dentista en el calendario" width="786" height="1704" loading="lazy">
           </picture>
           <picture data-shot="rit-gasto">
-            <source srcset="img/rit-gasto-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/rit-gasto-light.webp?v=2" alt="Rit apunta 12 euros en gastos de comida" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/rit-gasto-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/rit-gasto-light.webp" alt="Rit apunta 12 euros en gastos de comida" width="786" height="1704" loading="lazy">
           </picture>
           <picture data-shot="rit-agenda">
-            <source srcset="img/rit-agenda-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/rit-agenda-light.webp?v=2" alt="Rit responde con los planes de mañana" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/rit-agenda-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/rit-agenda-light.webp" alt="Rit responde con los planes de mañana" width="786" height="1704" loading="lazy">
           </picture>
-      </div>
+      </div></div>
     </section>
 
     <section class="features">
@@ -84,8 +90,8 @@
         </div>
         <div class="phone phone-sm">
           <picture>
-            <source srcset="img/tasks-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/tasks-light.webp?v=2" alt="Lista de tareas de hoy en Ritmo" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/tasks-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/tasks-light.webp" alt="Lista de tareas de hoy en Ritmo" width="786" height="1704" loading="lazy">
           </picture>
         </div>
       </article>
@@ -98,8 +104,8 @@
         </div>
         <div class="phone phone-sm">
           <picture>
-            <source srcset="img/money-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/money-light.webp?v=2" alt="Resumen de gastos del mes en Ritmo" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/money-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/money-light.webp" alt="Resumen de gastos del mes en Ritmo" width="786" height="1704" loading="lazy">
           </picture>
         </div>
       </article>
@@ -112,8 +118,8 @@
         </div>
         <div class="phone phone-sm">
           <picture>
-            <source srcset="img/kids-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/kids-light.webp?v=2" alt="Modo niños de Ritmo con misiones, racha y premio" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/kids-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/kids-light.webp" alt="Modo niños de Ritmo con misiones, racha y premio" width="786" height="1704" loading="lazy">
           </picture>
         </div>
       </article>
@@ -125,8 +131,8 @@
         <li>
           <div class="phone">
           <picture>
-            <source srcset="img/calendar-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/calendar-light.webp?v=2" alt="Calendario del mes con los eventos de hoy" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/calendar-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/calendar-light.webp" alt="Calendario del mes con los eventos de hoy" width="786" height="1704" loading="lazy">
           </picture>
           </div>
           <b>Calendario</b><span>Tus eventos de Google Calendar y los nuevos, en un solo sitio.</span>
@@ -134,8 +140,8 @@
         <li>
           <div class="phone">
           <picture>
-            <source srcset="img/sleep-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/sleep-light.webp?v=2" alt="Nota de sueño y gráfica de las últimas siete noches" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/sleep-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/sleep-light.webp" alt="Nota de sueño y gráfica de las últimas siete noches" width="786" height="1704" loading="lazy">
           </picture>
           </div>
           <b>Noche</b><span>Apunta cómo duermes y mira tu nota de sueño, con consejos.</span>
@@ -143,8 +149,8 @@
         <li>
           <div class="phone">
           <picture>
-            <source srcset="img/month-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/month-light.webp?v=2" alt="Resumen del mes con los días completados" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/month-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/month-light.webp" alt="Resumen del mes con los días completados" width="786" height="1704" loading="lazy">
           </picture>
           </div>
           <b>Tu mes</b><span>El resumen de tus tareas, gastos, sueño y rachas.</span>
@@ -152,8 +158,8 @@
         <li>
           <div class="phone">
           <picture>
-            <source srcset="img/room-dark.webp?v=2" media="(prefers-color-scheme: dark)">
-            <img src="img/room-light.webp?v=2" alt="Plan por pasos para mejorar la habitación" width="786" height="1704" loading="lazy">
+            <source srcset="capturas/room-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="capturas/room-light.webp" alt="Plan por pasos para mejorar la habitación" width="786" height="1704" loading="lazy">
           </picture>
           </div>
           <b>Mi habitación</b><span>Un plan por pasos, la lista de la compra y fotos del antes y el después.</span>
@@ -268,6 +274,6 @@
     <nav><a href="../privacy.html">Privacidad</a><a href="../terminos.html">Términos</a><a href="../">Abrir Ritmo</a></nav>
   </footer>
 
-  <script type="module" src="conoce.js?v=2"></script>
+  <script type="module" src="web.js"></script>
 </body>
 </html>
