@@ -44,8 +44,8 @@ export const REMIND = any(
 /** «Una tarea», «un evento nuevo»… solo si detrás viene lo que es («que sea…», «de comprar…», «para…»). */
 const LINK = '(?=$|[ ,:]*(?:$|:|,| (?:que|para|llamad[ao]|titulad[ao]|con el (?:titulo|nombre)|en (?:el|mi) (?:calendario|agenda)|a (?:las|mis) tareas)\\b| de [a-zñ]+(?:ar|er|ir)(?:me|lo|la|le|los|las|les|se)?\\b))';
 const one = (w) => `(?:(?:una?|otr[oa]|el|la|est[ea]) )?(?:nuev[oa] )?(?:${w})(?: nuev[oa]| mas| pendiente)?${LINK}`;
-export const A_TASK = any('(?:dos|tres|cuatro|cinco|varias|unas|estas|\\d) (?:tareas|cosas|cositas)(?: mas)?', one('tarea|recordatorio|pendiente|cosa|rutina|cosita'), '(?:una?|otr[oa]) (?:tarea|recordatorio)(?= [a-zñ]+(?:ar|er|ir)\\b)');
-export const AN_EVENT = any('(?:dos|tres|cuatro|varios|unos|estos|\\d) (?:eventos|planes)', one('evento|plan|cita en el calendario'), '(?:un|otro) evento(?! de)');
+export const A_TASK = any('(?:dos|tres|cuatro|cinco|varias|unas|estas|\\d) (?:tareas|cosas|cositas)(?: mas)?', one('tarea|recordatorio|pendiente|cosa|rutina|cosita'), '(?:una?|otr[oa]) (?:tarea|recordatorio)(?= [a-zñ]+(?:ar|er|ir)\\b)', 'nuev[oa] (?:tarea|recordatorio|pendiente|rutina)(?! de)');
+export const AN_EVENT = any('(?:dos|tres|cuatro|varios|unos|estos|\\d) (?:eventos|planes)', one('evento|plan|cita en el calendario'), '(?:un |otro )?(?:nuevo )?evento(?! de)');
 export const TO_TASKS = '(?:en|a) (?:la |las |mi |mis )?(?:lista de tareas|lista de cosas|tareas|pendientes|to do)';
 export const TO_CALENDAR = '(?:en|a|al) (?:el |la |mi )?(?:google calendar|calendario(?: de google)?|agenda)';
 /** «…a la lista de la compra leche» → comprar leche. */
@@ -75,6 +75,8 @@ export const CONJ = [
   [/^(?:meriendo|merendamos)(?= |$)/, 'Merienda'],
   [/^(?:he quedado|hemos quedado|habia quedado|quedo|quedamos|quede|quedare|quedaremos)(?= |$)/, 'Quedar'],
   [/^(?:juego|jugamos|jugare)(?= |$)/, 'Jugar'], [/^(?:entreno|entrenamos|entrenare)(?= con| en|$)/, 'Entrenar'],
+  ...Object.entries({ 'duermo|dormimos': 'Dormir', 'compro|compramos': 'Comprar', 'llamo|llamamos': 'Llamar', 'viajo|viajamos': 'Viajar', 'vuelvo|volvemos': 'Volver', 'hago|hacemos': 'Hacer', 'veo|vemos': 'Ver', 'grabo|grabamos': 'Grabar', 'entrego|entregamos': 'Entregar', 'expongo|exponemos': 'Exponer', 'presento|presentamos': 'Presentar', 'cuido|cuidamos': 'Cuidar', 'actuo|actuamos': 'Actuar', 'corro|corremos': 'Correr', 'visito|visitamos': 'Visitar', 'celebro|celebramos': 'Celebrar', 'empiezo|empezamos': 'Empezar', 'subo|subimos': 'Subir', 'pago|pagamos': 'Pagar', 'entro|entramos': 'Entrar', 'acompano|acompanamos': 'Acompañar', 'tengo que estar': 'Estar' })
+    .map(([k, v]) => [new RegExp(`^(?:${k})(?= )`), v]),
   [/^(?:salgo|salimos)(?= |$)/, 'Salir'], [/^(?:recojo|recogemos)(?= |$)/, 'Recoger'], [/^(?:llevo|llevamos)(?= |$)/, 'Llevar'],
   [/^(?:me voy|nos vamos|voy|vamos|ire|iremos|vaya)(?= |$)/, 'Ir'], [/^(?:despiertame|desperta(?:rme|dme))(?= |$)/, 'Despertarme'], [/^levantame(?= |$)/, 'Levantarme'],
   // Dicho como orden: «haz los deberes» → «Hacer los deberes»
@@ -85,6 +87,8 @@ export const CONJ = [
 export const SELF = /^(me|nos) (?:tengo que|tenemos que|voy a|vamos a|quiero|tendria que|debo) ([a-zñ]+(?:ar|er|ir))(?= |$)/;
 /** Verbos que se quedan colgando al quitar la fecha: «el cumple de Ana es [el 14 de marzo]», «el vuelo sale [a las 7]». */
 export const TRAILING = ' (?:es|sera|son|cae|sale|llega|empieza|comienza|is|est|e|ist)$';
+/** «Las clases empiezan [el 8]» → «Empiezan las clases». Con hora sobra: «la peli empieza [a las 9]» → «Peli». */
+export const BEGINS = /^((?:el|la|los|las|mi|mis) .+?) (empieza|empiezan|comienza|comienzan|termina|terminan|acaba|acaban|abre|abren|cierra|cierran|sale|salen|llega|llegan)$/;
 /** Donde empieza la explicación (el porqué, el cómo…): a partir de ahí, a la nota. */
 export const CUTS = [
   'porque', 'ya que', 'para que', 'pero', 'aunque', 'asi que', 'antes de que', 'cuando', 'si no', 'sino', 'que si', 'que me', 'que le', 'que te', 'que nos', 'que es', 'que esta', 'que tengo', 'que hay', 'que se', 'que lo', 'que la', 'que ya', 'es decir', 'y luego', 'y despues', 'y asi',
@@ -105,6 +109,8 @@ export const LANG = {
   it: { art: 'il|lo|la|i|gli|le|un|uno|una|mio|mia', go: 'andare (?:al|alla|dal|dalla|dallo|ai|alle)', inf: /^(?!(?:mare|cellulare)$)[a-z]{2,}(?:are|ere|ire|rre|ar|er|ir)(?:gli|le|lo|la|mi|si|ci)?$/, at: 'al|alla|da|dal|in|a', atArt: 'il|la|lo', home: 'casa' },
   de: { art: 'der|die|das|den|dem|ein|eine|einen|einem|mein|meine|meinen', go: '(?:zum|zur) (?=.* gehen$)', inf: null, at: 'im|in der|beim|bei', atArt: 'der|die|das|dem', home: '$^' },
 };
+/** Sin el sitio no se entienden: «Reserva en el Goiko». */
+export const NEEDS_PLACE = /^(?:reserva|mesa|table|reservation|booking|tisch|tavolo|prenotazione|visita|visite|besuch|visit)$/;
 /** Lo que viene detrás de «en» y no es un sitio: «en inglés», «en coche», «en serio»… */
 export const NOT_PLACE = /^(?:su|sus|ingles|frances|espanol|aleman|italiano|catalan|euskera|gallego|serio|punto|coche|bici|bicicleta|metro|bus|autobus|tren|avion|moto|taxi|patinete|linea|persona|grupo|pareja|familia|directo|concreto|general|total|parte|cuanto|seguida|orden|silencio|blanco|limpio|papel|efectivo|mente|vez|caso|principio|teoria|plan|marcha|contra|comun|all|once|least|work on)\b/;
 
@@ -137,13 +143,15 @@ export const MAYBE_EARLY = 'gimnasio|gym|tren|ave|correr|salida|salimos|excursio
 export const MEET = 'quedar|cenar|merendar|almorzar|quedada|meet|rencontrer|voir|encontrar|jantar|incontrare|incontrarmi|treffen';
 /** Sitios a los que se va con cita o con hora: «ir al médico» va al calendario; «ir al banco» es una tarea. */
 export const VISIT = 'peluqueria|barberia|dentista|medico|medica|doctor|doctora|pediatra|ortodoncista|oculista|fisio|fisioterapeuta|psicologo|hospital|cine|teatro|concierto|partido|veterinario|dentist|doctor|hairdresser|cinema|coiffeur|medecin|cabeleireiro|parrucchiere|zahnarzt|arzt|friseur|kino';
+/** «Ir al gimnasio a las 6» se apunta como «Gimnasio». */
+export const OUTING = 'gimnasio|gym|clase|clases|cole|colegio|insti|instituto|piscina|playa|misa|academia|class|school|pool|beach|church|cours|ecole|piscine|plage|aula|escola|praia|ginasio|lezione|scuola|palestra|spiaggia|unterricht|schule|fitnessstudio|schwimmbad';
 /** Avisar justo a la hora, no antes. */
 export const ALARM = 'alarma|despertar(?:me)?|despiertame|levantarme|levantame|alarm|wake me up|wecker';
 /** Con comida de por medio, «a mediodía» son las 14:00. */
 export const LUNCH = 'comer|comida|como|comemos|almorzar|almuerzo|lunch|dejeuner|almoco|almocar|pranzo|pranzare|mittagessen';
 /** Cosas que son del calendario aunque no se diga la hora: exámenes, cumpleaños, viajes, bodas… */
 export const DAY_EVENT = any(
-  'examen|examenes|parcial|selectividad|ebau|cumpleanos|cumple|aniversario|boda|bautizo|comunion|viaje|vacaciones|excursion|concierto|festival|partido|torneo|graduacion|entierro|funeral|puente|festivo|fiestas|vuelo|mudanza|cita|entrevista|revision|operacion|campamento|fiesta|obra de teatro|carrera popular|recital|reunion|tutoria|clase|entreno|entrenamiento|quedar con|quedada|cena|comida (?:con|de|en|familiar)|barbacoa|visita|cabalgata|nochebuena|nochevieja|reyes magos',
+  'examen|examenes|parcial|selectividad|ebau|cumpleanos|cumple|aniversario|boda|bautizo|comunion|viaje|vacaciones|excursion|concierto|festival|partido|torneo|graduacion|entierro|funeral|puente|festivo|fiestas|vuelo|mudanza|cita|entrevista|revision|operacion|campamento|fiesta|obra de teatro|carrera popular|recital|reunion|tutoria|clase|clases|empiezan? las? clases?|entreno|entrenamiento|quedar con|quedada|cena|comida (?:con|de|en|familiar)|barbacoa|visita|cabalgata|nochebuena|nochevieja|reyes magos',
   'exam|exams|test|birthday|anniversary|wedding|trip|holidays?|vacation|concert|festival|match|tournament|graduation|funeral|flight|appointment|interview|party|meeting|dinner|camp',
   'examen|controle|anniversaire|mariage|voyage|vacances|concert|festival|match|tournoi|remise des diplomes|enterrement|vol|rendez-vous|entretien|fete|reunion|sortie scolaire|bapteme',
   'exame|teste|aniversario|casamento|viagem|ferias|concerto|festival|jogo|torneio|formatura|funeral|voo|consulta|entrevista|festa|reuniao|visita de estudo|batizado',

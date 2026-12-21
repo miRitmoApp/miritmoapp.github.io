@@ -9,7 +9,8 @@
 //   4. Lo que queda es lo que hay que hacer: sin «oye Rit, apúntame que», sin muletillas y en lo esencial.
 //      Si se ha dicho más de lo que cabe en un título, la frase entera va a la nota: no se pierde nada.
 //   5. Con todo eso decide si va al calendario o a tus tareas.
-import { lang } from '../core/i18n.js';
+import { lang, t } from '../core/i18n.js';
+import { dayShortMonth } from '../core/dates.js';
 import { toSpanish } from './nlp-langs.js';
 import * as W from './nlp-words.js';
 
@@ -171,6 +172,15 @@ function read(original, now) {
     r.date = dayIn(a, ma); r.until = new Date(r.date.getFullYear(), r.date.getMonth() + (b < a ? 1 : 0), b); r.fixed = true;
   });
   take(`\\b(?:del?|desde el) ${DOW} (?:al?|hasta el) ${DOW}\\b`, (m) => { r.date = nextDow(today, DAYS.indexOf(m[1]) + 1, true); r.until = nextDow(r.date, DAYS.indexOf(m[2]) + 1, true); r.fixed = true; });
+  take(`\\b(?:el )?(primer|primero|segundo|tercer|cuarto|ultimo) ${DOW} (?:de ${MON}|del? (?:proximo )?mes(?: que viene)?|del mes)\\b`, (m) => {
+    const dow = DAYS.indexOf(m[2]) + 1, nth = { primer: 1, primero: 1, segundo: 2, tercer: 3, cuarto: 4, ultimo: 0 }[m[1]];
+    const inMonth = (y, mo) => (nth ? addDays(nextDow(new Date(y, mo, 1), dow, false), (nth - 1) * 7) : addDays(nextDow(addDays(new Date(y, mo + 1, 1), -7), dow, false), 0));
+    const mo = m[3] ? MONTHS.indexOf(m[3]) : today.getMonth() + (/que viene|proximo/.test(m[0]) ? 1 : 0);
+    let d = inMonth(today.getFullYear(), mo); if (d < today) d = m[3] ? inMonth(today.getFullYear() + 1, mo) : inMonth(today.getFullYear(), mo + 1);
+    r.date = d; r.fixed = true;
+  });
+  // «El jueves 5 tarde», «mañana 5 de la tarde»
+  take(`(?<=\\b(?:${DAYS.join('|')}|hoy|manana)[ ,]+)${N}(?: (?:de|por) la)? (tarde|noche)\\b`, (m) => { const x = readTime(m[1], null, null, null, m[2]); if (!x || x.h > 12) return false; r.part = m[2]; r.said = x; });
   take(`\\b(?:el )?(?:dia )?${N} de ${MON}(?: (?:de|del) (\\d{4}))?\\b`, (m) => {
     const d = toNum(m[1]); if (!d || d > 31) return false;
     r.date = dayIn(d, MONTHS.indexOf(m[2]), m[3] ? +m[3] : null); r.fixed = true;
@@ -190,6 +200,14 @@ function read(original, now) {
     const d = toNum(m[1]); if (!d || d > 31) return false;
     r.date = dayIn(d); r.fixed = true; nextMonth = false;
   });
+  // «Antes del jueves»: el último día para hacerlo es el miércoles, y en la nota queda dicho por qué
+  if (r.date) for (const [a, b] of [...spans]) {
+    const m = /\bantes del?\s*$/.exec(src.slice(0, a)); if (!m) continue;
+    r.limit = r.date; r.before = true;
+    spans.push([m.index, a]); src = src.slice(0, m.index) + ' '.repeat(a - m.index) + src.slice(a);
+    const eve = addDays(r.date, -1); if (eve >= today) r.date = eve;
+    break;
+  }
   if (!r.date && nextWeek) r.date = nextDow(today, 1, true);
   if (!r.date && nextMonth) r.date = new Date(today.getFullYear(), today.getMonth() + 1, 1);
   if (!r.date) for (const [name, mo, d] of FEASTS) {
@@ -219,7 +237,7 @@ function read(original, now) {
       || take(`(?:^|(?<=\\s{2}|, ))(?:las|la) ${TIME}`, (m) => set(readTime(m[1], m[2], m[3], m[4], m[5])))
       || take(`\\b(?:las|la) ${TIME}(?=\\s*(?:$|[,.;])|\\s{2})`, (m) => set(readTime(m[1], m[2], m[3], m[4], m[5])))
       || take(/\b(?:a )?(\d{1,2})[:.](\d{2})(?: ?h\b)?(?! ?(?:€|euros?|eur|kg|km|g|l|%)\b)(?![\d,.]\d)/, (m) => (+m[1] > 23 || +m[2] > 59 ? false : set(readTime(m[1], m[2]))))
-      || take(/\b(?:a (\d{1,2})|(1[3-9]|2[0-3])) ?(?:h|hs|hrs|horas)\b/, (m) => set(readTime(m[1] || m[2])))
+      || take(/(?<!\b(?:durante|por|cada|unas|otras|dentro de|de aqui a|en) )\b(?:a (\d{1,2})|([7-9]|1\d|2[0-3])) ?(?:h|hs|hrs|horas)\b(?! de )/, (m) => set(readTime(m[1] || m[2])))
       || take(/\b(?:al?|hacia el|sobre el) mediodia\b/, () => { r.hour = word(W.LUNCH, src) ? 14 : 12; r.minute = 0; })
       || take(/\ba (?:la )?medianoche\b/, () => { r.hour = 0; r.minute = 0; r.plusDay = 1; });
     if (r.hour != null) take(`\\bhasta (?:las |la )?${TIME}`, (m) => {
@@ -306,7 +324,7 @@ function unwrap(text) {
     s = s.slice(0, m.index);
   }
   s = s.replace(/^[¿¡\s,.;:]+|[\s,.;:?!]+$/g, '');
-  { const m = new RegExp(W.TRAILING).exec(fold(s)); if (m && fold(s).slice(0, m.index).includes(' ')) s = s.slice(0, m.index); else if (m && !/ e$/.test(fold(s))) s = s.slice(0, m.index); }
+  { const m = lang() === 'es' && W.BEGINS.test(fold(s)) ? null : new RegExp(W.TRAILING).exec(fold(s)); if (m && fold(s).slice(0, m.index).includes(' ')) s = s.slice(0, m.index); else if (m && !/ e$/.test(fold(s))) s = s.slice(0, m.index); }
   if (shopping && s && !/^comprar\b/.test(fold(s))) s = `comprar ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
   return { s, asked, nudge };
 }
@@ -328,6 +346,7 @@ function toTitle(text, id, event) {
   let s = text.replace(W.NOISE, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/^[,.;:\s]+|[,.;:\s]+$/g, '');
   const said = s;
   if (!s) return { title: '', detail: '', location: '', duty: false };
+  if (id === 'es') { const m = W.BEGINS.exec(fold(s)); if (m) { const what = s.slice(0, m[1].length), verb = s.slice(m[1].length + 1); s = event === 'timed' ? what : `${cap(verb)} ${what.charAt(0).toLowerCase()}${what.slice(1)}`; } }
   let duty = false;
   { const m = id === 'es' && W.SELF.exec(fold(s)); if (m) { duty = true; s = `${m[2]}${m[1]}${s.slice(m[0].length)}`; } }
   // Sin «tengo que», «me gustaría», «es»…
@@ -340,14 +359,15 @@ function toTitle(text, id, event) {
   // «ir a comprar» → «comprar» (pero «ir al médico» se queda)
   { const m = /^(?:ir|irme|pasar|pasarme) (?:a|por) (?=([a-zñ]+))/.exec(fold(s)); if (m && W.LANG.es.inf.test(m[1])) s = s.slice(m[0].length); }
   // «con la Naiara» → «con Naiara», «llamar al Marc» → «llamar a Marc»
-  s = s.replace(/(?<=^|\s)([Cc]on) (?:el|la) (?=\p{Lu}\p{Ll})/gu, '$1 ')
+  s = s.replace(/(?<=^|\s)([Cc]on|para) (?:el|la) (?=\p{Lu}\p{Ll})/gu, '$1 ')
     .replace(/(?<=^|\s)([Cc]umple(?:años)?|[Cc]asa|[Mm]adre|[Pp]adre|[Hh]erman[oa]|[Nn]ovi[oa]|[Rr]egalo) (?:de la|del) (?=\p{Lu}\p{Ll})/gu, '$1 de ')
     .replace(/^((?:[Ll]lamar|[Ee]scribir|[Aa]visar|[Pp]reguntar|[Ff]elicitar|[Aa]yudar|[Vv]er|[Vv]isitar|[Ii]nvitar|[Ee]sperar|[Rr]ecoger|[Aa]compañar|\p{L}+(?:ar|er|ir)le)(?= )[^,]*?) (?:al|a la) (?=\p{Lu}\p{Ll})/u, '$1 a ');
   const full = s;
 
-  // Una cita se llama por lo que es: «ir a la peluquería» → «Peluquería»
+  // Una cita se llama por lo que es: «ir a la peluquería» → «Peluquería» (pero «ir al banco» se queda)
   if (event) {
-    const m = new RegExp(`^(?:${L.go})(?=[ ']|\\p{L})\\s*`, 'u').exec(fold(s)); if (m && s.length > m[0].length) s = s.slice(m[0].length);
+    const m = new RegExp(`^(?:${L.go})(?=[ ']|\\p{L})\\s*`, 'u').exec(fold(s)), what = m && fold(s.slice(m[0].length)).split(' ')[0];
+    if (what && (word(W.VISIT, what) || word(W.OUTING, what) || word(W.DAY_EVENT, what))) s = s.slice(m[0].length);
   }
   // Se corta donde empieza la explicación
   { const f = ` ${fold(s)} `; let at = -1;
@@ -369,7 +389,8 @@ function toTitle(text, id, event) {
       const place = stop > 0 ? m[3].slice(0, stop) : m[3], after = stop > 0 ? m[3].slice(stop) : '';
       const head = fold(m[1]);
       if (!W.NOT_PLACE.test(f) && place.split(' ').length <= 6 && !/^(?:cita|estar|pensar|ir|entrar|participar|hora|appointment|termin|rendez-vous|consulta|appuntamento)$/.test(head) && (!isAction(m[1], id) || word(W.MEET, head))) {
-        location = cap(id === 'fr' && fold(m[2]) === 'chez' ? `chez ${place}` : id === 'de' && fold(m[2]) === 'bei' ? `bei ${place}` : place); s = m[1] + after;
+        location = cap(id === 'fr' && fold(m[2]) === 'chez' ? `chez ${place}` : id === 'de' && fold(m[2]) === 'bei' ? `bei ${place}` : place);
+        if (!W.NEEDS_PLACE.test(head)) s = m[1] + after; // «Reserva» a secas no dice nada: «Reserva en el Goiko»
       }
     }
   }
@@ -379,7 +400,7 @@ function toTitle(text, id, event) {
   const isArt = (w) => new RegExp(`^(?:${W.LANG.es.art})$`).test(fold(w || ''));
   if (id === 'es' && words.length > MAX_WORDS && W.LANG.es.inf.test(fold(words[0])) && isArt(words[1])) words.splice(1, 1);
   const list = /,/.test(s) || /\s(?:y|e|and|et|und)\s(?:\S+ ){0,3}\S+$/.test(fold(s));
-  const max = list || words.join(' ').length <= 46 ? MAX_WORDS + 2 : MAX_WORDS;
+  const max = list || words.join(' ').length <= 52 ? MAX_WORDS + 2 : MAX_WORDS;
   if (words.length > max) {
     let cut = max;
     for (let i = max; i >= 3; i--) if (PREPS.includes(fold(words[i] || ''))) { cut = i; break; }
@@ -390,9 +411,9 @@ function toTitle(text, id, event) {
   const title = cap(words.map((w) => (W.BRANDS.includes(fold(w).replace(/[,.;:]/g, '')) ? cap(w) : w)).join(' ').replace(/[,.;:]+$/, '').trim()) || cap(full);
 
   // La nota guarda la frase entera solo si el título (y el sitio) se han quedado cortos
-  const bare = (x) => fold(x).split(/[^\p{L}\p{N}]+/u).filter((w) => w && !new RegExp(`^(?:${L.art}|en|at|chez|em|no|na|bei|im)$`).test(w)).sort().join(' ');
-  const kept = bare(`${title} ${location}`), whole = bare(event ? full.replace(new RegExp(`^(?:${L.go})\\s*`, 'iu'), '') : full);
-  const detail = kept === whole ? '' : cap(full).replace(/\s*[.!?]?$/, '.');
+  const bare = (x) => fold(x).split(/[^\p{L}\p{N}]+/u).filter((w) => w && !new RegExp(`^(?:${L.art}|en|at|chez|em|no|na|bei|im)$`).test(w));
+  const kept = new Set(bare(`${title} ${location}`)), whole = bare(event ? full.replace(new RegExp(`^(?:${L.go})\\s*`, 'iu'), '') : full);
+  const detail = whole.every((w) => kept.has(w)) ? '' : cap(full).replace(/\s*[.!?]?$/, '.');
   return { title, detail, location, duty, said };
 }
 
@@ -509,12 +530,12 @@ function one(original, now, base = {}) {
   const rrule = yearly ? 'RRULE:FREQ=YEARLY' : { daily: 'RRULE:FREQ=DAILY', weekdays: 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', weekly: 'RRULE:FREQ=WEEKLY', monthly: 'RRULE:FREQ=MONTHLY', custom: `RRULE:FREQ=WEEKLY;BYDAY=${r.days.map((n) => BYDAY[n - 1]).join(',')}`, every: r.every && `RRULE:FREQ=${r.every.unit};INTERVAL=${r.every.n}` }[every] || null;
 
   // ¿Calendario o tareas?
-  const moment = r.moment || (r.part ? PART_LABEL[r.part] : null);
+  const moment = r.moment || r.part ? t(r.moment || PART_LABEL[r.part]) : null;
   let kind;
   if (asked) kind = asked;
   else if (r.before) kind = 'task';
   else if (timed) kind = every && !yearly ? (word(W.CLASS_EVENT, said) || every === 'every' || every === 'monthly' ? 'event' : 'task') : 'event';
-  else if (every && !yearly) kind = 'task';
+  else if (every && !yearly) kind = every === 'every' || every === 'monthly' ? 'event' : 'task'; // las tareas no se repiten cada 3 días o cada mes; el calendario sí
   else if (moment && r.part) kind = doing ? 'task' : 'event';
   else kind = isDayEvent && (date || r.until) ? 'event' : 'task';
 
@@ -536,7 +557,7 @@ function one(original, now, base = {}) {
   if (evStart && r.remindAt && evTimed) { const h = pickHour(r.remindAt, r.remindAt.part || r.part, {}).h; const m = Math.round((evStart - setTime(evStart, h, r.remindAt.m)) / 60000); if (m > 0) reminders.push(m); }
   if (!reminders.length && evTimed && ((nudge && doing) || r.relative != null || word(W.ALARM, name))) reminders = [0];
   if (!evTimed) reminders = reminders.map((m) => (m % 1440 === 0 ? m - 540 : m)); // «un día antes» de algo de todo el día: a las 9
-  if (!evTimed && r.moment) evT.detail = [r.moment, evT.detail].filter(Boolean).join('. ').replace(/([^.])$/, '$1.');
+  if (!evTimed && r.moment) evT.detail = [moment, evT.detail].filter(Boolean).join('. ').replace(/([^.])$/, '$1.');
   const event = { title: evT.title, detail: evT.detail, location: evT.location, start: evStart, end: evEnd, allDay: !evTimed, rrule, understood: known, alt: evTimed && alt && !r.part ? alt : null, reminders: reminders.length ? [...new Set(reminders)].filter((m) => m >= 0 && m <= 40320).sort((a, b) => b - a).slice(0, 2) : null };
 
   // La tarea
@@ -548,7 +569,7 @@ function one(original, now, base = {}) {
   const task = { title: first.title, detail: first.detail, repeat, days,
     date: repeat === 'none' && known ? startOfDay(date || start) : null,
     time: exact && !r.before && start ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : null,
-    moment: r.before && start ? `Antes de las ${pad(start.getHours())}:${pad(start.getMinutes())}` : exact ? null : moment };
+    moment: r.limit ? t(`Antes del ${dayShortMonth(r.limit)}`) : r.before && start ? t(`Antes de las ${pad(start.getHours())}:${pad(start.getMinutes())}`) : exact ? null : moment };
   return { kind, event, task, date: r.date, part: r.part };
 }
 
