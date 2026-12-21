@@ -6,7 +6,10 @@
      email, interest, price: los «entry.NNN» de cada pregunta
    Mientras action esté vacío, el formulario no se enseña y sale «abre en unos días».
    ANALYTICS_TOKEN: token de Cloudflare Web Analytics (sin cookies). Vacío = sin contador. */
-const WAITLIST = { action: '', email: '', interest: '', price: '' };
+const WAITLIST = {
+  action: 'https://docs.google.com/forms/d/e/1FAIpQLSfangwniHDIxlNzeJxxpxou8xv6NSECmchh1v7mgtl4AUBLKQ/formResponse',
+  email: 'entry.1912995387', interest: 'entry.1431646044', price: 'entry.502546574',
+};
 const ANALYTICS_TOKEN = '';
 
 /* ─── Barra superior con línea al hacer scroll ─── */
