@@ -2,7 +2,9 @@
 // Usa el inicio de sesión oficial de Google; el permiso dura 1 hora y se renueva solo al usar la app.
 import { get, update } from '../core/store.js';
 
-const CAL_SCOPE = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly';
+// Lo mínimo: ver y editar eventos, y la lista de calendarios para elegir dónde se apuntan las cosas.
+const LIST_SCOPE = 'https://www.googleapis.com/auth/calendar.calendarlist.readonly';
+const CAL_SCOPE = `https://www.googleapis.com/auth/calendar.events ${LIST_SCOPE}`;
 // Copia automática: una carpeta oculta de Google Drive que solo ve Ritmo (no puede leer tus otros archivos).
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const wantsDrive = () => !!get().settings.driveBackup || localStorage.getItem('ritmo:gwantdrive') === '1';
@@ -10,6 +12,8 @@ const scopes = () => (wantsDrive() ? `${CAL_SCOPE} ${DRIVE_SCOPE}` : CAL_SCOPE);
 /** ¿El permiso que dio Google incluye la copia en Drive? */
 export const hasDrive = () => (localStorage.getItem('ritmo:gscope') || '').includes('drive.appdata');
 const saveScope = (sc) => { if (sc) localStorage.setItem('ritmo:gscope', sc); };
+/** Conexiones hechas antes de la 2.7.1: tienen el permiso antiguo (más amplio) y hay que volver a aceptar una vez. */
+const needsNewConsent = () => { const sc = localStorage.getItem('ritmo:gscope') || ''; return sc.includes('auth/calendar.readonly') && !sc.includes(LIST_SCOPE); };
 const API = 'https://www.googleapis.com/calendar/v3';
 const TOKEN_KEY = 'ritmo:gtoken';
 // ID público de la app «Ritmo» en Google Cloud (no es secreto: identifica la app, no da acceso a nada).
@@ -111,6 +115,7 @@ async function rememberAccount() {
 export function autoRenew() {
   if (!isConfigured() || !wasConnected() || saved()) return false;
   if (!navigator.onLine) return false;
+  if (needsNewConsent()) return false; // en silencio fallaría: Inicio enseña «Reconectar con Google»
   const last = +localStorage.getItem('ritmo:gsilentfail') || 0;
   if (Date.now() - last < 10 * 60000) return false;
   // Si aún no se sabe la cuenta (conexiones de antes), se intenta igual

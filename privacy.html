@@ -30,8 +30,8 @@
   <p>Conectar Google es opcional. Si lo haces, Ritmo pide estos permisos:</p>
   <table>
     <tr><th>Permiso</th><th>Para qué</th></tr>
-    <tr><td>Ver tus calendarios<br><code>calendar.readonly</code></td><td>Enseñarte tu agenda en Inicio y en Calendario, y elegir en qué calendario se apuntan las cosas.</td></tr>
-    <tr><td>Ver y editar eventos<br><code>calendar.events</code></td><td>Crear los eventos que dictas o escribes, los avisos de cobro de tus suscripciones y el aviso para dormir; editarlos o borrarlos cuando tú lo pides. Si activas los pagos automáticos, leer y borrar solo los eventos auxiliares «Pago Ritmo» que crea tu propio Atajo.</td></tr>
+    <tr><td>Ver la lista de tus calendarios<br><code>calendar.calendarlist.readonly</code></td><td>Que elijas en qué calendario se apuntan las cosas y recordar en tu teléfono qué cuenta conectaste.</td></tr>
+    <tr><td>Ver y editar eventos<br><code>calendar.events</code></td><td>Enseñarte tu agenda en Inicio y en Calendario. Crear los eventos que dictas o escribes, los avisos de cobro de tus suscripciones y el aviso para dormir; editarlos o borrarlos cuando tú lo pides. Si activas los pagos automáticos, leer y borrar solo los eventos auxiliares «Pago Ritmo» que crea tu propio Atajo.</td></tr>
     <tr><td>Carpeta privada de la app en Drive<br><code>drive.appdata</code></td><td>Solo si activas la copia automática: guardar y recuperar una copia de seguridad de tus datos de Ritmo. Es un espacio oculto al que solo Ritmo tiene acceso; Ritmo no puede ver el resto de tu Drive.</td></tr>
   </table>
   <ul>
@@ -65,7 +65,7 @@
 
   <section class="en" lang="en">
     <h2>Summary in English (Google API data)</h2>
-    <p>Ritmo is a client-side web app. If the user connects Google, Ritmo requests <code>calendar.readonly</code> (show the user's agenda and calendar list), <code>calendar.events</code> (create, edit and delete events the user dictates or asks for) and, only if the user enables backups, <code>drive.appdata</code> (store and restore a backup in the app's hidden Drive folder). All requests go directly from the user's device to Google. Ritmo has no backend, does not store, sell, share or transfer Google user data, does not use it for advertising, and does not use it to train AI models. Ritmo's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+    <p>Ritmo is a client-side web app. If the user connects Google, Ritmo requests <code>calendar.calendarlist.readonly</code> (let the user choose which calendar to use, and remember on the device which account is connected), <code>calendar.events</code> (show the user's agenda; create, edit and delete events the user dictates or asks for) and, only if the user enables backups, <code>drive.appdata</code> (store and restore a backup in the app's hidden Drive folder). All requests go directly from the user's device to Google. Ritmo has no backend, does not store, sell, share or transfer Google user data, does not use it for advertising, and does not use it to train AI models. Ritmo's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
   </section>
 
   <footer><a href="conoce/">Ritmo</a> · <a href="terminos.html">Términos</a> · © 2026 Ritmo</footer>
