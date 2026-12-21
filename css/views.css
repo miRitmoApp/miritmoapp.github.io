@@ -697,3 +697,106 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .night-mini .room-mini-next, .pay-card .row-title, .pay-card .row-sub { white-space: normal; }
 .pay-card .row-sub { display: block; }
 .sleep .row-sub { white-space: normal; }
+
+/* ---------- Apple Pay › Guía paso a paso ---------- */
+.sheet.sheet-tall { height: calc(100dvh - var(--safe-top) - 24px - var(--kb)); }
+.ps { display: flex; flex-direction: column; min-height: 100%; }
+.ps-top { position: sticky; top: -8px; z-index: 2; background: inherit; padding: 2px 0 12px; }
+.sheet .ps-top { background: var(--bg); }
+:root[data-theme="dark"] .sheet .ps-top { background: var(--bg-2); }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .sheet .ps-top { background: var(--bg-2); } }
+.ps-progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.ps-progress i { height: 4px; border-radius: 2px; background: var(--surface-2); transition: background-color var(--t) var(--ease); }
+.ps-progress i.on { background: var(--ink); }
+.ps-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; min-height: 22px; }
+.ps-count { font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: .01em; }
+.ps-resume { font-size: 13px; font-weight: 600; color: var(--text-2); padding: 4px 0 4px 12px; }
+.ps-resume:active { opacity: .5; }
+.ps-stage { overflow: hidden; touch-action: pan-y; }
+.ps-page.in-r { animation: psInR var(--t-slow) var(--ease); }
+.ps-page.in-l { animation: psInL var(--t-slow) var(--ease); }
+@keyframes psInR { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes psInL { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ps-t { font-size: 24px; font-weight: 700; letter-spacing: -.025em; margin: 20px 0 8px; }
+.ps-p { font-size: 17px; line-height: 1.45; margin: 0; color: var(--text); }
+.ps-p b { font-weight: 650; }
+.ps-copy { margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.ps-tip { display: flex; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface); font-size: 14px; line-height: 1.4; color: var(--text-2); }
+.ps-tip svg { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--text); }
+.ps-foot { display: grid; grid-template-columns: 52px 1fr; gap: 10px; }
+.ps-back { padding: 0; }
+
+/* El dibujo: imita Atajos sin pretender ser una captura */
+.ps-phone { --ios-blue: #0A84FF; --hot: #FF9F0A; position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 236px; padding: 12px; border-radius: 24px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; color: var(--text); overflow: hidden; }
+.ps-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 32px; }
+.ps-nav-t { text-align: center; font-weight: 700; font-size: 14px; }
+.ps-nav-side { display: flex; } .ps-nav-side.r { justify-content: flex-end; }
+.ps-nav-side { font-size: 20px; line-height: 1; color: var(--ios-blue); }
+.ps-circ { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--elevated); box-shadow: 0 0 0 1px var(--line); font-size: 15px; color: var(--ios-blue); font-weight: 600; line-height: 1; }
+.ps-card { background: var(--elevated); border-radius: 16px; overflow: visible; box-shadow: 0 0 0 .5px var(--line); }
+.ps-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; padding: 0 12px; border-radius: 12px; }
+.ps-row + .ps-row { box-shadow: inset 0 .5px 0 var(--line); }
+.ps-row.tall { justify-content: flex-start; min-height: 46px; }
+.ps-row.tall small { display: block; color: var(--text-2); font-size: 12px; margin-top: 1px; }
+.ps-row-v { color: var(--text-2); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-sec { font-weight: 700; font-size: 15px; letter-spacing: -.01em; margin: 4px 2px -2px; }
+.ps-blue { color: var(--ios-blue); }
+.ps-app { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; flex: none; font-size: 12px; font-weight: 700; }
+.ps-app.wallet { background: var(--ios-blue); color: #fff; }
+.ps-app.cal { background: #fff; color: #111; box-shadow: 0 0 0 .5px rgba(0,0,0,.15); border-top: 4px solid #FF3B30; font-size: 11px; }
+.ps-sentence { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; padding: 10px 12px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.ps-sentence .ps-app { margin-right: 4px; }
+.ps-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 8px; background: rgba(10,132,255,.1); color: var(--ios-blue); font-weight: 600; }
+.ps-field.soft { opacity: .55; }
+.ps-caret { width: 2px; height: 15px; background: var(--ios-blue); border-radius: 1px; animation: psCaret 1s steps(1) infinite; }
+@keyframes psCaret { 50% { opacity: 0; } }
+.ps-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 8px; background: rgba(10,132,255,.14); color: var(--ios-blue); font-weight: 600; white-space: nowrap; }
+.ps-pill i { font-style: normal; font-size: 11px; opacity: .9; }
+.ps-sw { position: relative; display: inline-block; width: 40px; height: 24px; border-radius: 99px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); flex: none; }
+.ps-sw span { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform var(--t) var(--ease); }
+.ps-sw.on { background: #34C759; box-shadow: none; } .ps-sw.on span { transform: translateX(16px); }
+.ps-sw.anim { animation: psSwBg 2.6s var(--ease-out) infinite; } .ps-sw.anim span { animation: psSwKnob 2.6s var(--ease-out) infinite; }
+@keyframes psSwBg { 0%, 30% { background: #34C759; } 50%, 100% { background: var(--surface-2); } }
+@keyframes psSwKnob { 0%, 30% { transform: translateX(16px); } 50%, 100% { transform: none; } }
+.ps-search { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 99px; background: var(--surface-2); color: var(--text-2); font-size: 14px; }
+.ps-search.top { margin-bottom: 2px; }
+.ps-typed { color: var(--text); } .ps-ph { color: var(--text-3); }
+.ps-chip { padding: 2px 8px; border-radius: 6px; background: var(--text-3); color: var(--bg); font-weight: 600; font-size: 12px; }
+.ps-results { background: var(--elevated); border-radius: 16px; box-shadow: 0 0 0 .5px var(--line); }
+.ps-results .ps-row { gap: 10px; }
+.ps-fill { flex: 1; min-height: 6px; }
+.ps-empty { flex: 1; display: grid; place-items: center; min-height: 110px; color: var(--text-3); font-weight: 600; }
+.ps-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 99px; background: var(--elevated); box-shadow: 0 0 0 .5px var(--line); text-align: center; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.ps-tabs span { padding: 7px 2px; border-radius: 99px; }
+.ps-tabs span.on { background: var(--surface-2); color: var(--ios-blue); }
+.ps-kbbar { display: flex; gap: 8px; margin-top: auto; padding: 6px; border-radius: 99px; background: var(--elevated); box-shadow: 0 0 0 .5px var(--line); font-weight: 600; white-space: nowrap; overflow: hidden; }
+.ps-kbbar span { padding: 6px 10px; border-radius: 99px; }
+.ps-link { width: 1.5px; height: 12px; background: var(--line-strong); margin: -8px auto -8px; }
+.ps-center { display: flex; justify-content: center; }
+.ps-menu { align-self: center; min-width: 150px; margin-top: 2px; border-radius: 14px; background: var(--elevated); box-shadow: 0 6px 22px rgba(0,0,0,.16), 0 0 0 .5px var(--line); overflow: hidden; }
+.ps-menu div { padding: 8px 14px; font-weight: 500; } .ps-menu div + div { box-shadow: inset 0 .5px 0 var(--line); }
+.ps-menu div.on { color: var(--ios-blue); font-weight: 650; }
+.ps-tools { display: flex; justify-content: space-around; align-items: center; height: 40px; border-radius: 99px; background: var(--elevated); box-shadow: 0 0 0 .5px var(--line); font-size: 17px; color: var(--text-2); }
+.ps-no { position: relative; color: var(--text-3); }
+.ps-no::after { content: ""; position: absolute; left: -5px; right: -5px; top: 50%; height: 2px; background: #FF3B30; transform: rotate(-35deg); border-radius: 1px; }
+.ps-phone .faded { opacity: .38; }
+
+/* Dónde tocar: un anillo naranja que late (sin dedos que tapen el texto) */
+.ps-hot { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--hot) !important; border-radius: 10px; }
+.ps-pill.ps-hot, .ps-field.ps-hot { border-radius: 8px; }
+.ps-circ.ps-hot { border-radius: 50%; }
+.ps-hot::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; box-shadow: 0 0 0 0 var(--hot); animation: psPulse 1.8s var(--ease-out) infinite; pointer-events: none; }
+@keyframes psPulse { 0% { box-shadow: 0 0 0 0 rgba(255,159,10,.55); } 100% { box-shadow: 0 0 0 10px rgba(255,159,10,0); } }
+@media (prefers-reduced-motion: reduce) { .ps-hot::after, .ps-caret, .ps-sw.anim, .ps-sw.anim span, .ps-page.in-r, .ps-page.in-l { animation: none; } }
+
+/* Guía corta (resumen) */
+.pay-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: start; gap: 6px; margin: 4px 0 6px; text-align: center; font-size: 13px; line-height: 1.3; color: var(--text-2); }
+.pay-flow b { display: block; font-size: 24px; margin-bottom: 4px; }
+.pay-flow > i { font-style: normal; color: var(--text-3); padding-top: 8px; }
+.pay-start { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 18px; padding: 16px; border-radius: var(--r-lg); background: var(--ink); color: var(--on-ink); text-align: left; transition: transform var(--t-fast) var(--ease); }
+.pay-start:active { transform: scale(.98); }
+.pay-start-n { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.14); font-size: 22px; flex: none; }
+:root[data-theme="dark"] .pay-start-n { background: rgba(0,0,0,.1); }
+.pay-start-t { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
+.pay-start-s { font-size: 13px; opacity: .7; margin-top: 2px; }
+.pay-start svg { width: 20px; height: 20px; margin-left: auto; flex: none; }
