@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="conoce.css">
+  <link rel="stylesheet" href="conoce.css?v=2">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -32,25 +32,47 @@
       <div class="hero-text reveal">
         <p class="eyebrow">Gratis · Sin registro · iPhone y Android</p>
         <h1>Tu día,<br>en orden.</h1>
-        <p class="lead">Agenda, tareas, gastos y un modo niños que convierte ordenar el cuarto en un juego. Dilo en voz alta y Ritmo lo apunta.</p>
+        <p class="lead">Agenda, tareas, gastos, sueño y hasta tu habitación, en una sola app. Dilo en voz alta y Ritmo lo apunta.</p>
         <div class="cta">
           <a class="btn" href="../">Probar gratis</a>
-          <a class="btn btn-ghost" href="#pro">Ritmo Pro</a>
+          <a class="btn btn-ghost" href="#rit">Ver qué hace</a>
         </div>
       </div>
       <div class="hero-phone reveal">
         <div class="phone">
           <picture>
-            <source srcset="img/home-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="img/home-light.webp" alt="Pantalla de Inicio de Ritmo con el progreso del día, Rit y la agenda" width="393" height="852" fetchpriority="high">
+            <source srcset="img/home-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/home-light.webp?v=2" alt="Pantalla de Inicio de Ritmo con el progreso del día, Rit y la agenda" width="786" height="1704" decoding="async" fetchpriority="high">
           </picture>
         </div>
       </div>
     </section>
 
-    <section class="quote reveal">
-      <p>«Mañana a las cinco, cumple de Marta.»</p>
-      <span>Lo dices. Ritmo lo pone en tu calendario.</span>
+    <section class="rit reveal" id="rit">
+      <div class="rit-text">
+        <p class="eyebrow">Rit, tu asistente</p>
+        <h2>Díselo.<br>Él lo apunta.</h2>
+        <p class="rit-lead">Habla o escribe como lo harías con un amigo. Toca una frase y mira qué hace:</p>
+        <div class="says">
+          <button type="button" class="say" aria-pressed="true" data-shot="rit-evento"><b>«El jueves, dentista a las 5»</b><span>Lo pone en tu calendario, con su día y su hora.</span></button>
+          <button type="button" class="say" aria-pressed="false" data-shot="rit-gasto"><b>«12 € en la cena»</b><span>Lo suma a tus gastos, ya en su categoría.</span></button>
+          <button type="button" class="say" aria-pressed="false" data-shot="rit-agenda"><b>«¿Qué tengo mañana?»</b><span>Te enseña tus planes y tareas de mañana.</span></button>
+        </div>
+      </div>
+      <div class="phone phone-stack">
+          <picture data-shot="rit-evento" class="is-on">
+            <source srcset="img/rit-evento-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/rit-evento-light.webp?v=2" alt="Rit apunta el dentista en el calendario" width="786" height="1704" loading="lazy">
+          </picture>
+          <picture data-shot="rit-gasto">
+            <source srcset="img/rit-gasto-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/rit-gasto-light.webp?v=2" alt="Rit apunta 12 euros en gastos de comida" width="786" height="1704" loading="lazy">
+          </picture>
+          <picture data-shot="rit-agenda">
+            <source srcset="img/rit-agenda-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/rit-agenda-light.webp?v=2" alt="Rit responde con los planes de mañana" width="786" height="1704" loading="lazy">
+          </picture>
+      </div>
     </section>
 
     <section class="features">
@@ -62,8 +84,8 @@
         </div>
         <div class="phone phone-sm">
           <picture>
-            <source srcset="img/tasks-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="img/tasks-light.webp" alt="Lista de tareas de hoy en Ritmo" width="393" height="852" loading="lazy">
+            <source srcset="img/tasks-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/tasks-light.webp?v=2" alt="Lista de tareas de hoy en Ritmo" width="786" height="1704" loading="lazy">
           </picture>
         </div>
       </article>
@@ -76,8 +98,8 @@
         </div>
         <div class="phone phone-sm">
           <picture>
-            <source srcset="img/money-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="img/money-light.webp" alt="Resumen de gastos del mes en Ritmo" width="393" height="852" loading="lazy">
+            <source srcset="img/money-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/money-light.webp?v=2" alt="Resumen de gastos del mes en Ritmo" width="786" height="1704" loading="lazy">
           </picture>
         </div>
       </article>
@@ -90,20 +112,70 @@
         </div>
         <div class="phone phone-sm">
           <picture>
-            <source srcset="img/kids-dark.webp" media="(prefers-color-scheme: dark)">
-            <img src="img/kids-light.webp" alt="Modo niños de Ritmo con misiones, racha y premio" width="393" height="852" loading="lazy">
+            <source srcset="img/kids-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/kids-light.webp?v=2" alt="Modo niños de Ritmo con misiones, racha y premio" width="786" height="1704" loading="lazy">
           </picture>
         </div>
       </article>
     </section>
 
+    <section class="gallery reveal" aria-labelledby="mas">
+      <h2 id="mas">Y hay mucho más dentro.</h2>
+      <ul class="shots" tabindex="0" aria-label="Más pantallas de Ritmo">
+        <li>
+          <div class="phone">
+          <picture>
+            <source srcset="img/calendar-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/calendar-light.webp?v=2" alt="Calendario del mes con los eventos de hoy" width="786" height="1704" loading="lazy">
+          </picture>
+          </div>
+          <b>Calendario</b><span>Tus eventos de Google Calendar y los nuevos, en un solo sitio.</span>
+        </li>
+        <li>
+          <div class="phone">
+          <picture>
+            <source srcset="img/sleep-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/sleep-light.webp?v=2" alt="Nota de sueño y gráfica de las últimas siete noches" width="786" height="1704" loading="lazy">
+          </picture>
+          </div>
+          <b>Noche</b><span>Apunta cómo duermes y mira tu nota de sueño, con consejos.</span>
+        </li>
+        <li>
+          <div class="phone">
+          <picture>
+            <source srcset="img/month-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/month-light.webp?v=2" alt="Resumen del mes con los días completados" width="786" height="1704" loading="lazy">
+          </picture>
+          </div>
+          <b>Tu mes</b><span>El resumen de tus tareas, gastos, sueño y rachas.</span>
+        </li>
+        <li>
+          <div class="phone">
+          <picture>
+            <source srcset="img/room-dark.webp?v=2" media="(prefers-color-scheme: dark)">
+            <img src="img/room-light.webp?v=2" alt="Plan por pasos para mejorar la habitación" width="786" height="1704" loading="lazy">
+          </picture>
+          </div>
+          <b>Mi habitación</b><span>Un plan por pasos, la lista de la compra y fotos del antes y el después.</span>
+        </li>
+      </ul>
+    </section>
+
     <section class="grid reveal" aria-label="Más cosas que hace Ritmo">
-      <div class="tile"><b>Google Calendar</b><span>Ve y crea tus eventos sin salir de Ritmo.</span></div>
-      <div class="tile"><b>Tu noche</b><span>Apunta cómo duermes y recibe consejos.</span></div>
-      <div class="tile"><b>Tu habitación</b><span>Plan por pasos, compras y fotos de antes y después.</span></div>
-      <div class="tile"><b>Racha</b><span>Días seguidos con Ritmo. Engancha, pero sano.</span></div>
+      <div class="tile"><b>Pagos que se apuntan solos</b><span>Pagas con Apple Pay y el gasto aparece en Ritmo. Solo en iPhone, se configura una vez.</span></div>
+      <div class="tile"><b>Avisos de cobro</b><span>Un recordatorio en tu Google Calendar antes de que te cobren una suscripción.</span></div>
+      <div class="tile"><b>Racha</b><span>Cada día que entras suma. A ver hasta dónde llegas.</span></div>
+      <div class="tile"><b>Inicio a tu gusto</b><span>Ordena las tarjetas y esconde las que no uses.</span></div>
+      <div class="tile"><b>En 6 idiomas</b><span>Español, inglés, francés, portugués, italiano y alemán.</span></div>
+      <div class="tile"><b>Copia de seguridad</b><span>En tu Google Drive o en un archivo, tú eliges.</span></div>
       <div class="tile"><b>Sin conexión</b><span>Funciona aunque no tengas internet.</span></div>
       <div class="tile"><b>Claro y oscuro</b><span>Se adapta solo a tu teléfono.</span></div>
+    </section>
+
+    <section class="try reveal">
+      <h2>Pruébala ahora.</h2>
+      <p>Se abre en el navegador. Sin descargas, sin cuenta y gratis.</p>
+      <a class="btn" href="../">Abrir Ritmo</a>
     </section>
 
     <section class="privacy reveal" id="privacidad">
@@ -196,6 +268,6 @@
     <nav><a href="../privacy.html">Privacidad</a><a href="../terminos.html">Términos</a><a href="../">Abrir Ritmo</a></nav>
   </footer>
 
-  <script type="module" src="conoce.js"></script>
+  <script type="module" src="conoce.js?v=2"></script>
 </body>
 </html>

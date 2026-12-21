@@ -49,16 +49,31 @@ p { margin: 0; }
 .hero-phone { display: flex; justify-content: center; }
 @media (min-width: 860px) { .hero { grid-template-columns: 1.1fr .9fr; padding-top: 88px; } }
 
-/* Marco de teléfono */
-.phone { width: min(300px, 74vw); aspect-ratio: 393 / 852; border-radius: 46px; padding: 10px; background: #0A0A0A; box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset, 0 30px 80px rgba(0,0,0,.18); }
-@media (prefers-color-scheme: dark) { .phone { background: #1C1C1E; box-shadow: 0 0 0 1px rgba(255,255,255,.12) inset, 0 30px 80px rgba(0,0,0,.6); } }
-.phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 37px; }
-.phone-sm { width: min(260px, 66vw); }
+/* Marco de teléfono: todo sale de --w para que las curvas mantengan la proporción a cualquier tamaño */
+.phone { --w: min(300px, 74vw); position: relative; flex: none; width: var(--w); border-radius: calc(var(--w) * .165); padding: calc(var(--w) * .028); background: #0A0A0A; box-shadow: 0 0 0 1.5px #3A3A3C, 0 30px 80px rgba(0,0,0,.18); }
+.phone::before, .phone::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: #3A3A3C; }
+.phone::before { left: -4px; top: 21%; height: 8%; box-shadow: 0 calc(var(--w) * .22) 0 #3A3A3C; }
+.phone::after { right: -4px; top: 25%; height: 12%; }
+@media (prefers-color-scheme: dark) { .phone { box-shadow: 0 0 0 1.5px #48484A, 0 30px 80px rgba(0,0,0,.6); } .phone::before, .phone::after { background: #48484A; } .phone::before { box-shadow: 0 calc(var(--w) * .22) 0 #48484A; } }
+.phone img { width: 100%; height: auto; border-radius: calc(var(--w) * .137); }
+.phone-sm { --w: min(270px, 68vw); }
 
-/* Frase de ejemplo */
-.quote { text-align: center; padding: 72px var(--pad); display: grid; gap: 10px; }
-.quote p { font-size: clamp(26px, 6vw, 42px); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
-.quote span { color: var(--text-2); font-size: 17px; }
+/* Rit: tocas una frase y el móvil enseña qué hace */
+.rit { display: grid; gap: 40px; justify-items: center; align-items: center; max-width: 1100px; margin: 0 auto; padding: 96px var(--pad); }
+.rit-text { display: grid; gap: 16px; width: 100%; max-width: 30rem; }
+.rit-lead { color: var(--text-2); font-size: 17px; }
+.says { display: grid; gap: 8px; margin-top: 8px; }
+.say { display: grid; gap: 2px; text-align: left; padding: 16px 20px; border: 0; border-radius: 20px; background: var(--bg-2); color: var(--text); font: 15px/1.4 var(--font); cursor: pointer; transition: background .3s var(--ease), color .3s var(--ease), transform .2s var(--ease); -webkit-tap-highlight-color: transparent; }
+.say b { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.say span { color: var(--text-2); transition: color .3s var(--ease); }
+.say:active { transform: scale(.98); }
+.say:focus-visible, .shots:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.say[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+.say[aria-pressed=true] span { color: inherit; opacity: .7; }
+.phone-stack { display: grid; scroll-margin: 72px 0 20px; }
+.phone-stack picture { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s; }
+.phone-stack picture.is-on { opacity: 1; visibility: visible; }
+@media (min-width: 860px) { .rit { grid-template-columns: 1fr 1fr; padding-block: 128px; } .rit-text { justify-self: start; } }
 
 /* Funciones */
 .features { display: grid; gap: 24px; padding: 0 var(--pad); max-width: 1100px; margin: 0 auto; }
@@ -72,10 +87,26 @@ p { margin: 0; }
   .feature .phone { justify-self: center; }
 }
 
+/* Galería: se desliza en el móvil, en fila en pantallas anchas */
+.gallery { max-width: 1100px; margin: 0 auto; padding-top: 96px; }
+.gallery h2 { padding: 0 var(--pad); }
+.shots { list-style: none; margin: 0; padding: 36px var(--pad) 48px; display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); scrollbar-width: none; }
+.shots::-webkit-scrollbar { display: none; }
+.shots li { flex: none; width: min(250px, 64vw); scroll-snap-align: start; display: grid; gap: 4px; align-content: start; }
+.shots .phone { --w: min(250px, 64vw); margin-bottom: 20px; box-shadow: 0 0 0 1.5px #3A3A3C, 0 16px 36px rgba(0,0,0,.14); }
+.shots b { font-size: 19px; letter-spacing: -.02em; }
+.shots span { color: var(--text-2); font-size: 15px; }
+@media (min-width: 1000px) { .shots { justify-content: space-between; gap: 20px; } .shots li { width: 230px; } .shots .phone { --w: 230px; } }
+
+/* Invitación a probarla */
+.try { display: grid; gap: 16px; justify-items: center; text-align: center; padding: 96px var(--pad) 0; }
+.try p { color: var(--text-2); font-size: 18px; }
+
 /* Cuadrícula de extras */
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; padding: 24px var(--pad) 0; max-width: 1100px; margin: 0 auto; }
-.tile { display: grid; gap: 4px; padding: 22px; border-radius: 22px; background: var(--bg-2); }
-.tile b { font-size: 17px; letter-spacing: -.01em; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 24px var(--pad) 0; max-width: 1100px; margin: 0 auto; }
+@media (min-width: 860px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+.tile { display: grid; gap: 6px; align-content: start; padding: 20px; border-radius: 22px; background: var(--bg-2); }
+.tile b { font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
 .tile span { color: var(--text-2); font-size: 15px; }
 
 /* Secciones de texto */
