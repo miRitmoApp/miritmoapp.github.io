@@ -82,7 +82,7 @@ export function openPayGuide() {
       step(5, ['Toca ', b('Nueva automatización en blanco'), ', luego ', b('Añadir acción'), ', busca ', b('Añadir nuevo evento'), ' (la del calendario) y tócala.']),
       step(6, ['Toca la palabra azul ', b('Evento'), ' y escribe ', b('Pago Ritmo - '), '. En la barra de encima del teclado desliza hasta ', b('Entrada del atajo'), ' y tócala; toca la burbuja y elige ', b('Importe'), '. Escribe « - », repite y elige ', b('Comercio'), '.'], h('div', null, copyBtn, mock)),
       step(7, ['La fecha sale como «Mañana a las…»: toca cada fecha, ', b('Seleccionar variable'), ' y elige ', b('Fecha actual'), '. Si no, el gasto saldría con fecha de mañana.']),
-      step(8, ['Toca la flecha azul ', b('›'), ' de la acción y en Calendario elige ', calName, '. Vuelve con ', b('‹'), '. No pulses ▶: se probaría con datos vacíos.']),
+      step(8, ['Toca la flecha azul ', b('›'), ' de la acción: en Calendario elige ', calName, ' y apaga ', b('Mostrar la hoja de redacción'), ' (si no, te pedirá confirmar cada pago). Vuelve con ', b('‹'), '. No pulses ▶.']),
       step(9, ['¡Listo! Vuelve aquí, toca ', b('Ya lo he creado: activar'), ' y paga algo con Apple Pay. Al abrir Ritmo lo verás en Gastos.'])),
     h('div', { class: 'pay-notes' },
       h('div', null, icon('check'), h('span', null, 'Ritmo borra ese evento auxiliar del calendario en cuanto apunta el gasto: tu agenda no se llena de pagos.')),
