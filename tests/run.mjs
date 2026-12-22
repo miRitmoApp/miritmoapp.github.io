@@ -135,6 +135,7 @@ if (!PART) {
   L.openPlaces(new Uint8Array(readFileSync(new URL(L.PLACES_FILE, ROOT))));
   for (const [m, c] of expected('lugares.txt')) check(`lista: «${m}»`, P.guessCategory(m), c);
   check('con la lista, lo que ya se sabía sigue igual', expected('comercios.txt').filter(([m, c]) => c !== 'otros' && P.guessCategory(m) !== c), []);
+  check('un gasto dictado no se busca en la lista: «multa» no es un bar', ['Multa', 'Chaqueta', 'Vuelo', 'Maleta', 'Comisión'].filter((m) => P.guessCategory(m, { spoken: true }) !== 'otros'), []);
   // La lista se fabrica y se lee igual (tools/lugares.mjs → js/domain/places.js), con comercios inventados
   const shops = [['Restaurante Brulana', 'food_and_drink>restaurant', 'Tomares'], ['Trulo & Gomila', 'food_and_drink>restaurant', 'Vigo'], ['Trikitraka', 'shopping>fashion_and_apparel_store', 'Vigo'], ['Trikitraka', 'shopping>fashion_and_apparel_store', 'Tomares'], ['Trikitraka', 'food_and_drink>restaurant', 'Reus'], ...['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((x) => [`Zumbalú ${x}`, 'shopping>fashion_and_apparel_store', 'Tomares'])];
   L.openPlaces(B.build(await B.read(shops.map((s) => s.join('\t')))).bytes);
@@ -151,9 +152,9 @@ if (!PART) {
   check('aprende el comercio y corrige los pagos de allí', P.learnMerchant('Kaymo', 'comida'), 1);
   check('lo aprendido manda en los pagos nuevos', P.guessCategory('Kaymo'), 'comida');
   check('los demás pagos no se tocan', S.get().expenses.find((e) => e.id === 'b').categoryId, 'otros');
-  P.learnMerchant('Boldú', 'ocio'); P.learnMerchant('Bar', 'ocio');
+  P.learnMerchant('Boldú', 'ocio'); P.learnMerchant('Bar', 'ocio'); P.learnMerchant('Restaurante', 'ocio'); P.learnMerchant('Tienda', 'regalos');
   check('lo aprendido vale para otra tienda del mismo sitio', P.guessCategory('BOLDU GRAN VIA 12'), 'ocio');
-  check('una palabra suelta no arrastra a las demás', P.guessCategory('Bar Tomás'), 'comida');
+  check('una palabra suelta no arrastra a las demás', ['Bar Tomás', 'Restaurante Luna', 'Tienda Norte'].map((m) => P.guessCategory(m)), ['comida', 'comida', 'compras']);
 
   /* ---------- Borrar algo que ya no existe no borra otra cosa ---------- */
   const T = await imp('js/domain/tasks.js');

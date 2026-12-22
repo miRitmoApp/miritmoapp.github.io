@@ -6,9 +6,10 @@
 //   ^dia           solo si el nombre empieza así: «Dia Market» es el súper, «Buen Dia» no
 // El número es la fuerza. Si un nombre tiene varias pistas gana la más fuerte y, a igualdad, la primera:
 //   4 no hay duda, aunque lleve otra marca dentro («Uber Eats», «Zara Home», «Parking Hospital»)
-//   3 el tipo de sitio («restaurante», «farmacia», «zapatería»)
+//   3 el tipo de sitio («bar», «farmacia», «zapatería»); con 3.5, el que manda si hay dos («Hotel Restaurante El Mero», «Peluquería Canina»)
 //   2 marcas, y sitios que tienen otros dentro («Cafetería del Museo» es una cafetería)
 //   1 pistas flojas («market», «club», «shop»); con menos de 1, las que solo valen si no hay nada más («Casa Pepe»)
+// Desde 2, la palabra manda sobre la lista de comercios (js/domain/places.js); por debajo, manda la lista.
 // «otros» también cuenta: son sitios que se sabe qué son y no encajan en ninguna categoría (un cajero, Correos…).
 // Al cambiar algo: node tests/run.mjs, que prueba comercios reales y comprueba que ni ciudades ni apellidos despisten.
 export const SIGNS = [

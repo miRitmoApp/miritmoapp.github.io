@@ -39,17 +39,19 @@ export function parsePay(title) {
  * los siguientes pagos allí ya van a Ocio); si no, por lo que dice su nombre: «Bar Tomás» (domain/merchants.js); si no dice
  * nada claro, por la lista de comercios: «La Lola» es un bar (domain/places.js); y si tampoco está, por una pista floja: «Casa Pepe».
  * Apple Pay solo le pasa a Atajos el importe y el nombre del comercio: ni la ubicación ni la categoría de Wallet.
+ * Con spoken (un gasto dictado a Rit) la lista no se mira: «multa» o «chaqueta» son lo que has pagado, no el nombre de un bar.
  */
-export function guessCategory(merchant) {
+export function guessCategory(merchant, { spoken = false } = {}) {
   const cats = get().categories.map((c) => c.id), or = (id) => (cats.includes(id) ? id : null), words = byWords(merchant) || {};
-  return or(learned(merchant)) || (words.force >= 2 && or(words.cat)) || or(byPlace(merchant)) || or(words.cat) || or('otros') || cats[0];
+  return or(learned(merchant)) || (words.force >= 2 && or(words.cat)) || (!spoken && or(byPlace(merchant))) || or(words.cat) || or('otros') || cats[0];
 }
 
 /** Lo que has enseñado tú. «Boldú» vale también para «Boldú Gran Via», pero «Bar» no vale para todos los bares. */
 function learned(merchant) {
   const mine = get().settings.merchantCats || {}, name = merchantKey(merchant);
   if (mine[name]) return mine[name];
-  const same = Object.keys(mine).filter((k) => k.length > 4 && name.startsWith(`${k} `) && (k.includes(' ') || (byWords(k) || {}).force !== 3));
+  const generic = (k) => [0.5, 1, 1.5, 3, 3.5].includes((byWords(k) || {}).force); // «restaurante», «tienda»: un tipo de sitio, no un nombre
+  const same = Object.keys(mine).filter((k) => k.length > 4 && name.startsWith(`${k} `) && (k.includes(' ') || !generic(k)));
   return mine[same.sort((a, b) => b.length - a.length)[0]];
 }
 
