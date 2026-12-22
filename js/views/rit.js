@@ -136,7 +136,7 @@ export function openRit({ prefer = null } = {}) {
       if (intent && intent.kind !== 'expense') return reply(intent, text, spoken);
       if (intent) {
         // Un comercio que Ritmo ya conoce (de Apple Pay) manda sobre las palabras sueltas
-        if (intent.categoryId === 'otros' && intent.note) intent.categoryId = merchantCategory(intent.note);
+        if (intent.categoryId === 'otros' && intent.note) intent.categoryId = merchantCategory(intent.note, { spoken: true });
         plans = [expensePlan(text, intent, { prefer })];
       } else plans = plansFrom(text, { prefer });
       propose(text, spoken);

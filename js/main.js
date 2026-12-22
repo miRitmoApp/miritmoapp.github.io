@@ -18,8 +18,8 @@ import { initNews } from './views/news.js';
 import { stopTour, skipTour } from './ui/tour.js';
 import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
 import { announceCheckIn } from './views/streak.js';
-import { syncPayments, recategorizeOthers } from './domain/pay.js';
-const RECAT = '2.7.0';
+import { syncPayments, recategorizeOthers, payOn } from './domain/pay.js';
+import { loadPlaces, PLACES_FILE } from './domain/places.js';
 import { announcePayments } from './views/pay.js';
 
 // Las secciones grandes (Habitación y modo niños) se cargan la primera vez que se abren: así Ritmo arranca antes.
@@ -138,6 +138,7 @@ document.addEventListener('visibilitychange', () => {
 
 // Tareas en segundo plano al abrir o volver: guardar meses para verlos sin conexión, subir lo apuntado sin
 // conexión y la copia automática en Drive. Nada de esto molesta si falla.
+const RECAT = '2.8.2'; // súbelo al cambiar js/data/merchants.js
 let bgTimer;
 function background(delay = 2500) {
   clearTimeout(bgTimer);
@@ -145,8 +146,9 @@ function background(delay = 2500) {
     await Events.flushQueue().then((n) => n && toast(n === 1 ? 'Evento subido a Google Calendar' : `${n} eventos subidos a Google Calendar`, { ico: 'check' })).catch(() => {});
     // Pagos de Apple Pay que han llegado por el calendario (si está activado)
     await syncPayments().then((got) => announcePayments(got, ctx.go)).catch(() => {});
-    // Una vez por versión: los pagos que se quedaron en «Otros» se vuelven a mirar con las reglas nuevas
-    if (get().settings.recatAt !== RECAT) { try { const n = recategorizeOthers(); update((s) => { s.settings.recatAt = RECAT; }, { silent: true }); if (n) toast(n === 1 ? '1 pago de Apple Pay ya tiene su categoría' : `${n} pagos de Apple Pay ya tienen su categoría`, { ico: 'sparkle' }); } catch (e) {} }
+    // Los que se quedaron en «Otros» se vuelven a mirar cuando cambian las palabras (RECAT) o llega la lista de comercios
+    const rules = payOn() && await loadPlaces() ? `${RECAT} ${PLACES_FILE}` : RECAT;
+    if (get().settings.recatAt !== rules) { try { const n = recategorizeOthers(); update((s) => { s.settings.recatAt = rules; }, { silent: true }); if (n) toast(n === 1 ? '1 pago de Apple Pay ya tiene su categoría' : `${n} pagos de Apple Pay ya tienen su categoría`, { ico: 'sparkle' }); } catch (e) {} }
     await Events.prefetch().catch(() => {});
     await Backup.autoBackup().catch(() => {});
   }, delay);
@@ -196,7 +198,9 @@ recoverIfLost().then((ok) => { if (ok) { toast('Hemos recuperado tus datos', { i
 (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => { ensureLoaded(room).catch(() => {}); ensureLoaded(kids).catch(() => {}); }, { timeout: 6000 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {}));
+  // boot.js carga este archivo cuando la página puede haber terminado ya: entonces «load» no vuelve a sonar
+  const register = () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {});
+  if (document.readyState === 'complete') register(); else window.addEventListener('load', register);
   // Cuando llega una versión nueva de la app, se recarga sola una vez para usarla
   let reloaded = false;
   const hadController = !!navigator.serviceWorker.controller;

@@ -6,6 +6,10 @@ import { get, update } from '../core/store.js';
 import { uid } from '../core/dom.js';
 import { key, addDays } from '../core/dates.js';
 import * as G from '../services/google.js';
+import { merchantKey, byWords } from './merchants.js';
+import { byPlace, loadPlaces, placesReady } from './places.js';
+
+export { merchantKey };
 
 export const PAY_TAG = 'Pago Ritmo';
 export const isPayTitle = (t) => /^\s*pago ritmo\b/i.test(t || '');
@@ -30,35 +34,27 @@ export function parsePay(title) {
   return { amount, merchant };
 }
 
-// Categoría según el comercio. Primero lo que Ritmo ha aprendido de ti (si un día cambiaste «Bolera Ocio Center»
-// a Ocio, los siguientes pagos allí ya van a Ocio); si no, por el nombre: marcas conocidas y palabras típicas
-// (restaurante, bolera, farmacia…). Apple Pay solo le pasa a Atajos el importe y el nombre del comercio: ni la
-// ubicación ni la categoría de Wallet, así que esto es todo lo que se puede saber del pago.
-const RULES = [
-  ['comida', /mercadona|lidl|carrefour|\bdia\b|aldi|eroski|alcampo|consum|hipercor|ahorramas|bonpreu|caprabo|gadis|froiz|covirán|coviran|spar\b|supercor|supermerc|super\b|hiper|mcdonald|burger|kfc|telepizza|domino|pizz|starbucks|glovo|just ?eat|uber ?eats|deliveroo|restaur|\brest\b|asador|\bbar\b|bares\b|tasca|taberna|cervece|meson|mesón|bocater|sandwich|heladeri|helados|churrer|pasteler|panader|horno\b|bakery|cafe|caffe|coffee|cafeter|food|kebab|doner|sushi|ramen|wok\b|poke|taco|tgb|vips|goiko|montaditos|foster|ginos|tagliatella|five guys|popeyes|subway|dunkin|granier|rodilla|tapas|sidrer|marisquer|brasa|grill|cocina|comida|pollos?\b|frutas|fruteria|carnicer|pescader|charcuter|alimenta|ultramarinos/i],
-  ['transporte', /renfe|metro|\bemt\b|\btmb\b|alsa|bus\b|cabify|uber(?! ?eats)|bolt|free ?now|taxi|gasolin|estaci[oó]n de servicio|repsol|cepsa|moeve|\bbp\b|galp|shell|petronor|ballenoil|plenoil|parking|aparcamiento|\bparq|bicing|iryo|ouigo|ryanair|vueling|iberia|peaje|autopista|telpark|empark/i],
-  ['ocio', /cine|yelmo|cinesa|kinepolis|ocine|netflix|spotify|steam|playstation|psn|xbox|nintendo|ticketmaster|entradas|bolera|bowling|bolos|karting|escape|laser|billar|recreativ|arcade|parque|zoo|acuario|aquarium|discoteca|disco\b|pub\b|club\b|sala\b|padel|pádel|piscina|golf|paintball|trampolin|jump|feria|museo|teatro|concierto|festival|disney|hbo|prime video|twitch|app store|google play|apple\.com\/bill|juguet|game|ocio|fun\b|park\b/i],
-  ['salud', /farmacia|parafarm|\bfarma|clinica|clínica|dentist|dental|hospital|optica|óptica|fisio|gimnas|basic.?fit|mcfit|\bgym|fitness|dir |holmes|sanitas|adeslas|veterinar|medic|médic|salud/i],
-  ['casa', /ikea|leroy|bricomart|bricor|bricodepot|ferreter|bazar|chino\b|iberdrola|endesa|naturgy|holaluz|repsol luz|vodafone|movistar|orange|digi|jysk|maisons du monde|tiger|action\b|normal\b|lavander|tintorer|hogar/i],
-  ['regalos', /regal|floris|flores|detalles|gift/i],
-  ['compras', /amazon|zara|primark|shein|h ?& ?m|pull ?& ?bear|bershka|stradivarius|mango|lefties|kiabi|decathlon|corte ingl|mediamarkt|fnac|worten|pccomponentes|aliexpress|temu|apple|vinted|wallapop|nike|adidas|foot ?locker|jd sports|sprinter|sephora|druni|primor|douglas|kiko|tienda|shop|store|outlet|moda|zapater|calzado|libreri|papeler/i],
-];
-
-/** El comercio, en limpio, para recordar su categoría: «BOLERA OCIO CENTER S.L. 1234» → «bolera ocio center» */
-export function merchantKey(m) {
-  return String(m || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/\b(s\.?\s?l\.?|s\.?\s?a\.?|s\.?\s?l\.?\s?u\.?|sl|sa|slu|ltd|inc|gmbh|sas|srl)\b\.?/g, ' ')
-    .replace(/[\d*#/\\.,:;·'"()\-–—_]+/g, ' ').replace(/\s+/g, ' ').trim();
+/**
+ * Categoría según el comercio. Primero lo que Ritmo ha aprendido de ti (si un día cambiaste «Bolera Ocio Center» a Ocio,
+ * los siguientes pagos allí ya van a Ocio); si no, por lo que dice su nombre: «Bar Tomás» (domain/merchants.js); si no dice
+ * nada claro, por la lista de comercios: «La Lola» es un bar (domain/places.js); y si tampoco está, por una pista floja: «Casa Pepe».
+ * Apple Pay solo le pasa a Atajos el importe y el nombre del comercio: ni la ubicación ni la categoría de Wallet.
+ * Con spoken (un gasto dictado a Rit) la lista no se mira: «multa» o «chaqueta» son lo que has pagado, no el nombre de un bar.
+ */
+export function guessCategory(merchant, { spoken = false } = {}) {
+  const cats = get().categories.map((c) => c.id), or = (id) => (cats.includes(id) ? id : null), words = byWords(merchant) || {};
+  return or(learned(merchant)) || (words.force >= 2 && or(words.cat)) || (!spoken && or(byPlace(merchant))) || or(words.cat) || or('otros') || cats[0];
 }
 
-export function guessCategory(merchant) {
-  const cats = get().categories.map((c) => c.id);
-  const learned = (get().settings.merchantCats || {})[merchantKey(merchant)];
-  if (learned && cats.includes(learned)) return learned;
-  const hit = RULES.find(([, re]) => re.test(merchant || ''));
-  const id = hit ? hit[0] : 'otros';
-  return cats.includes(id) ? id : cats.includes('otros') ? 'otros' : cats[0];
+/** Lo que has enseñado tú. «Boldú» vale también para «Boldú Gran Via», pero «Bar» no vale para todos los bares. */
+function learned(merchant) {
+  const mine = get().settings.merchantCats || {}, name = merchantKey(merchant);
+  if (mine[name]) return mine[name];
+  const generic = (k) => [0.5, 1, 1.5, 3, 3.5].includes((byWords(k) || {}).force); // «restaurante», «tienda»: un tipo de sitio, no un nombre
+  const same = Object.keys(mine).filter((k) => k.length > 4 && name.startsWith(`${k} `) && (k.includes(' ') || !generic(k)));
+  return mine[same.sort((a, b) => b.length - a.length)[0]];
 }
+
 
 /**
  * Cuando cambias a mano la categoría de un pago de Apple Pay, Ritmo lo recuerda para ese comercio
@@ -84,7 +80,7 @@ export function recategorizeOthers() {
   const changes = list.map((e) => [e.id, guessCategory(e.note)]).filter(([, c]) => c !== 'otros');
   if (!changes.length) return 0;
   const map = new Map(changes);
-  update((s) => s.expenses.forEach((e) => { if (map.has(e.id)) e.categoryId = map.get(e.id); }), { silent: true });
+  update((s) => s.expenses.forEach((e) => { if (map.has(e.id)) e.categoryId = map.get(e.id); })); // sin silent: si estás en Gastos, se ve al momento
   return changes.length;
 }
 
@@ -97,6 +93,7 @@ export async function syncPayments() {
     const now = new Date();
     const found = (await G.listEvents(addDays(now, -45), addDays(now, 2), { q: PAY_TAG })).filter((e) => isPayTitle(e.title));
     if (!found.length) return [];
+    await Promise.race([loadPlaces(), new Promise((ok) => setTimeout(ok, 4000))]); // la lista de comercios dice qué es cada uno; si tarda, no se espera
     const seen = new Set(get().settings.payImported || []);
     const added = [], toDelete = [];
     for (const e of found) {
@@ -113,6 +110,7 @@ export async function syncPayments() {
       s.settings.payImported = [...seen].slice(-300);
       s.settings.payLastSync = Date.now();
       if (added.length) s.settings.payLastAdded = Date.now();
+      if (!placesReady()) s.settings.recatAt = null; // apuntados sin la lista: se vuelven a mirar cuando llegue (main.js)
     }, { silent: !added.length });
     // El evento auxiliar ya no hace falta: se quita del calendario (solo los «Pago Ritmo»)
     for (const id of toDelete) { try { await G.deleteEvent(id); } catch (e) { /* se reintentará la próxima vez */ } }

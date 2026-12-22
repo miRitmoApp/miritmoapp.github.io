@@ -1,6 +1,7 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-2.8.1';
+const VERSION = 'ritmo-2.8.2';
+const PLACES = 'ritmo-lugares'; // la lista de comercios (1,7 MB): la guarda js/domain/places.js y sirve para varias versiones
 const SHELL = [
   './',
   './css/base.css',
@@ -45,7 +46,7 @@ const SHELL = [
   './js/views/room.js',
   './js/views/settings.js',
   './js/views/tasks.js',
-  './js/domain/reminders.js', './js/domain/week.js', './js/ui/reminders.js', './js/ui/mail.js', './js/views/pay-steps.js',
+  './js/domain/reminders.js', './js/domain/week.js', './js/domain/merchants.js', './js/data/merchants.js', './js/domain/places.js', './js/ui/reminders.js', './js/ui/mail.js', './js/views/pay-steps.js',
   './js/services/nlp-base.js', './js/services/nlp-words.js', './js/services/nlp-alerts.js', './js/views/rit-plan.js', './js/views/rit-answers.js',
   './manifest.webmanifest',
 ];
@@ -55,12 +56,12 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== PLACES).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || /\/(plans|conoce)\//.test(url.pathname)) return; // Google, planes y la web de presentación: siempre por red
+  if (e.request.method !== 'GET' || url.origin !== location.origin || /\/(plans|conoce)\/|\.bin$/.test(url.pathname)) return; // Google, planes, la web de presentación y la lista de comercios: siempre por red
   // Primero la copia guardada (rápido); en segundo plano se actualiza
   e.respondWith(caches.open(VERSION).then(async (cache) => {
     const hit = await cache.match(e.request, { ignoreSearch: true });

@@ -1171,6 +1171,8 @@ export default {
   "¿No se ha abierto Gmail? Toca aquí": "Gmail geht nicht auf? Tippe hier",
   "Ayuda con Ritmo": "Hilfe mit Ritmo",
   "Ayuda por correo": "Hilfe per E-Mail",
+  "Cada pago, en su categoría": "Jede Zahlung in ihrer Kategorie",
+  "Ritmo reconoce por su nombre la mayoría de bares, tiendas y farmacias de España, y lo mira en tu teléfono: no envía nada. Los pagos que se quedaron en «Otros» se corrigen solos.": "Ritmo erkennt die meisten Bars, Läden und Apotheken in Spanien am Namen und prüft das direkt auf deinem Handy: Es wird nichts gesendet. Zahlungen, die noch unter „Sonstiges“ stehen, korrigieren sich von selbst.",
   "Ritmo tiene su propio correo": "Ritmo hat eine eigene E-Mail-Adresse",
   "Si algo falla, escríbenos desde Ajustes › Ayuda › Información del teléfono. El correo se abre con los datos que hacen falta para arreglarlo.": "Wenn etwas nicht klappt, schreib uns: Einstellungen › Hilfe › Handy-Infos. Die E-Mail öffnet sich mit den Infos, die wir zum Beheben brauchen.",
   "Apuntar noche": "Nacht eintragen",

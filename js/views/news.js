@@ -12,7 +12,7 @@ const markSeen = (silent = true) => update((s) => { s.settings.seenVersion = lat
 export function initNews(isNewUser) { if (isNewUser && !get().settings.seenVersion) markSeen(); }
 
 export function newsCard(ctx) {
-  if ([latest.version, latest.before].includes(get().settings.seenVersion || '')) return null; // before: la misma, sin un arreglo pequeño
+  if ([latest.version, ...(latest.before || [])].includes(get().settings.seenVersion)) return null; // before: la misma, sin los últimos arreglos
   return h('div', { class: 'card news-card' },
     h('button', { class: 'news-main tappable', onclick: () => { haptic(); openNews(); } },
       h('div', { class: 'news-badge' }, 'Nuevo'),
