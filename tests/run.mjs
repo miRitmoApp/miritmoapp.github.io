@@ -13,6 +13,11 @@ const PART = process.env.RITMO_TEST_PART;
 const mem = new Map();
 globalThis.localStorage = { getItem: (k) => (k === 'ritmo:lang' ? process.env.RITMO_LANG || 'es' : mem.get(k) ?? null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
 globalThis.window = { addEventListener() {} };
+/** Lo mínimo de una pantalla para que el traductor arranque. */
+const fakeScreen = () => {
+  globalThis.document = { documentElement: {}, body: {}, createTreeWalker: () => ({ nextNode: () => null }) };
+  globalThis.MutationObserver = class { observe() {} };
+};
 if (!globalThis.navigator) Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true });
 
 let fails = 0, passes = 0;
@@ -178,6 +183,7 @@ if (!PART) {
 } else if (PART === 'compuestas') {
   /* ---------- Frases que se montan con trozos: no puede quedar ninguna palabra en español ---------- */
   const l = process.env.RITMO_LANG, dict = (await imp(`js/i18n/${l}.js`)).default, I = await imp('js/core/i18n.js');
+  fakeScreen();
   await I.initI18n();
   const words = (x) => x.toLowerCase().match(/\p{L}{3,}/gu) || [], own = new Set(Object.values(dict).flatMap(words));
   const spanish = new Set(Object.keys(dict).flatMap(words).filter((w) => !own.has(w))); // las que solo salen en español
@@ -214,8 +220,7 @@ if (!PART) {
   }
   console.log(`fin:${passes}:${fails}`);
 } else {
-  globalThis.document = { documentElement: {}, body: {}, createTreeWalker: () => ({ nextNode: () => null }) };
-  globalThis.MutationObserver = class { observe() {} };
+  fakeScreen();
   const I = await imp('js/core/i18n.js');
   await I.initI18n();
   check('[en] frase fija', I.t('Ajustes'), 'Settings');
