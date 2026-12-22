@@ -21,8 +21,8 @@ export const TOURS = {
     steps: [
       { sel: '#view .cal', emoji: '📅', title: 'Tu mes', text: 'Toca un día para ver lo que tienes. Desliza a los lados para cambiar de mes.', gesture: 'swipe-x' },
       { sel: q('#view .banner:not(.series-link)'), emoji: '🔗', title: 'Conecta Google Calendar', text: 'Así ves aquí tus eventos de siempre y lo que apuntes llega a tu calendario.', gesture: 'tap' },
-      { sel: '#fabs .fab:not(.round)', emoji: '➕', title: 'Nuevo evento', text: 'Ponle nombre, día y hora. Si se repite, también se lo dices.', gesture: 'tap', pad: 6 },
-      { sel: '#fabs .fab.round', emoji: '🎙️', title: 'O díctalo', text: 'Tócalo y di: «Cena con Laura el sábado a las 9». Se apunta solo.', gesture: 'tap', pad: 6 },
+      { sel: '#fabs .fab:not(.round)', emoji: '➕', title: 'Nuevo evento', text: 'Ponle nombre, día y hora. Con Google Calendar, elige también cuándo te avisa.', gesture: 'tap', pad: 6 },
+      { sel: '#fabs .fab.round', emoji: '🎙️', title: 'O díctalo', text: 'Tócalo y di: «Cena con Laura el sábado a las 9». Rit lo entiende y tú solo confirmas.', gesture: 'tap', pad: 6 },
       { sel: '#view .series-link', emoji: '🧹', title: 'Borrar eventos de golpe', text: 'Elige días o un mes entero y vacíalos. Siempre te enseña qué se va a borrar antes.' },
     ],
   },
