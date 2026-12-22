@@ -11,38 +11,13 @@
 //   5. Con todo eso decide si va al calendario o a tus tareas.
 import { lang, t } from '../core/i18n.js';
 import { dayShortMonth } from '../core/dates.js';
-import { toSpanish } from './nlp-langs.js';
+import { toSpanish, asSaid } from './nlp-langs.js';
+import { findAlerts } from './nlp-alerts.js';
+import { MONTHS, DAYS, BYDAY, NUMW, N0, N, toNum, MON, DOW, PART, TIME, PART_HOUR, fold, word, startOfDay, addDays, setTime, isoDow, nextDow, readTime } from './nlp-base.js';
 import * as W from './nlp-words.js';
 
-const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const DAYS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
-const BYDAY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
-const NUM = {
-  un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
-  once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
-  veinte: 20, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25,
-  veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, 'treinta y uno': 31, 'treinta y una': 31,
-  cuarenta: 40, cincuenta: 50, primero: 1,
-};
-const NUMW = Object.keys(NUM).sort((a, b) => b.length - a.length).join('|');
-const N0 = `(?:\\d{1,2}|${NUMW})(?![\\d:.]\\d)`;
-const N = `(\\d{1,2}|${NUMW})`;
-const toNum = (s) => (s == null ? null : /^\d+$/.test(s) ? parseInt(s, 10) : NUM[s] ?? null);
-const MON = `(${MONTHS.join('|')})`;
-const DOW = `(${DAYS.join('|')})`;
-const PART = '(manana|tarde|noche|madrugada)';
-// «5», «5:30», «5 y media», «5 menos cuarto», «5 en punto», «5 de la tarde»
-const TIME = `${N}(?:(?::|\\.|h)(\\d{2}))?(?: ?(?:h|hs|hrs|horas)\\b)?(?: en punto)?(?: y (media|cuarto|pico|${NUMW}|[0-5]?\\d))?(?: menos (cuarto|${NUMW}|[0-5]?\\d))?(?: en punto)?(?: (?:de|por|en) la ${PART})?`;
-
-// Quita tildes letra a letra para que las posiciones coincidan con el texto original.
-const fold = (s) => [...String(s)].map((c) => c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0] || c).join('');
 const pad = (n) => String(n).padStart(2, '0');
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
-const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const isoDow = (d) => ((d.getDay() + 6) % 7) + 1;
-const nextDow = (today, dow, strictlyFuture) => { const diff = (dow - isoDow(today) + 7) % 7; return addDays(today, diff === 0 && strictlyFuture ? 7 : diff); };
-const word = (src, s) => new RegExp(`(?:^|[^\\p{L}])(?:${src})(?![\\p{L}])`, 'u').test(s);
 
 /** Espacios, comillas y «5:00 p. m.» (así escribe las horas el iPhone a veces) en limpio. */
 function tidy(text) {
@@ -75,14 +50,14 @@ const MOMENTS = [
   ['despues de comer', 'tarde', 16, 'Después de comer'], ['despues de cenar', 'noche', 22, 'Después de cenar'], ['antes de comer', 'manana', 13, 'Antes de comer'], ['antes de cenar', 'tarde', 20, 'Antes de cenar'],
   ['(?:despues|al salir) (?:de clase|del? (?:cole|colegio|insti|instituto|trabajo|curro))', 'tarde', 17, 'Después de clase'],
 ];
-const PART_HOUR = { manana: 9, tarde: 17, noche: 21, madrugada: 6 };
 export const PART_LABEL = { manana: 'Por la mañana', tarde: 'Por la tarde', noche: 'Por la noche', madrugada: 'De madrugada' };
 
-function read(original, now) {
+/** Aparta de la frase los avisos, la repetición, la fecha, la hora y la duración. plain: sin buscar avisos. */
+function read(original, now, plain = false) {
   let src = fold(original);
   const spans = [], today = startOfDay(now);
-  const r = { date: null, until: null, fixed: false, hour: null, minute: 0, endHour: null, endMinute: 0, duration: null, part: null, moment: null, soft: null, before: false,
-    repeat: null, days: [], every: null, reminders: [], remindAt: null, nightBefore: false, relative: null, plusDay: 0, alt: null };
+  const r = { date: null, until: null, fixed: false, time: null, hour: null, minute: 0, endHour: null, endMinute: 0, duration: null, part: null, moment: null, soft: null, before: false,
+    repeat: null, days: [], every: null, alerts: null, relative: null, plusDay: 0, alt: null };
 
   // Busca un patrón, guarda su posición para quitarlo del título y lo «tapa» para no leerlo dos veces.
   const take = (re, fn) => {
@@ -95,23 +70,15 @@ function read(original, now) {
     return true;
   };
 
-  // --- Avisos: «avísame una hora antes», «con un aviso de un día y otro de 2 horas antes»
-  const SPAN = `(?:media hora|(?:un )?cuarto de hora|(?:una )?hora y media|${N0} (?:minutos?|min|horas?|dias?|semanas?)|el dia|la noche)`;
-  const ASK = '(?:(?:,|\\by\\b|\\be\\b)? ?(?:que )?(?:me )?(?:avis(?:a(?:me)?(?:lo)?|es?|adme)|recuerd(?:a(?:me)?(?:lo)?|es?)|(?:(?:pon(?:me|le|lo)?|con|anade(?:le)?) )?(?:un |una |el |los |las |dos |2 )?(?:avisos?|recordatorios?|alarmas?|notificacion(?:es)?))(?:,| (?:de|con|para|que sean?))* )';
-  take(`${ASK}?(?:(?:otro (?:de )?)?${SPAN}(?: antes)?(?:,| y |, y )(?:otro (?:de )?)?)?${SPAN} (?:antes|de antelacion)(?! de )`, (m) => {
-    const found = m[0].match(new RegExp(`${SPAN}(?= |$|,)`, 'g')) || [];
-    for (const x of found) {
-      if (x === 'la noche') r.nightBefore = true;
-      else if (x === 'el dia') r.reminders.push(1440);
-      else if (x === 'media hora') r.reminders.push(30);
-      else if (x.includes('cuarto')) r.reminders.push(15);
-      else if (x.includes('hora y media')) r.reminders.push(90);
-      else { const [, n, u] = /^(\S+(?: y \S+)?) (\S+)$/.exec(x) || []; const k = toNum(n); if (k) r.reminders.push(k * (/^min/.test(u) ? 1 : /^hora/.test(u) ? 60 : /^dia/.test(u) ? 1440 : 10080)); }
-    }
-  });
-  // «…y avísame a las 4»: solo si además se ha dicho la hora de la cita
-  { const re = new RegExp(`(?:,|\\by\\b)? ?(?:que )?(?:me )?avis(?:a(?:me)?(?:lo)?|es?) a (?:las|la) ${TIME}`); const m = re.exec(src);
-    if (m && new RegExp(`\\b(?:las|la) ${N}\\b`).test(src.replace(m[0], ''))) take(re, (x) => { r.remindAt = readTime(x[1], x[2], x[3], x[4], x[5]); }); }
+  // --- Avisos: «avísame una hora antes», «con dos avisos, uno el día antes y otro…» (nlp-alerts.js)
+  if (!plain) {
+    r.alerts = findAlerts(src, {
+      when: (x) => { const w = read(x, now, true); return { date: w.date, time: w.time, part: w.part, moment: w.relative == null ? null : inMinutes(now, w.relative), rest: w.rest }; },
+      doing: (x) => { const s = unwrap(read(x, now, true).rest).s; return isAction(s, lang()) && !word(W.MEET, fold(s).split(' ')[0]); },
+      words: (x) => content(x, now),
+    });
+    for (const [a, b] of r.alerts.spans) { spans.push([a, b]); src = src.slice(0, a) + ' '.repeat(b - a) + src.slice(b); }
+  }
 
   // --- Repeticiones
   const DAYW = DAYS.map((d) => (d.endsWith('s') ? d : `${d}s?`)).join('|');
@@ -227,7 +194,10 @@ function read(original, now) {
 
   // --- Horas
   const about = src.replace(W.PEOPLE, ' ');
-  const hints = { night: word(W.EVENING, src), early: word(W.MORNING, about), dawn: word(W.DAWN, about), office: word(W.OFFICE, src), maybeEarly: word(W.MAYBE_EARLY, src) };
+  // Los partidos y los entrenos: entre semana «a las 9» suelen ser las 21:00; el fin de semana, las 9:00
+  const match = word(W.MATCH, src), weekend = isoDow(r.date || today) > 5;
+  const hints = { night: word(W.EVENING, src), early: word(W.MORNING, about), dawn: word(W.DAWN, about), maybeEarly: word(W.MAYBE_EARLY, src),
+    office: word(W.OFFICE, src) || (match && weekend), match: match && !weekend };
   const guess = (h, dp) => pickHour(h, dp, hints);
   const NOT_HOURS = '(?! ?(?:anos|euros?|€|personas|minutos|min\\b|km|kilos|paginas|meses|dias|semanas|veces|%))';
   const L = '(?:las |la )?';
@@ -237,18 +207,18 @@ function read(original, now) {
     const dp = a.part || b.part || r.part;
     const from = guess(a, a.part || dp); let to = guess(b, b.part || dp).h;
     if (to <= from.h && to + 12 < 24) to += 12;
-    r.hour = from.h; r.minute = a.m; r.endHour = to; r.endMinute = b.m; r.part = dp;
+    r.time = a; r.hour = from.h; r.minute = a.m; r.endHour = to; r.endMinute = b.m; r.part = dp;
   });
   if (!gotRange) {
-    const set = (x) => { if (!x) return false; const g = guess(x, x.part || r.part); r.hour = g.h; r.minute = x.m; r.plusDay = g.plus; r.alt = g.alt; };
+    const set = (x) => { if (!x) return false; const g = guess(x, x.part || r.part); r.time = x; r.hour = g.h; r.minute = x.m; r.plusDay = g.plus; r.alt = g.alt; };
     if (r.said) set(r.said);
     else take(`\\b(a eso de|alrededor de|a partir de|antes de|despues de|pasadas|a|sobre|hacia|para|desde|de) (?:las|la) ${TIME}(?:(?:,| o)? (?:las )?${N0} y (?:media|cuarto|pico))?`, (m) => { if (set(readTime(m[2], m[3], m[4], m[5], m[6])) === false) return false; if (m[1] === 'antes de') r.before = true; })
       || take(`(?:^|(?<=\\s{2}|, ))(?:las|la) ${TIME}`, (m) => set(readTime(m[1], m[2], m[3], m[4], m[5])))
       || take(`\\b(?:las|la) ${TIME}(?=\\s*(?:$|[,.;])|\\s{2})`, (m) => set(readTime(m[1], m[2], m[3], m[4], m[5])))
       || take(/\b(?:a )?(\d{1,2})[:.](\d{2})(?: ?h\b)?(?! ?(?:€|euros?|eur|kg|km|g|l|%)\b)(?![\d,.]\d)/, (m) => (+m[1] > 23 || +m[2] > 59 ? false : set(readTime(m[1], m[2]))))
       || take(/(?<!\b(?:durante|por|cada|unas|otras|dentro de|de aqui a|en) )\b(?:a (\d{1,2})|([7-9]|1\d|2[0-3])) ?(?:h|hs|hrs|horas)\b(?! de )/, (m) => set(readTime(m[1] || m[2])))
-      || take(/\b(?:al?|hacia el|sobre el) mediodia\b/, () => { r.hour = word(W.LUNCH, src) ? 14 : 12; r.minute = 0; })
-      || take(/\ba (?:la )?medianoche\b/, () => { r.hour = 0; r.minute = 0; r.plusDay = 1; });
+      || take(/\b(?:al?|hacia el|sobre el) mediodia\b/, () => { r.hour = word(W.LUNCH, src) ? 14 : 12; r.time = { h: r.hour, m: 0, exact: true }; })
+      || take(/\ba (?:la )?medianoche\b/, () => { r.hour = 0; r.plusDay = 1; r.time = { h: 0, m: 0, exact: true }; });
     if (r.hour != null) take(`\\bhasta (?:las |la )?${TIME}`, (m) => {
       const x = readTime(m[1], m[2], m[3], m[4], m[5]); if (!x) return false;
       let eh = guess(x, x.part || r.part).h; if (eh <= r.hour && eh + 12 < 24) eh += 12;
@@ -260,29 +230,20 @@ function read(original, now) {
   if (r.hour != null) {
     take(`\\b(?:durante |por )?(?:${N} horas? y media|una hora y media|hora y media)\\b`, (m) => { r.duration = (toNum(m[1]) || 1) * 60 + 30; })
       || take(`\\b(?:durante|por) ${N} (horas?|minutos?|min)\\b`, (m) => { r.duration = toNum(m[1]) * (m[2].startsWith('h') ? 60 : 1); })
-      || take(/\b(?:durante )?media hora\b(?! de )/, () => { r.duration = 30; });
+      || take(/\b(?:durante )?media hora\b(?! (?:de|antes) ?)/, () => { r.duration = 30; });
   }
 
   if (r.weekend && r.date && !r.until && isoDow(r.date) === 6) r.sunday = addDays(r.date, 1);
   r.rest = leftover(original, spans);
-  r.saidDate = !!r.date;
   return r;
 }
-
-const readTime = (hh, mm, plus, minus, part) => {
-  let h = toNum(hh), m = mm ? +mm : 0;
-  if (h == null || h > 24 || m > 59) return null;
-  if (plus) m = plus === 'media' ? 30 : plus === 'cuarto' ? 15 : plus === 'pico' ? 0 : toNum(plus) || 0;
-  if (minus) { m = 60 - (minus === 'cuarto' ? 15 : toNum(minus) || 0); h -= 1; }
-  return { h: h === 24 ? 0 : h, m, part: part || null, exact: /^0\d/.test(hh) || h > 12 || h === 0 };
-};
 
 /**
  * De «las 5» a una hora de 24 h. El iPhone escribe «5:00» o «5:30» aunque digas «las cinco (y media)», así que los
  * minutos no quieren decir que sea por la mañana; un cero delante («05:30») sí.
  * alt: la otra hora posible cuando no está claro, para poder cambiarla con un toque.
  */
-function pickHour(x, part, { night, early, dawn, office, maybeEarly }) {
+function pickHour(x, part, { night, early, dawn, office, maybeEarly, match }) {
   const h = x.h, sure = (v, plus = 0) => ({ h: v, plus, alt: null });
   if (x.exact) return sure(h);
   if (part === 'noche') return h === 12 ? sure(0, 1) : h <= 5 ? sure(h, 1) : sure(h + 12); // las 12 o la 1 de la noche ya son del día siguiente
@@ -292,7 +253,26 @@ function pickHour(x, part, { night, early, dawn, office, maybeEarly }) {
   if ((dawn && h >= 3) || (early && h >= 7)) return sure(h);
   if (night && h >= 7) return sure(h + 12);
   if (h <= 7) return { h: h + 12, plus: 0, alt: h >= 6 && maybeEarly ? h : null }; // «a las 5» casi siempre es por la tarde
+  if (match && h <= 10) return { h: h + 12, plus: 0, alt: h };
   return { h, plus: 0, alt: h <= 10 && !office ? h + 12 : null };
+}
+
+/** El momento que es dentro de tantos minutos, sin segundos sueltos. */
+const inMinutes = (now, n) => new Date(Math.ceil((now.getTime() + n * 60000) / 60000) * 60000);
+
+/**
+ * Cuándo es un aviso a hora fija («la noche de antes», «el mismo día a las 9»). Si no se dice si es de la mañana o de la
+ * tarde: el día de antes, por la tarde («a las 9» son las 21:00, ya en casa); el mismo día, la última que llega a tiempo.
+ */
+function alertAt(a, start, now) {
+  if (a.when) return a.when;
+  const day = a.date || addDays(startOfDay(start), -a.days), x = a.time || { part: 'manana' };
+  if (x.h == null) return setTime(day, PART_HOUR[x.part], 0);
+  if (x.exact || x.part) { const g = pickHour(x, x.part, {}); return setTime(addDays(day, g.plus), g.h, x.m); }
+  const [am, pm] = [x.h % 12, (x.h % 12) + 12].map((h) => setTime(day, h, x.m)), same = +startOfDay(start) === +day;
+  const early = !same && (a.date ? x.h > 7 : x.h > 10); // un día que se ha dicho, como cualquier otra hora; «el día antes», por la tarde
+  const order = early ? [am, pm] : [pm, am];
+  return order.find((d) => d < start && d > now) || order[0];
 }
 
 /** Lo que queda de la frase al apartar fechas y horas, sin las preposiciones que las unían («para el jueves»). */
@@ -315,7 +295,7 @@ function unwrap(text) {
   let s = text, asked = null, nudge = false, shopping = false, ordered = false;
   const eat = (src) => { const m = new RegExp(`^(?:${src})(?:(?<=')|(?=$|[\\s,.:;!?]))[\\s,.:;!?]*`).exec(fold(s)); if (!m) return false; s = s.slice(m[0].length); return true; };
   for (let i = 0; i < 14 && s; i++) {
-    if (eat(W.REMIND)) { nudge = true; eat('de que|de|que') || eat(L.link); continue; }
+    if (eat(W.REMIND)) { nudge = true; eat('de que|para que|del|de|que|para') || eat(L.link); continue; }
     if (eat(W.CALLED) || eat(W.REQUEST) || eat(W.ORDER)) { ordered = true; continue; }
     if (eat(W.FILL)) continue;
     if (eat(W.A_TASK)) { asked = 'task'; eat(W.NAMED) || eat('para|de'); continue; }
@@ -361,7 +341,7 @@ function toTitle(text, id, event) {
   if (id === 'es') { const m = W.BEGINS.exec(fold(s)); if (m) { const what = s.slice(0, m[1].length), verb = s.slice(m[1].length + 1); s = event === 'timed' ? what : `${cap(verb)} ${what.charAt(0).toLowerCase()}${what.slice(1)}`; } }
   let duty = false;
   // Alemán: «Brot zu kaufen» → «Brot kaufen», «Mama anzurufen» → «Mama anrufen»
-  if (id === 'de') s = s.replace(/ zu (?=\p{L}+(?:en|ern|eln)$)/u, ' ').replace(/(?<=\b(?:an|auf|ab|ein|aus|mit|vor|weg|her|hin|zurück|vorbei|nach|um))zu(?=\p{L}+(?:en|ern|eln)$)/u, '');
+  if (id === 'de') s = s.replace(/ zu (?=\p{L}+(?:en|ern|eln)$)/u, ' ').replace(/(?<=\b(?:an|auf|ab|ein|aus|raus|rein|runter|rauf|hoch|mit|vor|weg|her|hin|zurück|vorbei|nach|um|teil|fest|los|bei|zusammen|weiter))zu(?=\p{L}+(?:en|ern|eln)$)/u, '');
   { const m = id === 'es' && W.SELF.exec(fold(s)); if (m) { duty = true; s = `${m[2]}${m[1]}${s.slice(m[0].length)}`; } }
   // Sin «tengo que», «me gustaría», «es»…
   for (let pass = 0; pass < 5; pass++) {
@@ -372,11 +352,11 @@ function toTitle(text, id, event) {
   for (const [re, to] of W.CONJ) { const m = re.exec(fold(s)); if (m) { s = to + s.slice(m[0].length); break; } }
   // «ir a comprar» → «comprar» (pero «ir al médico» se queda)
   { const m = /^(?:ir|irme|pasar|pasarme) (?:a|por) (?=([a-zñ]+))/.exec(fold(s)); if (m && W.LANG.es.inf.test(m[1])) s = s.slice(m[0].length); }
-  // «con la Naiara» → «con Naiara», «llamar al Marc» → «llamar a Marc»
+  // «con la Nerea» → «con Nerea», «llamar al Marc» → «llamar a Marc»
   s = s.replace(/(?<=^|\s)([Cc]on|para) (?:el|la) (?=\p{Lu}\p{Ll})/gu, '$1 ')
     .replace(/(?<=^|\s)([Cc]umple(?:años)?|[Cc]asa|[Mm]adre|[Pp]adre|[Hh]erman[oa]|[Nn]ovi[oa]|[Rr]egalo) (?:de la|del) (?=\p{Lu}\p{Ll})/gu, '$1 de ')
     .replace(/^((?:[Ll]lamar|[Ee]scribir|[Aa]visar|[Pp]reguntar|[Ff]elicitar|[Aa]yudar|[Vv]er|[Vv]isitar|[Ii]nvitar|[Ee]sperar|[Rr]ecoger|[Aa]compañar|\p{L}+(?:ar|er|ir)le)(?= )[^,]*?) (?:al|a la) (?=\p{Lu}\p{Ll})/u, '$1 a ');
-  // «Mañana a las 5 con Naiara» → «Quedar con Naiara»
+  // «Mañana a las 5 con Nerea» → «Quedar con Nerea»
   if (id === 'es' && /^con /.test(fold(s)) && event) s = `Quedar ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
   const full = s;
 
@@ -447,21 +427,33 @@ export function essence(input) {
  * Lee una frase entera. Devuelve { kind: 'event' | 'task', event, task }: lo que Rit propone y también cómo quedaría
  * de la otra forma, para poder cambiarlo con un toque.
  */
-export function understand(text, now = new Date()) { return one(toWords(text), now); }
+export function understand(text, now = new Date()) { const { words, back } = toWords(text); return own(one(words, now), back); }
 
 /** Lo mismo cuando en una frase caben varias cosas: «mañana peluquería a las 11 y dentista a las 5». Siempre una lista. */
 export function understandAll(text, now = new Date()) {
-  const whole = toWords(text), parts = split(whole, now);
-  if (parts.length < 2) return [one(whole, now)];
+  const { words: whole, back } = toWords(text), parts = split(whole, now);
+  if (parts.length < 2) return [own(one(whole, now), back)];
   // «Mañana comprar pan y llamar a la abuela»: el día se dice una vez y vale para todo
   let base = {};
   const out = parts.map((p) => { const x = one(p, now, base); if (x.date) base = { date: x.date, part: x.part }; else if (x.part) base = { ...base, part: x.part }; return x; });
   const last = out[out.length - 1];
-  if (last.date && out.slice(0, -1).every((x) => !x.date)) return parts.map((p) => one(p, now, { date: last.date, part: last.part }));
-  return out;
+  const list = last.date && out.slice(0, -1).every((x) => !x.date) ? parts.map((p) => one(p, now, { date: last.date, part: last.part })) : out;
+  return list.map((x) => own(x, back));
 }
 
-const toWords = (text) => corrected(lang() === 'es' ? tidy(text) : tidy(toSpanish(tidy(text), lang())));
+/** La frase en limpio y, si es en otro idioma, con las fechas y las órdenes en español. back: cómo se habían dicho. */
+function toWords(text) {
+  const back = [], clean = tidy(text);
+  return { words: corrected(lang() === 'es' ? clean : tidy(toSpanish(clean, lang(), back))), back };
+}
+/** El título y la nota, sin restos en español si se ha hablado en otro idioma. */
+function own(x, back) {
+  if (back.length) for (const o of [x.event, x.task]) for (const k of ['title', 'detail', 'location']) if (o[k]) o[k] = asSaid(o[k], back);
+  return x;
+}
+
+/** Cuántas palabras dicen qué hay que hacer, sin contar cuándo, cómo se pide ni las que unen. */
+const content = (x, now) => unwrap(read(x, now, true).rest).s.split(' ').filter((w) => w && !LOOSE.has(fold(w))).length;
 
 /** Corta la frase en las cosas que contiene. Ante la duda, no corta: mejor una de más que partir una por la mitad. */
 function split(text, now) {
@@ -477,8 +469,9 @@ function split(text, now) {
   const starts = new RegExp(`^(?:(?:tambien|luego|despues|ademas) )?(?:(?:tengo|tenemos|hay) que |que |a )?([a-zñ]+)`);
   const isDo = (x) => { const m = starts.exec(fold(x)); return !!m && isAction(id === 'de' ? x : m[1], id) && x.trim().split(' ').length >= 2; };
   const whenFirst = new RegExp(`^(?:(?:tambien|luego|despues) )?(?:a (?:las|la) |el |este |manana|pasado manana|hoy|por la (?:tarde|noche|manana)|esta (?:tarde|noche)|${DAYS.join('|')})`);
-  const content = (x) => unwrap(read(x, now).rest).s.split(' ').filter((w) => w && !LOOSE.has(fold(w))).length;
-  const noClock = !clock.test(f);
+  const alerts = read(text, now).alerts.spans.filter((x) => x[2]), noClock = !clock.test(f);
+  // «…y recuérdame comprar pan»: otra orden es otra cosa
+  const order = new RegExp(`^(?:(?:tambien|luego|despues|ademas) )?(?:${W.REMIND}|${W.REQUEST}|${W.ORDER})(?![a-zñ])`);
 
   // Dónde se podría cortar: en las comas, en la «y» y, si se dicta sin comas, delante de otro verbo
   const cuts = [];
@@ -493,12 +486,12 @@ function split(text, now) {
   for (const [a, b] of cuts) {
     if (a < from) continue;
     const left = text.slice(from, a), right = text.slice(b), fr = fold(right), fl = fold(left);
-    if (new RegExp(`^(?:media|cuarto|pico|\\d|(?:${NUMW})\\b)`).test(fr) || /^(?:que )?(?:me )?(?:avis|recuerd)|^(?:con )?(?:un |otro |una )?(?:aviso|hora|dia)/.test(fr)) continue;
+    if (alerts.some(([x, y]) => a >= x && a < y) || new RegExp(`^(?:media|cuarto|pico|\\d|(?:${NUMW})\\b)`).test(fr)) continue; // no se parte un aviso ni una hora
     if (new RegExp(`\\b(?:${DAYS.join('|')})s?$`).test(fl) && new RegExp(`^(?:los )?(?:${DAYS.join('|')})`).test(fr)) continue; // «los lunes y miércoles»
     const next = cuts.find((c) => c[0] > b), piece = next ? right.slice(0, next[0] - b) : right;
     const tasks = noClock && isDo(piece) && isDo(unwrap(read(left, now).rest).s);
     const dates = (clock.test(fl) && clock.test(fold(right))) || (whenFirst.test(fr) && (clock.test(fl) || dated.test(fl)));
-    if ((tasks || dates) && content(left) && content(right)) { out.push(left); from = b; }
+    if ((tasks || dates || order.test(fr)) && content(left, now) && content(right, now)) { out.push(left); from = b; }
   }
   out.push(text.slice(from));
   return out.map((x) => x.trim()).filter(Boolean);
@@ -506,17 +499,27 @@ function split(text, now) {
 
 /** base: el día y la parte del día que vienen de la frase anterior. */
 function one(original, now, base = {}) {
-  const id = lang();
-  const r = read(original, now);
+  const id = lang(), today = startOfDay(now);
+  const r = read(original, now), alerts = [...r.alerts.list];
+  // «Recuérdame esta noche que a las 9 tengo dentista»: el dentista es lo primero que hay a esa hora después del aviso
+  const told = alerts.find((a) => a.date || a.when);
+  if (told && !r.date && !r.repeat && r.hour != null) {
+    const day = startOfDay(told.date || told.when), same = setTime(day, r.hour, r.minute);
+    r.date = alertAt(told, same, now) < same ? day : addDays(day, 1);
+  }
   if (!r.date && !r.repeat && r.relative == null) { r.date = base.date || null; if (r.hour == null && !r.part) r.part = base.part || null; }
-  const { s, asked, nudge } = unwrap(r.rest);
-  const today = startOfDay(now);
+  // «El lunes es el cumple de Ana, avísame ese día a las 9»: Google no avisa el mismo día de algo que dura todo el día,
+  // así que se apunta a esa hora
+  if (r.date && r.hour == null && !r.part && r.relative == null) {
+    const i = alerts.findIndex((a) => a.days === 0);
+    if (i >= 0) { const x = alerts[i].time || {}; r.hour = x.h == null ? PART_HOUR[x.part || 'manana'] : pickHour(x, x.part, { early: true }).h; r.minute = x.m || 0; alerts[i] = { min: 0 }; }
+  }
+  const { s, asked, nudge: reminded } = unwrap(r.rest), nudge = reminded || r.alerts.asked;
   const said = fold(s);
 
   // La fecha y la hora de inicio
   let start = null, timed = false, alt = null, date = r.date;
-  const setTime = (d, h, m) => { const x = new Date(d); x.setHours(h, m, 0, 0); return x; };
-  if (r.relative != null) { start = new Date(Math.ceil((now.getTime() + r.relative * 60000) / 60000) * 60000); start.setSeconds(0, 0); timed = true; }
+  if (r.relative != null) { start = inMinutes(now, r.relative); start.setSeconds(0, 0); timed = true; }
   else if (r.hour != null) {
     timed = true;
     if (date) { start = setTime(addDays(date, r.plusDay), r.hour, r.minute); if (r.alt != null) alt = setTime(date, r.alt, r.minute); }
@@ -555,9 +558,12 @@ function one(original, now, base = {}) {
   if (asked) kind = asked;
   else if (r.before) kind = 'task';
   else if (timed) kind = every && !yearly ? (word(W.CLASS_EVENT, said) || every === 'every' || every === 'monthly' ? 'event' : 'task') : 'event';
-  else if (every && !yearly) kind = every === 'every' || every === 'monthly' ? 'event' : 'task'; // las tareas no se repiten cada 3 días o cada mes; el calendario sí
+  else if (every) kind = ['every', 'monthly', 'yearly'].includes(every) ? 'event' : 'task'; // las tareas no se repiten cada 3 días o cada mes; el calendario sí
   else if (moment && r.part) kind = doing ? 'task' : 'event';
   else kind = r.until || (isDayEvent && date) ? 'event' : 'task';
+  // Las tareas no avisan: si ha pedido un aviso, va al calendario, que es quien puede darlo
+  const forAlert = kind === 'task' && asked !== 'task' && !!(alerts.length || r.alerts.count || (nudge && (timed || r.part)));
+  if (forAlert) { kind = 'event'; if (r.limit) date = r.limit; }
 
   // El evento
   const known = !!(start || date), vague = !timed && r.part ? r.part : null;
@@ -571,16 +577,25 @@ function one(original, now, base = {}) {
     else evEnd = new Date(evStart.getTime() + (r.duration || (nudge && doing ? 30 : 60)) * 60000);
   }
   const evT = toTitle(s, id, evTimed ? 'timed' : 'day');
-  // Avisos dichos en la frase. «Recuérdame a las 5 llamar…» quiere el aviso a esa hora, no antes
-  let reminders = [...r.reminders];
-  const pinned = []; // los que son a una hora fija: no se mueven si luego se cambia la hora del evento
-  if (evStart && r.nightBefore) pinned.push(Math.round((evStart - setTime(addDays(startOfDay(evStart), -1), 21, 0)) / 60000));
-  if (evStart && r.remindAt && evTimed) { const h = pickHour(r.remindAt, r.remindAt.part || r.part, {}).h; const m = Math.round((evStart - setTime(evStart, h, r.remindAt.m)) / 60000); if (m > 0) pinned.push(m); }
+  // Los avisos, en minutos antes de que empiece. Los que son a una hora fija (pinned) no se mueven si luego se cambia la del evento
+  let reminders = [], needs = null;
+  const pinned = [];
+  if (alerts.length && !evStart) needs = 'day';
+  else for (const a of alerts) {
+    if (a.min == null) { const m = Math.round((evStart - alertAt(a, evStart, now)) / 60000); if (m >= 0) pinned.push(m); }
+    else if (evTimed) reminders.push(a.min);
+    else if (a.min && a.min % 1440 === 0) reminders.push(a.min - 540); // «un día antes» de algo de todo el día: a las 9
+    else needs = 'hour'; // «una hora antes», pero no ha dicho la hora
+  }
   reminders.push(...pinned);
-  if (!reminders.length && evTimed && ((nudge && doing) || r.relative != null || word(W.ALARM, name))) reminders = [0];
-  if (!evTimed) reminders = reminders.map((m) => (m % 1440 === 0 ? m - 540 : m)); // «un día antes» de algo de todo el día: a las 9
-  if (!evTimed && r.moment) evT.detail = [moment, evT.detail].filter(Boolean).join('. ').replace(/([^.])$/, '$1.');
-  const event = { title: evT.title, detail: evT.detail, location: evT.location, start: evStart, end: evEnd, allDay: !evTimed, rrule, understood: known, alt: evTimed && alt && !r.part ? alt : null, vague: evTimed ? vague : null, pinned, reminders: reminders.length ? [...new Set(reminders)].filter((m) => m >= 0 && m <= 40320).sort((a, b) => b - a).slice(0, 2) : null };
+  if (!reminders.length && r.alerts.count > 1) reminders = evTimed ? [1440, 60] : [900, 240];
+  // «Recuérdame a las 5 llamar…» quiere el aviso a esa hora, no antes
+  if (!reminders.length && evTimed && !r.before && (r.alerts.atTime || (nudge && doing) || r.relative != null || word(W.ALARM, name))) reminders = [0];
+  if (r.alerts.mute) { reminders = []; pinned.length = 0; }
+  const deadline = r.limit ? t(`Antes del ${dayShortMonth(r.limit)}`) : r.before && start ? t(`Antes de las ${pad(start.getHours())}:${pad(start.getMinutes())}`) : null;
+  if (deadline || (!evTimed && r.moment)) evT.detail = [deadline || moment, evT.detail].filter(Boolean).join('. ').replace(/([^.])$/, '$1.');
+  const event = { title: evT.title, detail: evT.detail, location: evT.location, start: evStart, end: evEnd, allDay: !evTimed, rrule, understood: known, alt: evTimed && alt && !r.part ? alt : null, vague: evTimed ? vague : null, needs, pinned,
+    reminders: reminders.length || r.alerts.mute ? [...new Set(reminders)].filter((m) => m <= 40320).sort((a, b) => b - a).slice(0, 2) : null };
 
   // La tarea
   let repeat = 'none', days = [];
@@ -588,11 +603,13 @@ function one(original, now, base = {}) {
   else if (r.repeat === 'custom') { repeat = 'custom'; days = r.days; }
   else if (r.repeat === 'weekly') { repeat = 'custom'; days = [isoDow(date || today)]; }
   const exact = timed && (r.hour != null || r.relative != null);
+  // Lo que se repite de una forma que las tareas no tienen («cada 3 días», «cada mes») se queda escrito en la nota
+  const cadence = r.repeat && repeat === 'none' ? t(r.every ? `Se repite cada ${r.every.n} ${{ DAILY: 'días', WEEKLY: 'semanas', MONTHLY: 'meses', YEARLY: 'años' }[r.every.unit]}` : `Se repite cada ${r.repeat === 'yearly' ? 'año' : 'mes'}`) : null;
   const task = { title: first.title, detail: first.detail, repeat, days,
     date: repeat === 'none' && known ? startOfDay(date || start) : null,
     time: exact && !r.before && start ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : null,
-    moment: r.limit ? t(`Antes del ${dayShortMonth(r.limit)}`) : r.before && start ? t(`Antes de las ${pad(start.getHours())}:${pad(start.getMinutes())}`) : exact ? null : moment };
-  return { kind, asked, event, task, date: r.date, part: r.part };
+    moment: [deadline || (exact ? null : moment), cadence].filter(Boolean).join(' · ') || null };
+  return { kind, asked, forAlert, nudge, event, task, date: r.date, part: r.part };
 }
 
 /** ¿Se ha quedado a medias? («apúntame que mañana a las 5 tengo…»). Sirve para no cortar el dictado antes de tiempo. */

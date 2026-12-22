@@ -142,11 +142,13 @@ const askReminderScope = (ev) => askDays('¿En qué días quieres estos avisos?'
 /** «Se repite cada martes», «Se repite cada mes»… */
 export function rruleLabel(r) {
   if (!r) return '';
-  if (r.includes('DAILY')) return /INTERVAL=(\d+)/.test(r) && RegExp.$1 !== '1' ? `Se repite cada ${RegExp.$1} días` : 'Se repite cada día';
+  const every = +(/INTERVAL=(\d+)/.exec(r) || [])[1] || 1;
+  if (every > 1) return `Se repite cada ${every} ${r.includes('DAILY') ? 'días' : r.includes('YEARLY') ? 'años' : r.includes('MONTHLY') ? 'meses' : 'semanas'}`;
+  if (r.includes('DAILY')) return 'Se repite cada día';
   if (r.includes('YEARLY')) return 'Se repite cada año';
+  if (r.includes('MONTHLY')) return 'Se repite cada mes';
   if (/BYDAY=MO,TU,WE,TH,FR(;|$)/.test(r)) return 'Se repite entre semana';
   if (/BYDAY=\w\w,/.test(r)) { const n = { MO: 'L', TU: 'M', WE: 'X', TH: 'J', FR: 'V', SA: 'S', SU: 'D' }; return `Se repite ${/BYDAY=([\w,]+)/.exec(r)[1].split(',').map((d) => n[d] || d).join(' · ')}`; }
-  if (r.includes('MONTHLY')) return 'Se repite cada mes';
   const m = /BYDAY=(\w\w)/.exec(r);
   if (m) return `Se repite cada ${({ MO: 'lunes', TU: 'martes', WE: 'miércoles', TH: 'jueves', FR: 'viernes', SA: 'sábado', SU: 'domingo' })[m[1]]}`;
   return 'Se repite cada semana';

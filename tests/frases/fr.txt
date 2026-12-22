@@ -1,0 +1,180 @@
+Aujourd'hui à 10h du matin je vois Nerea
+  EVENTO «Voir Nerea» mar 22/12 10:00–11:00
+demain je dois aller chez le coiffeur à 11h
+  EVENTO «Coiffeur» mié 23/12 11:00–12:00
+coiffeur le 23 à 11h
+  EVENTO «Coiffeur» mié 23/12 11:00–12:00
+j'ai rendez-vous chez le dentiste jeudi à 17h30
+  EVENTO «Rendez-vous chez le dentiste» jue 24/12 17:30–18:30
+dîner avec Laura samedi à 21h
+  EVENTO «Dîner avec Laura» sáb 26/12 21:00–22:00
+rappelle-moi d'acheter du pain
+  TAREA «Acheter du pain» sin día
+rappelle-moi d'acheter du pain demain
+  TAREA «Acheter du pain» mié 23/12
+rappelle-moi demain à 17h d'appeler maman
+  EVENTO «Appeler maman» mié 23/12 17:00–17:30 avisos [0]
+dans une heure sortir la pizza du four
+  EVENTO «Sortir la pizza du four» mar 22/12 01:40–02:40 avisos [0]
+dans 20 minutes appeler Jean
+  EVENTO «Appeler Jean» mar 22/12 01:00–02:00 avisos [0]
+je dois faire mes devoirs de maths pour jeudi
+  TAREA «Faire mes devoirs de maths» jue 24/12
+examen d'histoire vendredi
+  EVENTO «Examen d'histoire» vie 25/12 todo el día
+sortir la poubelle tous les lundis et jeudis
+  TAREA «Sortir la poubelle» custom [1,4]
+boire de l'eau tous les jours
+  TAREA «Boire de l'eau» daily []
+tous les soirs préparer mon sac
+  TAREA «Préparer mon sac» daily [] (Por la noche)
+demain après-midi réviser la biologie
+  TAREA «Réviser la biologie» mié 23/12 (Por la tarde)
+ajoute du lait à la liste de courses
+  TAREA «Acheter du lait» sin día
+ajoute au calendrier dîner avec mes parents vendredi à 21h
+  EVENTO «Dîner avec mes parents» vie 25/12 21:00–22:00
+crée une tâche pour ranger ma chambre
+  TAREA «Ranger ma chambre» sin día
+l'anniversaire d'Ana est le 14 février
+  EVENTO «Anniversaire d'Ana» dom 14/2 todo el día YEARLY
+voyage à Londres du 26 au 30 décembre
+  EVENTO «Voyage à Londres» sáb 26/12 todo el día hasta jue 31/12
+entraînement demain de 17h à 19h
+  EVENTO «Entraînement» mié 23/12 17:00–19:00
+gym les mardis et jeudis à 18h
+  TAREA «Gym» custom [2,4] 18:00
+demain à midi déjeuner avec papa
+  EVENTO «Déjeuner avec papa» mié 23/12 14:00–15:00
+dentiste demain à 11h, préviens-moi un jour avant et une heure avant
+  EVENTO «Dentiste» mié 23/12 11:00–12:00 avisos [1440,60]
+jeudi à 17h, non, à 18h dentiste
+  EVENTO «Dentiste» jue 24/12 18:00–19:00
+soirée chez Paul samedi à 20h
+  EVENTO «Soirée» en Chez Paul sáb 26/12 20:00–21:00
+réveille-moi demain à 7h
+  EVENTO «Me réveiller» mié 23/12 07:00–08:00 avisos [0]
+acheter du lait, des œufs et du pain
+  TAREA «Acheter du lait, des œufs et du pain» sin día
+demain je dois acheter du pain et appeler mamie
+  TAREA «Acheter du pain» mié 23/12
+  TAREA «Appeler mamie» mié 23/12
+envoyer le colis demain avant 14h
+  TAREA «Envoyer le colis» mié 23/12 (Antes de las 14:00)
+n'oublie pas d'arroser les plantes demain matin
+  EVENTO «Arroser les plantes» mié 23/12 09:00–09:30 (manana) avisos [0]
+vol samedi à 6h45
+  EVENTO «Vol» sáb 26/12 06:45–07:45
+réunion lundi à 9h
+  EVENTO «Réunion» lun 28/12 09:00–10:00
+coiffeur demain à 11h, préviens-moi un jour avant et une heure avant
+  EVENTO «Coiffeur» mié 23/12 11:00–12:00 avisos [1440,60]
+dentiste jeudi à 17h, rappelle-moi la veille au soir
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [1200]
+dentiste jeudi à 17h, préviens-moi la veille
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [1440]
+dentiste jeudi à 17h, préviens-moi la veille à 20h
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [1260]
+dentiste jeudi à 17h, préviens-moi le jour d'avant
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [1440]
+dentiste jeudi à 17h, rappelle-moi une heure avant
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [60]
+dentiste jeudi à 17h et rappelle-moi une demi-heure avant
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [30]
+dentiste jeudi à 17h, préviens-moi un quart d'heure avant
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [15]
+dentiste jeudi à 17h avec deux rappels, un la veille et un autre une heure avant
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [1440,60]
+dentiste jeudi à 17h avec 2 rappels, le premier un jour avant et le deuxième 2 heures avant
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [1440,120]
+dentiste jeudi à 17h sans rappel
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos []
+dentiste jeudi à 17h, ne me préviens pas
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos []
+dentiste jeudi à 17h, préviens-moi à 16h
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [60]
+dentiste jeudi à 17h, préviens-moi quand ça commence
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [0]
+dentiste jeudi à 17h, préviens-moi à l'heure exacte
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [0]
+dentiste jeudi à 17h, préviens-moi le matin même
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [480]
+dentiste jeudi à 17h, préviens-moi le jour même à 9h
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [480]
+dentiste jeudi à 17h, préviens-moi mercredi soir
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [1200]
+dentiste jeudi à 17h, préviens-moi
+  EVENTO «Dentiste» jue 24/12 17:00–18:00
+dentiste jeudi à 17h, préviens-moi deux heures à l'avance
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [120]
+dentiste jeudi à 17h, mets une alerte une heure avant
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [60]
+dentiste jeudi à 17h, je veux être prévenu un jour avant
+  EVENTO «Dentiste» jue 24/12 17:00–18:00 avisos [1440]
+rappelle-moi une heure avant le dentiste de demain à 17h
+  EVENTO «Dentiste» mié 23/12 17:00–18:00 avisos [60]
+rappelle-moi à 16h que j'ai dentiste à 17h
+  EVENTO «Dentiste» mar 22/12 17:00–18:00 avisos [60]
+rappelle-moi ce soir que demain j'ai dentiste à 9h
+  EVENTO «Dentiste» mié 23/12 09:00–10:00 avisos [720]
+rappelle-moi demain à 10h que j'ai le coiffeur à 11h
+  EVENTO «Coiffeur» mié 23/12 11:00–12:00 avisos [60]
+rappelle-moi jeudi que vendredi j'ai un examen
+  EVENTO «Examen» vie 25/12 todo el día avisos [900]
+rappelle-moi ce soir de sortir les poubelles
+  EVENTO «Sortir les poubelles» mar 22/12 21:00–21:30 (noche) avisos [0]
+rappelle-moi d'appeler maman à 17h
+  EVENTO «Appeler maman» mar 22/12 17:00–17:30 avisos [0]
+crée un rappel pour appeler maman demain à 10h
+  EVENTO «Appeler maman» mié 23/12 10:00–10:30 ¿o 22:00? avisos [0]
+mets un rappel pour le dentiste jeudi à 17h
+  EVENTO «Dentiste» jue 24/12 17:00–18:00
+examen d'histoire lundi, préviens-moi la veille
+  EVENTO «Examen d'histoire» lun 28/12 todo el día avisos [900]
+rendre le devoir lundi, préviens-moi la veille
+  EVENTO «Rendre le devoir» lun 28/12 todo el día avisos [900]
+anniversaire de Léa lundi, préviens-moi ce jour-là à 9h
+  EVENTO «Anniversaire de Léa» lun 28/12 09:00–10:00 YEARLY avisos [0]
+réunion tous les lundis à 17h, préviens-moi dix minutes avant
+  EVENTO «Réunion» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
+acheter du lait et rappelle-moi d'appeler maman
+  TAREA «Acheter du lait» sin día
+  TAREA «Appeler maman» sin día
+coiffeur demain à 11h, un jour avant et une heure avant
+  EVENTO «Coiffeur» mié 23/12 11:00–12:00 avisos [1440,60]
+coiffeur demain à 11h, préviens-moi une heure et demie avant
+  EVENTO «Coiffeur» mié 23/12 11:00–12:00 avisos [90]
+coiffeur demain à 11h, préviens-moi deux heures avant le rendez-vous
+  EVENTO «Coiffeur» mié 23/12 11:00–12:00 avisos [120]
+Aujourd'hui à 10h du matin j'ai rendez-vous avec Nerea
+  EVENTO «Rendez-vous avec Nerea» mar 22/12 10:00–11:00
+étudier une heure avant le dîner
+  TAREA «Étudier une heure» sin día (Antes de cenar)
+préparer mon sac la veille au soir
+  TAREA «Préparer mon sac la veille au soir» sin día
+rappelle-moi la veille de l'examen de vendredi
+  EVENTO «Examen» vie 25/12 todo el día avisos [900]
+rappelle-moi 20 minutes avant mon cours de maths lundi à 9h
+  EVENTO «Cours de maths» lun 28/12 09:00–10:00 avisos [20]
+mets une alarme demain à 7h
+  EVENTO «Alarme» mié 23/12 07:00–08:00 avisos [0]
+j'ai dentiste demain à 17h, tu peux me rappeler une heure avant s'il te plaît
+  EVENTO «Dentiste» mié 23/12 17:00–18:00 avisos [60]
+demain étudier deux heures
+  TAREA «Étudier deux heures» mié 23/12
+étudier 2 heures demain
+  TAREA «Étudier 2 heures» mié 23/12
+étudier 2h demain
+  TAREA «Étudier 2h» mié 23/12
+demain dentiste 17 heures
+  EVENTO «Dentiste» mié 23/12 17:00–18:00
+demain dentiste 17h
+  EVENTO «Dentiste» mié 23/12 17:00–18:00
+demain à deux heures dentiste
+  EVENTO «Dentiste» mié 23/12 14:00–15:00
+réunion de 10h à 12h demain
+  EVENTO «Réunion» mié 23/12 10:00–12:00
+réunion demain de 2 heures à 4 heures
+  EVENTO «Réunion» mié 23/12 14:00–16:00
+dormir huit heures
+  TAREA «Dormir huit heures» sin día

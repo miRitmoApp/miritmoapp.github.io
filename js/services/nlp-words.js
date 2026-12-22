@@ -12,7 +12,7 @@ const GREET = 'oye|oyes|hey|ey|hola|buenas|buenos dias|buenas tardes|buenas noch
 export const FILL = any(
   `(?:${GREET})[ ,]+(?:rit|ritmo|read|reed|rid|brit|grit|ritz|rick)`, 'rit', GREET,
   'a ver si', 'a ver', 'pues', 'bueno', 'venga', 'en plan', 'o sea', 'osea', 'nada', 'eh+', 'emm+', 'mm+', 'ah', 'es que', 'resulta que', 'entonces', 'tio', 'tia', 'bro', 'hermano',
-  'por favor', 'porfa', 'porfavor', 'porfi', 'cuando puedas', 'si puedes', 'de acuerdo', 'y', 'que', 'no se', 'la verdad(?: es que)?', 'creo que', 'luego', 'mas tarde', 'ademas', 'tambien',
+  'por favor', 'porfa', 'porfavor', 'porfi', 'cuando puedas', 'si puedes', 'de acuerdo', 'y', 'de que', 'que', 'no se', 'la verdad(?: es que)?', 'creo que', 'luego', 'mas tarde', 'ademas', 'tambien',
 );
 /** «Read» solo es Rit si va seguido de una orden («read apúntame…»). */
 export const CALLED = '(?:read|reed|rid|brit|grit)(?=,? (?:apunta|anota|anade|pon|crea|agenda|recuerda|avisa|quiero que))';
@@ -35,9 +35,12 @@ export const ORDER = any(
   '(?:pon|mete|guarda)(?:me|nos)(?:lo|la|los|las)?', '(?:pon|mete|guarda)(?! (?:el|la|los|las|mi|mis|tu)\\b)',
   `haz(?:me)?(?= (?:un|una|otro|otra) (?:nuev[oa] )?(?:${THING})\\b)`,
 );
-/** Recordar: «recuérdame…», «avísame de…», «que no se me olvide…». Si va con hora, el aviso es a esa hora. */
+/** Recordar: «recuérdame…», «ponme un recordatorio de…», «que no se me olvide…». Si va con hora, el aviso es a esa hora. */
 export const REMIND = any(
-  'recuerda(?:me|nos)?(?:lo|la)?', 'acuerda(?:te|me)', 'avisa(?:me|nos)(?:lo)?', 'recordar(?:me)?', 'acordar(?:me|se)?(?= de)', 'que me acuerde(?= de)', 'me acuerde(?= de)',
+  '(?:(?:quiero|necesito|quisiera|querria|me gustaria|hace falta|te importa) )?(?:que )?me (?:lo )?(?:recuerdes|avises|recuerdas|avisas)', '(?:me )?(?:puedes|podrias) (?:recordar|avisar)(?:me|melo)?',
+  '(?:pon(?:me)?|crea(?:me)?|haz(?:me)?|anade(?:me)?|apunta(?:me)?|programa(?:me)?|dame|manda(?:me)?|envia(?:me)?|quiero|necesito) (?:(?:un|el|otro) )?(?:nuevo )?(?:recordatorio|aviso)(?: nuevo)?(?= (?:de|del|para|que)\\b|[ ]*[,:]| [a-zñ]+(?:ar|er|ir)\\b)',
+  '(?:(?:un|otro) )?(?:nuevo )?recordatorio(?: nuevo)?(?= (?:de|del|para|que)\\b|[ ]*[,:]| [a-zñ]+(?:ar|er|ir)\\b)',
+  'recuerda(?:me|nos)?(?:lo|la)?', 'acuerda(?:te|me)', 'avisa(?:me|nos)(?:lo)?', 'recordar(?:me)?(?! al? )', 'acordar(?:me|se)?(?= de)', 'que me acuerde(?= de)', 'me acuerde(?= de)',
   'no se me puede olvidar', '(?:que )?no se me olvide', 'no te olvides', 'no olvides', 'no me puedo olvidar', 'no olvidar(?:me)?', 'no olvidarse',
   'me tengo que acordar', 'tengo que acordarme', 'tengo que recordar',
 );
@@ -45,7 +48,7 @@ export const REMIND = any(
 /** «Una tarea», «un evento nuevo»… solo si detrás viene lo que es («que sea…», «de comprar…», «para…»). */
 const LINK = '(?=$|[ ,:]*(?:$|:|,| (?:que|para|llamad[ao]|titulad[ao]|con el (?:titulo|nombre)|en (?:el|mi) (?:calendario|agenda)|a (?:las|mis) tareas)\\b| de [a-zñ]+(?:ar|er|ir)(?:me|lo|la|le|los|las|les|se)?\\b))';
 const one = (w) => `(?:(?:una?|otr[oa]|el|la|est[ea]) )?(?:nuev[oa] )?(?:${w})(?: nuev[oa]| mas| pendiente)?${LINK}`;
-export const A_TASK = any('(?:dos|tres|cuatro|cinco|varias|unas|estas|\\d) (?:tareas|cosas|cositas)(?: mas)?', one('tarea|recordatorio|pendiente|cosa|rutina|cosita'), '(?:una?|otr[oa]) (?:tarea|recordatorio)(?= [a-zñ]+(?:ar|er|ir)\\b)', 'nuev[oa] (?:tarea|recordatorio|pendiente|rutina)(?! de)');
+export const A_TASK = any('(?:dos|tres|cuatro|cinco|varias|unas|estas|\\d) (?:tareas|cosas|cositas)(?: mas)?', one('tarea|pendiente|cosa|rutina|cosita'), '(?:una|otra) tarea(?= [a-zñ]+(?:ar|er|ir)\\b)', 'nuev[oa] (?:tarea|pendiente|rutina)(?! de)');
 export const AN_EVENT = any('(?:dos|tres|cuatro|varios|unos|estos|\\d) (?:eventos|planes)', one('evento|plan|cita en el calendario'), '(?:un |otro )?(?:nuevo )?evento(?! de)');
 export const TO_TASKS = '(?:en|a) (?:la |las |mi |mis )?(?:lista de tareas|lista de cosas|tareas|pendientes|to do)';
 export const TO_CALENDAR = '(?:en|a|al) (?:el |la |mi )?(?:google calendar|calendario(?: de google)?|agenda)';
@@ -80,7 +83,7 @@ export const CONJ = [
   [/^(?:juego|jugamos|jugare)(?= |$)/, 'Jugar'], [/^(?:entreno|entrenamos|entrenare)(?= con| en|$)/, 'Entrenar'],
   ...Object.entries({ 'duermo|dormimos': 'Dormir', 'compro|compramos': 'Comprar', 'llamo|llamamos': 'Llamar', 'viajo|viajamos': 'Viajar', 'vuelvo|volvemos': 'Volver', 'hago|hacemos': 'Hacer', 'veo|vemos': 'Ver', 'grabo|grabamos': 'Grabar', 'entrego|entregamos': 'Entregar', 'expongo|exponemos': 'Exponer', 'presento|presentamos': 'Presentar', 'cuido|cuidamos': 'Cuidar', 'actuo|actuamos': 'Actuar', 'corro|corremos': 'Correr', 'visito|visitamos': 'Visitar', 'celebro|celebramos': 'Celebrar', 'empiezo|empezamos': 'Empezar', 'subo|subimos': 'Subir', 'pago|pagamos': 'Pagar', 'entro|entramos': 'Entrar', 'acompano|acompanamos': 'Acompañar', 'tengo que estar': 'Estar' })
     .map(([k, v]) => [new RegExp(`^(?:${k})(?= )`), v]),
-  [/^(?:salgo|salimos)(?= |$)/, 'Salir'], [/^(?:recojo|recogemos)(?= |$)/, 'Recoger'], [/^(?:llevo|llevamos)(?= |$)/, 'Llevar'],
+  [/^(?:aviso|avisamos)(?= al? )/, 'Avisar'], [/^(?:salgo|salimos)(?= |$)/, 'Salir'], [/^(?:recojo|recogemos)(?= |$)/, 'Recoger'], [/^(?:llevo|llevamos)(?= |$)/, 'Llevar'],
   [/^(?:me voy|nos vamos|voy|vamos|ire|iremos|vaya)(?= |$)/, 'Ir'], [/^(?:despiertame|desperta(?:rme|dme))(?= |$)/, 'Despertarme'], [/^levantame(?= |$)/, 'Levantarme'],
   // «Mi madre dice que recoja la habitación» → «Recoger la habitación»
   ...Object.entries({ haga: 'Hacer', recoja: 'Recoger', compre: 'Comprar', llame: 'Llamar', saque: 'Sacar', limpie: 'Limpiar', ponga: 'Poner', vaya: 'Ir', lleve: 'Llevar', estudie: 'Estudiar', ordene: 'Ordenar', baje: 'Bajar', suba: 'Subir', traiga: 'Traer', friegue: 'Fregar', tienda: 'Tender', pague: 'Pagar', mande: 'Mandar', envie: 'Enviar', pase: 'Pasar', saque: 'Sacar', cuide: 'Cuidar', recoga: 'Recoger' })
@@ -117,7 +120,7 @@ export const LANG = {
   en: { art: 'the|a|an|my', go: 'go to (?:the |a |my )?', inf: /^(?:buy|call|send|clean|do|study|finish|pay|pick|take|bring|write|read|wash|cook|prepare|return|book|ask|email|text|check|fix|water|feed|walk|practi[cs]e|review|revise|submit|order|get|make|tidy|print|find|look|learn|tell|give|put|throw|iron|charge|update|cancel|renew|sign|start|work|go|pack|watch|visit|play|drop|collect|organi[sz]e|vacuum|sweep|mop|dust|fold|hang|draw|paint|record|upload|download|apply|memori[sz]e|hand|run|swim|drink|eat|change|move|post|reply|help|build|sell|turn|empty|set|wrap|wake|leave)$/, at: 'at', atArt: 'the', and: 'and', pre: 'for|by|on|at|to|from|the|this|and|is|of|before', link: 'to|that|about|for', buy: 'buy {}' },
   fr: { art: "le|la|les|un|une|mon|ma|mes", go: '(?:aller|passer) (?:au|a la|aux|chez le|chez la|chez l\')', inf: /^(?!(?:diner|dejeuner|gouter|anniversaire|theatre|concours|foire|mer|soir|hiver|cahier|papier|atelier|chantier|dossier|loyer|livre|notre|votre|autre|quatre|arbre|chambre|lettre|octobre|decembre|novembre|septembre|centre|rire|verre|frere|mere|pere|terre|guerre)$)(?:me |m'|se |s')?[a-z]{2,}(?:er|ir|oir|re)$/, at: 'chez|au|a la|dans', atArt: 'le|la|les', and: 'et', pre: 'pour|de|du|le|la|les|au|a|en|et|ce|des|avant', link: "de|d'|que|pour|a", buy: 'acheter {}' },
   pt: { art: 'o|os|as|um|uma|meu|minha', go: 'ir (?:ao|a|aos|as)', inf: /^(?!(?:jantar|bar|lugar|mar)$)[a-z]{2,}(?:ar|er|ir|or)(?:-?(?:me|lhe|lo|la|se))?$/, at: 'no|na|em', atArt: 'o|a|os|as', and: 'e', pre: 'para|de|do|da|no|na|em|o|a|as|os|e|ate|pela|dia', link: 'de|que|para', buy: 'comprar {}' },
-  it: { art: 'il|lo|la|i|gli|le|un|uno|una|mio|mia', go: "andare (?:al|alla|dal|dalla|dallo|ai|alle|all'|dall')", inf: /^(?!(?:mare|cellulare)$)[a-z]{2,}(?:are|ere|ire|rre|ar|er|ir)(?:gli|le|lo|la|mi|si|ci)?$/, at: 'al|alla|da|dal|in|a', atArt: 'il|la|lo', and: 'e', pre: 'per|di|del|il|la|le|al|alle|in|e|da|dal|entro|nel', link: "di|che|per|d'|a", buy: 'comprare {}' },
+  it: { art: 'il|lo|la|i|gli|le|un|uno|una|mio|mia', go: "andare (?:al|alla|dal|dalla|dallo|ai|alle|all'|dall')", inf: /^(?!(?:mare|cellulare|parrucchiere|barbiere|infermiere|cameriere|quartiere|mestiere|cantiere|bicchiere|carabiniere|genere|consigliere)$)[a-z]{2,}(?:are|ere|ire|rre|ar|er|ir)(?:gli|le|lo|la|mi|si|ci)?$/, at: 'al|alla|da|dal|in|a', atArt: 'il|la|lo', and: 'e', pre: 'per|di|del|il|la|le|al|alle|in|e|da|dal|entro|nel', link: "di|che|per|d'|a", buy: 'comprare {}' },
   de: { art: 'der|die|das|den|dem|ein|eine|einen|einem|mein|meine|meinen', go: '(?:zum|zur|zu den|ins|in die)', inf: null, at: 'im|in der|beim|bei', atArt: 'der|die|das|dem', and: 'und', pre: 'fur|am|um|an|im|in|der|den|dem|bis|und|von|vom|ab|zum|vor', link: 'dass|daran|zu|an', buy: '{} kaufen' },
 };
 /** Sin el sitio no se entienden: «Reserva en el Goiko». */
@@ -137,7 +140,7 @@ export const EVENING = any(
 /** De madrugada o muy pronto: «despertarme a las 5», «el vuelo a las 6» son de la mañana. */
 export const DAWN = any(
   'despertar(?:me|nos|se|le|la|lo)?|despiert[ao](?:me)?|alarma|levantar(?:me|nos|se)?|levanto|madrugar|vuelo|avion|aeropuerto|turno|entro a trabajar',
-  'wake|wake up|get up|flight|plane|airport|shift', 'reveil|lever|reveiller|me reveiller|vol|avion|aeroport', 'acordar|levantar|voo|aviao|aeroporto',
+  'wake|wake up|get up|alarm|flight|plane|airport|shift', 'alarme|reveil|lever|reveiller|me reveiller|vol|avion|aeroport', 'acordar|levantar|voo|aviao|aeroporto',
   'sveglia|svegliarmi|alzarmi|volo|aereo|aeroporto', 'aufstehen|aufwachen|wecken|wecker|flug|flughafen',
 );
 /** De mañana a partir de las 7: «cole a las 8» son las 08:00. */
@@ -150,11 +153,13 @@ export const MORNING = any(
 export const PEOPLE = /\b(?:los|las|gente|amig[oa]s?|companer[oa]s?|alguien|cena|comida|fiesta) del? (?:la |los |las )?[a-zñ]+/g;
 /** De día seguro: el dentista «a las 9» no son las 21:00. */
 export const OFFICE = any(
-  'peluqueria|barberia|dentista|medico|medica|doctor|doctora|pediatra|ortodoncista|oculista|fisio|fisioterapeuta|hospital|clinica|banco|ayuntamiento|dni|examen|examenes|clase|clases|cole|reunion|tutoria|cita|correos|misa|revision|entrevista|notario|gestoria|taller|itv|veterinario|excursion|analisis|juicio|oficina|biblioteca|partido|psicologo',
+  'peluqueria|barberia|dentista|medico|medica|doctor|doctora|pediatra|ortodoncista|oculista|fisio|fisioterapeuta|hospital|clinica|banco|ayuntamiento|dni|examen|examenes|clase|clases|cole|reunion|tutoria|cita|correos|misa|revision|entrevista|notario|gestoria|taller|itv|veterinario|excursion|analisis|juicio|oficina|biblioteca|psicologo',
   'dentist|orthodontist|optician|physio|therapist|check-up|checkup|doctor|haircut|hairdresser|barber|exam|class|lesson|meeting|appointment|bank|office|interview|hospital|clinic|vet', 'dentiste|medecin|docteur|coiffeur|examen|cours|reunion|rendez-vous|banque|entretien|hopital',
   'dentista|medico|cabeleireiro|exame|aula|reuniao|consulta|banco|entrevista|hospital', 'dentista|medico|dottore|parrucchiere|esame|lezione|riunione|appuntamento|banca|colloquio|ospedale',
   'zahnarzt|arzt|friseur|prufung|unterricht|besprechung|termin|bank|krankenhaus|vorstellungsgesprach',
 );
+/** Partidos y entrenos: entre semana «a las 9» son más bien las 21:00; el fin de semana, las 9:00. */
+export const MATCH = 'partido|entreno|entrenamiento|match|game|training|entrainement|jogo|treino|partita|allenamento|spiel|training';
 /** Puede ser temprano: «el tren a las 7» lo mismo es por la mañana que por la tarde. */
 export const MAYBE_EARLY = 'gimnasio|gym|tren|ave|correr|salida|salimos|excursion|viaje|medico|analitica|train|run|running|trip|treno|comboio|zug|laufen|courir|correre';
 /** Quedar, cenar, comer con alguien: aunque sean verbos, son citas. */
@@ -169,7 +174,7 @@ export const VISIT = any(
 /** «Ir al gimnasio a las 6» se apunta como «Gimnasio». */
 export const OUTING = 'gimnasio|gym|clase|clases|cole|colegio|insti|instituto|piscina|playa|misa|academia|class|school|pool|beach|church|cours|ecole|piscine|plage|aula|escola|praia|ginasio|lezione|scuola|palestra|spiaggia|unterricht|schule|fitnessstudio|schwimmbad';
 /** Avisar justo a la hora, no antes. */
-export const ALARM = 'alarma|despertar(?:me)?|despiertame|levantarme|levantame|alarm|wake up|get up|reveiller|me reveiller|acordar|svegliarmi|aufstehen|wecker';
+export const ALARM = 'alarma|alarme|sveglia|despertador|reveil|despertar(?:me)?|despiertame|levantarme|levantame|alarm|wake up|get up|reveiller|me reveiller|acordar|svegliarmi|aufstehen|wecker';
 /** Con comida de por medio, «a mediodía» son las 14:00. */
 export const LUNCH = 'comer|comida|como|comemos|almorzar|almuerzo|lunch|dejeuner|almoco|almocar|pranzo|pranzare|mittagessen';
 /** Cosas que son del calendario aunque no se diga la hora: exámenes, cumpleaños, viajes, bodas… */

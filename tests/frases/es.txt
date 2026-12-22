@@ -1,0 +1,884 @@
+Hoy mismo a las 10:00 de la mañana he quedado con la Nerea
+  EVENTO «Quedar con Nerea» mar 22/12 10:00–11:00
+Mañana tengo que ir a la peluquería a las 11
+  EVENTO «Peluquería» mié 23/12 11:00–12:00
+El 23 peluquería a las 11
+  EVENTO «Peluquería» mié 23/12 11:00–12:00
+el miércoles 23 a las 11 tengo peluquería
+  EVENTO «Peluquería» mié 23/12 11:00–12:00
+apúntame que el jueves tengo dentista a las 5:30
+  EVENTO «Dentista» jue 24/12 17:30–18:30
+el viernes he quedado con Lucas a las 6:30
+  EVENTO «Quedar con Lucas» vie 25/12 18:30–19:30
+cena con Laura el sábado a las 9
+  EVENTO «Cena con Laura» sáb 26/12 21:00–22:00
+el sábado a las 9 ceno con mis primos
+  EVENTO «Cena con mis primos» sáb 26/12 21:00–22:00
+esta noche a las 10 partido del Madrid
+  EVENTO «Partido del Madrid» mar 22/12 22:00–23:00
+recuérdame comprar pan
+  TAREA «Comprar pan» sin día
+recuérdame que tengo que comprar pan mañana
+  TAREA «Comprar pan» mié 23/12
+tengo que hacer los deberes de matemáticas para el jueves
+  TAREA «Hacer los deberes de matemáticas» jue 24/12
+tengo que estudiar para el examen de historia que tengo el viernes
+  TAREA «Estudiar para el examen de historia» vie 25/12 nota: Estudiar para el examen de historia que tengo.
+el viernes tengo examen de historia
+  EVENTO «Examen de historia» vie 25/12 todo el día
+el lunes a primera hora tengo examen de lengua
+  EVENTO «Examen de lengua» lun 28/12 08:00–09:00 (manana)
+mañana por la tarde estudiar biología
+  TAREA «Estudiar biología» mié 23/12 (Por la tarde)
+hay que sacar la basura
+  TAREA «Sacar la basura» sin día
+sacar la basura todos los lunes y jueves
+  TAREA «Sacar la basura» custom [1,4]
+todos los días beber agua
+  TAREA «Beber agua» daily []
+cada noche preparar la mochila
+  TAREA «Preparar la mochila» daily [] (Por la noche)
+entre semana levantarme a las 7
+  TAREA «Levantarme» weekdays [] 07:00
+mañana despertarme a las 7:15
+  EVENTO «Despertarme» mié 23/12 07:15–08:15 avisos [0]
+apúntame que tengo que llamar a la abuela esta tarde
+  TAREA «Llamar a la abuela» mar 22/12 (Por la tarde)
+llamar a mi madre
+  TAREA «Llamar a mi madre» sin día
+no se me puede olvidar entregar el trabajo de tecnología el miércoles
+  TAREA «Entregar el trabajo de tecnología» mié 23/12
+en plan quiero que me apuntes que mañana tengo que recoger el paquete de Vinted en Correos antes de las 2
+  TAREA «Recoger el paquete de Vinted en Correos» mié 23/12 (Antes de las 14:00)
+tengo que ir a entregar los pedidos de Vinted y Wallapop a Correos porque si no me los cancelan
+  TAREA «Entregar los pedidos de Vinted y Wallapop a Correos» sin día nota: Entregar los pedidos de Vinted y Wallapop a Correos porque si no me los cancelan.
+oye Rit apunta que el domingo comida familiar en casa de los abuelos a las 2
+  EVENTO «Comida familiar» en Casa de los abuelos dom 27/12 14:00–15:00
+el día 24 cena de Nochebuena a las 9 en casa de mi tía
+  EVENTO «Cena de Nochebuena» en Casa de mi tía jue 24/12 21:00–22:00
+Nochevieja a las 10 en casa de Pablo
+  EVENTO «Nochevieja» en Casa de Pablo jue 31/12 22:00–23:00
+el 5 de enero cabalgata de Reyes a las 6 de la tarde
+  EVENTO «Cabalgata de Reyes» mar 5/1 18:00–19:00
+cumpleaños de Ana el 14 de febrero
+  EVENTO «Cumpleaños de Ana» dom 14/2 todo el día YEARLY
+quiero ir al gimnasio todos los lunes, miércoles y viernes a las 7 de la tarde
+  TAREA «Ir al gimnasio» custom [1,3,5] 19:00
+gimnasio los martes y jueves a las 6
+  TAREA «Gimnasio» custom [2,4] 18:00
+mañana de 5 a 7 entrenamiento
+  EVENTO «Entrenamiento» mié 23/12 17:00–19:00
+mañana entrenamiento de 17:00 a 18:30
+  EVENTO «Entrenamiento» mié 23/12 17:00–18:30
+entrenar a las 8 y media de la tarde
+  EVENTO «Entrenar» mar 22/12 20:30–21:30
+quedar con Marcos el sábado por la mañana
+  EVENTO «Quedar con Marcos» sáb 26/12 09:00–10:00 (manana)
+el sábado que viene boda de mi prima a las 12
+  EVENTO «Boda de mi prima» sáb 26/12 12:00–13:00
+dentro de 3 días pagar la excursión
+  TAREA «Pagar la excursión» vie 25/12
+la semana que viene pedir cita para el médico
+  TAREA «Pedir cita para el médico» lun 28/12
+este finde limpiar la habitación
+  TAREA «Limpiar la habitación» sáb 26/12
+este fin de semana tengo que ordenar el armario
+  TAREA «Ordenar el armario» sáb 26/12
+el sábado a las 12 de la noche fiesta
+  EVENTO «Fiesta» dom 27/12 00:00–01:00
+a las 4 médico
+  EVENTO «Médico» mar 22/12 16:00–17:00
+a las 9 y cuarto clase de inglés
+  EVENTO «Clase de inglés» mar 22/12 09:15–10:15
+clase de inglés los miércoles a las 5 y media
+  EVENTO «Clase de inglés» mié 23/12 17:30–18:30 WEEKLY;BYDAY=WE
+mañana a las 8 cole
+  EVENTO «Cole» mié 23/12 08:00–09:00
+hoy a las 21:00 ver la serie con mi hermano
+  EVENTO «Ver la serie con mi hermano» mar 22/12 21:00–22:00
+recordar pagar la suscripción de Netflix el día 28
+  TAREA «Pagar la suscripción de Netflix» lun 28/12
+apunta una tarea que es limpiar el teclado
+  TAREA «Limpiar el teclado» sin día
+crea una tarea para mañana de comprar regalos de Navidad
+  TAREA «Comprar regalos de Navidad» mié 23/12
+ponme una tarea para el viernes que sea hacer la presentación de geografía
+  TAREA «Hacer la presentación de geografía» vie 25/12
+añade a mis tareas hacer la cama
+  TAREA «Hacer la cama» sin día
+añádeme un evento el jueves a las 7 que sea pádel con Dani
+  EVENTO «Pádel con Dani» jue 24/12 19:00–20:00
+tengo cita en el médico el 8 de enero a las 10 y cuarto
+  EVENTO «Cita en el médico» vie 8/1 10:15–11:15
+pasado mañana tengo que devolver el libro a la biblioteca
+  TAREA «Devolver el libro a la biblioteca» jue 24/12
+en dos semanas revisión del ortodoncista
+  EVENTO «Revisión del ortodoncista» mar 5/1 todo el día
+mañana a mediodía comer con papá
+  EVENTO «Comer con papá» mié 23/12 14:00–15:00
+comprar leche, huevos y pan
+  TAREA «Comprar leche, huevos y pan» sin día
+comprar leche huevos y pan mañana
+  TAREA «Comprar leche huevos y pan» mié 23/12
+tengo que mandar un correo al profesor de física para preguntarle lo del examen
+  TAREA «Mandar un correo al profesor de física» sin día nota: Mandar un correo al profesor de física para preguntarle lo del examen.
+que mañana me acuerde de llevar el chándal
+  TAREA «Llevar el chándal» mié 23/12
+mañana llevar chándal al instituto
+  TAREA «Llevar chándal al instituto» mié 23/12
+mañana he quedado a las 5:00 con el Marc en el Gran Vía 2
+  EVENTO «Quedar con Marc» en Gran Vía 2 mié 23/12 17:00–18:00
+mañana a las 5:00 p. m. dentista
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+quedo con la Nerea mañana a las 6
+  EVENTO «Quedar con Nerea» mié 23/12 18:00–19:00
+hoy a las 6 de la tarde voy al cine con Nerea
+  EVENTO «Cine con Nerea» mar 22/12 18:00–19:00
+el viernes voy a cenar con mis padres a las 9:30
+  EVENTO «Cenar con mis padres» vie 25/12 21:30–22:30
+el sábado hemos quedado para cenar a las 9 en casa del Pau
+  EVENTO «Cena» en Casa de Pau sáb 26/12 21:00–22:00
+esta tarde a las 7:00 entrenamiento de fútbol
+  EVENTO «Entrenamiento de fútbol» mar 22/12 19:00–20:00
+mañana a las 12:00 tengo que ir al banco
+  EVENTO «Ir al banco» mié 23/12 12:00–13:00
+mañana a las 11:00 peluquería avísame un día antes y una hora antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,60]
+el 23 a las 11 peluquería y que me avise 2 horas antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [120]
+recuérdame a las 5 llamar a mamá
+  EVENTO «Llamar a mamá» mar 22/12 17:00–17:30 avisos [0]
+recuérdame en una hora sacar la pizza del horno
+  EVENTO «Sacar la pizza del horno» mar 22/12 01:40–02:10 avisos [0]
+en 20 minutos llamar a Juan
+  EVENTO «Llamar a Juan» mar 22/12 01:00–02:00 avisos [0]
+dentro de media hora poner la lavadora
+  EVENTO «Poner la lavadora» mar 22/12 01:10–02:10 avisos [0]
+recuérdame que tengo dentista mañana a las 5
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+el jueves a las 5, no, a las 6 dentista
+  EVENTO «Dentista» jue 24/12 18:00–19:00
+el lunes, digo, el martes médico a las 10
+  EVENTO «Médico» mar 29/12 10:00–11:00
+el viernes 8 de enero cita con el oculista a las 4 y media
+  EVENTO «Cita con el oculista» vie 8/1 16:30–17:30
+el viernes de la semana que viene examen de mates
+  EVENTO «Examen de mates» vie 1/1 todo el día
+el lunes de la semana que viene a las 8:30 excursión al Tibidabo
+  EVENTO «Excursión al Tibidabo» lun 28/12 08:30–09:30
+el 5 del mes que viene pagar el gimnasio
+  TAREA «Pagar el gimnasio» mar 5/1
+del 26 al 30 de diciembre viaje a Londres
+  EVENTO «Viaje a Londres» sáb 26/12 todo el día hasta jue 31/12
+viaje a París del 3 al 7 de enero
+  EVENTO «Viaje a París» dom 3/1 todo el día hasta vie 8/1
+a final de mes pagar el alquiler
+  TAREA «Pagar el alquiler» jue 31/12
+mañana después de comer hacer los deberes
+  TAREA «Hacer los deberes» mié 23/12 (Después de comer)
+mañana después de clase ir a la biblioteca
+  TAREA «Ir a la biblioteca» mié 23/12 (Después de clase)
+el martes a última hora tengo tutoría
+  EVENTO «Tutoría» mar 29/12 todo el día nota: A última hora.
+estudiar 2 horas mañana
+  TAREA «Estudiar 2 horas» mié 23/12
+leer media hora cada noche
+  TAREA «Leer media hora» daily [] (Por la noche)
+mañana estudiar media hora de inglés a las 6
+  EVENTO «Estudiar media hora de inglés» mié 23/12 18:00–19:00
+lavar las 2 camisetas del equipo
+  TAREA «Lavar las 2 camisetas del equipo» sin día
+pon la lavadora mañana por la mañana
+  TAREA «Poner la lavadora» mié 23/12 (Por la mañana)
+poner una lavadora
+  TAREA «Poner una lavadora» sin día
+haz los deberes
+  TAREA «Hacer los deberes» sin día
+añade leche a la lista de la compra
+  TAREA «Comprar leche» sin día
+apunta en la lista de la compra huevos y tomates
+  TAREA «Comprar huevos y tomates» sin día
+hoy tengo que hacer la cama, recoger la habitación y sacar la basura
+  TAREA «Hacer la cama» mar 22/12
+  TAREA «Recoger la habitación» mar 22/12
+  TAREA «Sacar la basura» mar 22/12
+mañana tengo que comprar pan y llamar a la abuela
+  TAREA «Comprar pan» mié 23/12
+  TAREA «Llamar a la abuela» mié 23/12
+tengo que llamar al Marc mañana
+  TAREA «Llamar a Marc» mié 23/12
+llamar a la Nerea esta noche
+  TAREA «Llamar a Nerea» mar 22/12 (Por la noche)
+el cumple de la Nerea es el 14 de marzo
+  EVENTO «Cumple de Nerea» dom 14/3 todo el día YEARLY
+el 14 de marzo es el cumple de Nerea
+  EVENTO «Cumple de Nerea» dom 14/3 todo el día YEARLY
+el cumpleaños de mi hermano es mañana
+  EVENTO «Cumpleaños de mi hermano» mié 23/12 todo el día YEARLY
+esta noche a las 12 ver las campanadas
+  EVENTO «Ver las campanadas» mié 23/12 00:00–01:00
+el sábado fiesta de cumpleaños de Dani a las 6
+  EVENTO «Fiesta de cumpleaños de Dani» sáb 26/12 18:00–19:00
+Navidad en casa de los abuelos a las 2
+  EVENTO «Navidad» en Casa de los abuelos vie 25/12 14:00–15:00
+en Nochevieja cena en casa de mis tíos a las 9
+  EVENTO «Cena» en Casa de mis tíos jue 31/12 21:00–22:00
+comprar regalos de Navidad
+  TAREA «Comprar regalos de Navidad» sin día
+el día de Reyes comida familiar
+  EVENTO «Comida familiar» mié 6/1 todo el día
+mañana entregar trabajo de historia a las 8:00
+  EVENTO «Entregar trabajo de historia» mié 23/12 08:00–09:00 ¿o 20:00?
+mañana a las 8:00 entregar trabajo de historia
+  EVENTO «Entregar trabajo de historia» mié 23/12 08:00–09:00 ¿o 20:00?
+quiero que me recuerdes que mañana tengo que llevar el libro de inglés al insti
+  TAREA «Llevar el libro de inglés al insti» mié 23/12
+me puedes apuntar que el miércoles tengo médico a las 9:15
+  EVENTO «Médico» mié 23/12 09:15–10:15
+necesito que apuntes que hay que comprar comida para el perro
+  TAREA «Comprar comida para el perro» sin día
+que no se me olvide felicitar a mi tía mañana
+  TAREA «Felicitar a mi tía» mié 23/12
+mañana, en plan, tengo que ir al súper a comprar cosas para la cena de Nochebuena ¿sabes?
+  TAREA «Ir al súper a comprar cosas» mié 23/12 nota: Ir al súper a comprar cosas para la cena de Nochebuena.
+oye read apúntame mañana a las 10 fútbol
+  EVENTO «Fútbol» mié 23/12 10:00–11:00 ¿o 22:00?
+Rit, mañana a las 10:00 fútbol con los del cole
+  EVENTO «Fútbol con los del cole» mié 23/12 10:00–11:00
+pues mira apunta que el jueves viene mi primo a casa a las 4
+  EVENTO «Viene mi primo a casa» jue 24/12 16:00–17:00
+mañana me han invitado a una fiesta a las 10
+  EVENTO «Fiesta» mié 23/12 22:00–23:00
+partido el domingo a las 10 en Hospitalet
+  EVENTO «Partido» en Hospitalet dom 27/12 10:00–11:00
+ver el partido del Barça el miércoles a las 9
+  EVENTO «Ver el partido del Barça» mié 23/12 21:00–22:00
+hay partido del Barça mañana a las 9
+  EVENTO «Partido del Barça» mié 23/12 21:00–22:00
+gimnasio mañana
+  TAREA «Gimnasio» mié 23/12
+mañana gimnasio a las 7
+  EVENTO «Gimnasio» mié 23/12 19:00–20:00 ¿o 07:00?
+ir al gimnasio a las 8 de la tarde con Pau
+  EVENTO «Gimnasio con Pau» mar 22/12 20:00–21:00
+clase de conducir los martes a las 7:00
+  EVENTO «Clase de conducir» mar 22/12 19:00–20:00 WEEKLY;BYDAY=TU
+reunión de padres el 12 de enero a las 18:00
+  EVENTO «Reunión de padres» mar 12/1 18:00–19:00
+tutoría con la profe de mates el jueves a las 11:30
+  EVENTO «Tutoría con la profe de mates» jue 24/12 11:30–12:30
+mañana a las 7 tren a Madrid
+  EVENTO «Tren a Madrid» mié 23/12 19:00–20:00 ¿o 07:00?
+el vuelo sale el sábado a las 6:45
+  EVENTO «Vuelo» sáb 26/12 06:45–07:45
+mañana me tengo que levantar a las 7
+  EVENTO «Levantarme» mié 23/12 07:00–08:00 avisos [0]
+despiértame mañana a las 8
+  EVENTO «Despertarme» mié 23/12 08:00–09:00 avisos [0]
+mañana a las 11 peluquería y a las 5 dentista
+  EVENTO «Peluquería» mié 23/12 11:00–12:00
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+mañana peluquería a las 11:00 y dentista a las 5:00
+  EVENTO «Peluquería» mié 23/12 11:00–12:00
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+mañana tengo peluquería a las 11 y por la tarde he quedado con Lucas
+  EVENTO «Peluquería» mié 23/12 11:00–12:00
+  EVENTO «Quedar con Lucas» mié 23/12 17:00–18:00 (tarde)
+comprar pan y llamar a la abuela mañana
+  TAREA «Comprar pan» mié 23/12
+  TAREA «Llamar a la abuela» mié 23/12
+hoy tengo que hacer la cama recoger la habitación y sacar la basura
+  TAREA «Hacer la cama» mar 22/12
+  TAREA «Recoger la habitación» mar 22/12
+  TAREA «Sacar la basura» mar 22/12
+apúntame dos tareas comprar pan y llamar a la abuela
+  TAREA «Comprar pan» sin día
+  TAREA «Llamar a la abuela» sin día
+el lunes y el miércoles entrenamiento a las 6
+  EVENTO «Entrenamiento» lun 28/12 18:00–19:00
+  EVENTO «Entrenamiento» mié 23/12 18:00–19:00
+los lunes y miércoles entrenamiento a las 6
+  EVENTO «Entrenamiento» mié 23/12 18:00–19:00 WEEKLY;BYDAY=MO,WE
+el jueves dentista y el viernes cena con los primos
+  EVENTO «Dentista» jue 24/12 todo el día
+  EVENTO «Cena con los primos» vie 25/12 todo el día
+lavar y planchar la ropa
+  TAREA «Lavar y planchar la ropa» sin día
+comprar leche y pan
+  TAREA «Comprar leche y pan» sin día
+quedar con Ana y Marcos el sábado a las 5
+  EVENTO «Quedar con Ana y Marcos» sáb 26/12 17:00–18:00
+quedar con Ana y comer en su casa a las 2
+  EVENTO «Quedar con Ana y comer en su casa» mar 22/12 14:00–15:00
+estudiar mates y lengua
+  TAREA «Estudiar mates y lengua» sin día
+estudiar mates y hacer los ejercicios de lengua
+  TAREA «Estudiar mates» sin día
+  TAREA «Hacer los ejercicios de lengua» sin día
+mañana a las 5 y media médico
+  EVENTO «Médico» mié 23/12 17:30–18:30
+mañana a las 5 y 10 médico
+  EVENTO «Médico» mié 23/12 17:10–18:10
+mañana médico a las 5 y avísame una hora antes
+  EVENTO «Médico» mié 23/12 17:00–18:00 avisos [60]
+ayudar a mi padre a montar el armario y limpiar el garaje
+  TAREA «Ayudar a mi padre a montar el armario» sin día
+  TAREA «Limpiar el garaje» sin día
+tengo que ir a comprar harina para hacer un bizcocho y llamar a mi tía
+  TAREA «Comprar harina para hacer un bizcocho» sin día
+  TAREA «Llamar a mi tía» sin día
+Mañana por la tarde estudiar biología y repasar inglés
+  TAREA «Estudiar biología» mié 23/12 (Por la tarde)
+  TAREA «Repasar inglés» mié 23/12 (Por la tarde)
+esta tarde a las 5 gimnasio, a las 7 merienda con Nerea y a las 9 cena
+  EVENTO «Gimnasio» mar 22/12 17:00–18:00
+  EVENTO «Merienda con Nerea» mar 22/12 19:00–20:00
+  EVENTO «Cena» mar 22/12 21:00–22:00
+ver a mi abuela y a mi tía
+  TAREA «Ver a mi abuela y a mi tía» sin día
+ver la peli de Harry Potter y la piedra filosofal
+  TAREA «Ver la peli de Harry Potter y la piedra filosofal» sin día
+Mañana tengo que comprar pan. Llamar a la abuela.
+  TAREA «Comprar pan» mié 23/12
+  TAREA «Llamar a la abuela» mié 23/12
+Mañana a las 5 dentista. Luego a las 7 cena con Pau.
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  EVENTO «Cena con Pau» mié 23/12 19:00–20:00
+El 24 por la noche cena de Nochebuena en casa de mis abuelos.
+  EVENTO «Cena de Nochebuena» en Casa de mis abuelos jue 24/12 21:00–22:00 (noche)
+Cena con la familia mañana a las 21:30.
+  EVENTO «Cena con la familia» mié 23/12 21:30–22:30
+Mañana a las 9:00 h tengo que estar en el insti
+  EVENTO «Estar en el insti» mié 23/12 09:00–10:00
+Mañana a primera hora llamar al banco
+  TAREA «Llamar al banco» mié 23/12 (A primera hora)
+Tengo que hacer un trabajo de historia para el 8 de enero
+  TAREA «Hacer un trabajo de historia» vie 8/1
+Tengo que entregar el trabajo de historia el 8 de enero
+  TAREA «Entregar el trabajo de historia» vie 8/1
+Trabajo de historia para el 8 de enero
+  TAREA «Trabajo de historia» vie 8/1
+Deberes de mates para mañana
+  TAREA «Deberes de mates» mié 23/12
+Mañana deberes de mates página 45
+  TAREA «Deberes de mates página 45» mié 23/12
+Examen de mates el día 12
+  EVENTO «Examen de mates» mar 12/1 todo el día
+Examen de inglés el martes a las 10
+  EVENTO «Examen de inglés» mar 29/12 10:00–11:00
+Recordatorio de comprar el regalo del amigo invisible
+  TAREA «Comprar el regalo del amigo invisible» sin día
+Amigo invisible el jueves a las 5
+  EVENTO «Amigo invisible» jue 24/12 17:00–18:00
+Comprar el regalo del amigo invisible antes del jueves
+  TAREA «Comprar el regalo del amigo invisible» mié 23/12 (Antes del 24 dic)
+Comprar el regalo del amigo invisible para la Nerea
+  TAREA «Comprar el regalo del amigo invisible para Nerea» sin día
+Felicitar el cumple a Marc el 3 de enero
+  TAREA «Felicitar el cumple a Marc» dom 3/1
+Ponme mañana a las 8 de la tarde ver el partido con mi padre
+  EVENTO «Ver el partido con mi padre» mié 23/12 20:00–21:00
+Crea un evento que se llame Cena de empresa el viernes a las nueve de la noche
+  EVENTO «Cena de empresa» vie 25/12 21:00–22:00
+Nuevo evento cena de clase el viernes a las 21:00
+  EVENTO «Cena de clase» vie 25/12 21:00–22:00
+Agenda una reunión con Marta el lunes a las 16:00
+  EVENTO «Reunión con Marta» lun 28/12 16:00–17:00
+Agéndame una cita con el fisio pasado mañana a las doce y media
+  EVENTO «Cita con el fisio» jue 24/12 12:30–13:30
+Pádel mañana de siete a ocho y media de la tarde
+  EVENTO «Pádel» mié 23/12 19:00–20:30
+Mañana de 9:00 a 14:00 clase
+  EVENTO «Clase» mié 23/12 09:00–14:00
+Las clases empiezan el 8 de enero
+  EVENTO «Empiezan las clases» vie 8/1 todo el día
+Voy a dormir a casa de Pau el sábado
+  TAREA «Dormir a casa de Pau» sáb 26/12
+El sábado duermo en casa de Pau
+  TAREA «Dormir en casa de Pau» sáb 26/12
+Hoy he quedado a las 6 con Pau y Marc en la plaza
+  EVENTO «Quedar con Pau y Marc» en Plaza mar 22/12 18:00–19:00
+Ir a correr mañana a las 7 de la mañana
+  EVENTO «Correr» mié 23/12 07:00–08:00
+Mañana salir a correr a las 8:00
+  EVENTO «Salir a correr» mié 23/12 08:00–09:00 ¿o 20:00?
+Grabar el vídeo de Google hoy a las 22:30
+  EVENTO «Grabar el vídeo de Google» mar 22/12 22:30–23:30
+Hoy a las 22:30 grabar el vídeo para la verificación de Google
+  EVENTO «Grabar el vídeo para la verificación de Google» mar 22/12 22:30–23:30
+Subir los productos a Vinted esta noche
+  TAREA «Subir los productos a Vinted» mar 22/12 (Por la noche)
+Subir 5 productos a Vinted cada día
+  TAREA «Subir 5 productos a Vinted» daily []
+Cada día a las 10 de la noche leer 20 minutos
+  TAREA «Leer 20 minutos» daily [] 22:00
+Cada lunes revisar los pedidos de Vinted
+  TAREA «Revisar los pedidos de Vinted» custom [1]
+El primer lunes de enero volver al cole
+  TAREA «Volver al cole» lun 4/1
+Volver al cole el 8 de enero
+  TAREA «Volver al cole» vie 8/1
+Vacaciones del 23 de diciembre al 7 de enero
+  EVENTO «Vacaciones» mié 23/12 todo el día hasta vie 8/1
+Hacer ejercicio 3 veces por semana
+  TAREA «Hacer ejercicio 3 veces por semana» sin día
+Beber 2 litros de agua cada día
+  TAREA «Beber 2 litros de agua» daily []
+Tomarme la pastilla cada 8 horas
+  TAREA «Tomarme la pastilla cada 8 horas» sin día
+Tomar la pastilla todos los días a las 9
+  TAREA «Tomar la pastilla» daily [] 09:00
+Regar las plantas cada 3 días
+  EVENTO «Regar las plantas» mar 22/12 todo el día DAILY;INTERVAL=3
+Pagar el móvil el día 5 de cada mes
+  EVENTO «Pagar el móvil» mar 5/1 todo el día MONTHLY
+Pagar el móvil cada mes
+  EVENTO «Pagar el móvil» mar 22/12 todo el día MONTHLY
+Cita para renovar el DNI el 15 de enero a las 9:40
+  EVENTO «Cita para renovar el DNI» vie 15/1 09:40–10:40
+Llevar el coche al taller el jueves por la mañana
+  TAREA «Llevar el coche al taller» jue 24/12 (Por la mañana)
+Mañana llega un paquete de Amazon
+  EVENTO «Llega un paquete de Amazon» mié 23/12 todo el día
+El jueves llega el paquete de Shein
+  EVENTO «Llega el paquete de Shein» jue 24/12 todo el día
+Reserva en el Goiko el sábado a las 21:15
+  EVENTO «Reserva en el Goiko» en Goiko sáb 26/12 21:15–22:15
+Mesa en el Goiko sábado 21:15
+  EVENTO «Mesa en el Goiko» en Goiko sáb 26/12 21:15–22:15
+sábado 21:15 cena Goiko
+  EVENTO «Cena Goiko» sáb 26/12 21:15–22:15
+dentista jueves 17:00
+  EVENTO «Dentista» jue 24/12 17:00–18:00
+jueves 5 tarde dentista
+  EVENTO «Dentista» jue 24/12 17:00–18:00
+mañana 11h peluquería
+  EVENTO «Peluquería» mié 23/12 11:00–12:00
+hoy 18:30 gym
+  EVENTO «Gym» mar 22/12 18:30–19:30
+mates mañana
+  TAREA «Mates» mié 23/12
+pan
+  TAREA «Pan» sin día
+El jueves tengo que ir con mi madre a comprar los regalos de Navidad a las 5
+  EVENTO «Ir con mi madre a comprar los regalos de Navidad» jue 24/12 17:00–18:00
+El jueves voy con mi madre a comprar los regalos a las 5
+  EVENTO «Ir con mi madre a comprar los regalos» jue 24/12 17:00–18:00
+Hoy tengo clase de inglés a las 5 y luego entrenamiento a las 7
+  EVENTO «Clase de inglés» mar 22/12 17:00–18:00
+  EVENTO «Entrenamiento» mar 22/12 19:00–20:00
+Mañana me toca fregar los platos
+  TAREA «Fregar los platos» mié 23/12
+El lunes empiezo el gimnasio
+  TAREA «Empezar el gimnasio» lun 28/12
+Hoy a las 7 viene Nerea a casa
+  EVENTO «Viene Nerea a casa» mar 22/12 19:00–20:00
+Mañana Nerea a las 5
+  EVENTO «Nerea» mié 23/12 17:00–18:00
+Nerea mañana a las 5
+  EVENTO «Nerea» mié 23/12 17:00–18:00
+Mañana a las 5 con Nerea
+  EVENTO «Quedar con Nerea» mié 23/12 17:00–18:00
+Quedada con los del insti el sábado a las 6 en la plaza Cataluña
+  EVENTO «Quedada con los del insti» en Plaza Cataluña sáb 26/12 18:00–19:00
+El sábado a las 6 quedada con los del insti en plaza Cataluña
+  EVENTO «Quedada con los del insti» en Plaza Cataluña sáb 26/12 18:00–19:00
+Ponme que el jueves a las 5 tengo que ir al ortodoncista
+  EVENTO «Ortodoncista» jue 24/12 17:00–18:00
+Pon que mañana a las 5 tengo ortodoncista
+  EVENTO «Ortodoncista» mié 23/12 17:00–18:00
+Apunta mañana ortodoncista a las 5
+  EVENTO «Ortodoncista» mié 23/12 17:00–18:00
+Añade al calendario que el viernes a las 5 tengo ortodoncista
+  EVENTO «Ortodoncista» vie 25/12 17:00–18:00
+Añade al calendario cena con mis padres el viernes a las 9
+  EVENTO «Cena con mis padres» vie 25/12 21:00–22:00
+Mete en el calendario el viernes a las 9 cena con mis padres
+  EVENTO «Cena con mis padres» vie 25/12 21:00–22:00
+Quiero que me crees un evento para el viernes a las 9 que sea cena con mis padres
+  EVENTO «Cena con mis padres» vie 25/12 21:00–22:00
+Créame una tarea que sea estudiar mates para mañana
+  TAREA «Estudiar mates» mié 23/12
+Me creas una tarea de estudiar mates para mañana
+  TAREA «Estudiar mates» mié 23/12
+Hazme un recordatorio para mañana de llevar el justificante
+  TAREA «Llevar el justificante» mié 23/12
+Tengo que acordarme de llevar el justificante mañana
+  TAREA «Llevar el justificante» mié 23/12
+Mañana sin falta tengo que llevar el justificante
+  TAREA «Llevar el justificante» mié 23/12
+Mañana que no se me olvide el justificante
+  TAREA «Justificante» mié 23/12
+Hay que llevar el justificante el lunes sí o sí
+  TAREA «Llevar el justificante» lun 28/12
+Acuérdame mañana de sacar dinero
+  TAREA «Sacar dinero» mié 23/12
+Hoy por la noche tengo que preparar la maleta
+  TAREA «Preparar la maleta» mar 22/12 (Por la noche)
+Esta noche preparar la maleta para el viaje
+  TAREA «Preparar la maleta para el viaje» mar 22/12 (Por la noche)
+Preparar la maleta para el viaje a Andorra
+  TAREA «Preparar la maleta para el viaje a Andorra» sin día
+El fin de semana del 9 de enero vamos a Andorra
+  EVENTO «Ir a Andorra» sáb 9/1 todo el día hasta lun 11/1
+El 9 y el 10 de enero esquiar en Andorra
+  EVENTO «Esquiar en Andorra» sáb 9/1 todo el día hasta lun 11/1
+El 9 de enero a las 7 de la mañana salimos hacia Andorra
+  EVENTO «Salir hacia Andorra» sáb 9/1 07:00–08:00
+Salimos hacia Andorra el 9 de enero a las 7
+  EVENTO «Salir hacia Andorra» sáb 9/1 19:00–20:00 ¿o 07:00?
+Mañana a las 9 y media de la mañana me ponen los brackets
+  EVENTO «Me ponen los brackets» mié 23/12 09:30–10:30
+Me quitan los brackets el 20 de enero
+  EVENTO «Me quitan los brackets» mié 20/1 todo el día
+Me han puesto un examen de física el 14 de enero
+  EVENTO «Examen de física» jue 14/1 todo el día
+Nos han puesto un examen de física el 14 de enero a las 11
+  EVENTO «Examen de física» jue 14/1 11:00–12:00
+Han cambiado el examen de física al 15 de enero
+  EVENTO «Examen de física» vie 15/1 todo el día
+El profe ha dicho que el examen de física es el 15 de enero
+  EVENTO «Examen de física» vie 15/1 todo el día
+Mañana no tengo clase
+  EVENTO «No tengo clase» mié 23/12 todo el día
+El viernes no hay cole
+  EVENTO «No hay cole» vie 25/12 todo el día
+Estoy ocupado mañana de 4 a 6
+  EVENTO «Estoy ocupado» mié 23/12 16:00–18:00
+Mañana a la una como con mi abuela
+  EVENTO «Comida con mi abuela» mié 23/12 13:00–14:00
+Mañana como con mi abuela a las 2
+  EVENTO «Comida con mi abuela» mié 23/12 14:00–15:00
+Comida con mi abuela mañana a las dos y media
+  EVENTO «Comida con mi abuela» mié 23/12 14:30–15:30
+El domingo comemos en casa de la yaya
+  EVENTO «Comida en casa de la yaya» dom 27/12 todo el día
+Bajar a la calle a las 7 y cuarto
+  EVENTO «Bajar a la calle» mar 22/12 19:15–20:15
+En una semana dentista
+  EVENTO «Dentista» mar 29/12 todo el día
+Dentro de dos semanas a las 5 dentista
+  EVENTO «Dentista» mar 5/1 17:00–18:00
+El jueves de dentro de dos semanas dentista
+  EVENTO «Dentista» jue 7/1 todo el día
+La revisión del dentista es en 6 meses
+  EVENTO «Revisión del dentista» mar 22/6 todo el día
+A las 5
+  EVENTO «» mar 22/12 17:00–18:00
+Mañana
+  TAREA «» mié 23/12
+Mañana a las 5
+  EVENTO «» mié 23/12 17:00–18:00
+apunta
+  TAREA «» sin día
+apúntame una cosa
+  TAREA «» sin día
+tengo que
+  TAREA «» sin día
+Ya he hecho los deberes
+  TAREA «Ya he hecho los deberes» sin día
+Comprar 3 barras de pan
+  TAREA «Comprar 3 barras de pan» sin día
+Comprar 2 litros de leche
+  TAREA «Comprar 2 litros de leche» sin día
+Correr 5 km mañana
+  TAREA «Correr 5 km» mié 23/12
+Hacer 50 flexiones cada día
+  TAREA «Hacer 50 flexiones» daily []
+Estudiar el tema 4 de biología
+  TAREA «Estudiar el tema 4 de biología» sin día
+Estudiar tema 4 y 5 de biología para el jueves
+  TAREA «Estudiar tema 4 y 5 de biología» jue 24/12
+Leer el capítulo 7 para el lunes
+  TAREA «Leer el capítulo 7» lun 28/12
+Ejercicios 3, 4 y 5 de la página 87 para mañana
+  TAREA «Ejercicios 3, 4 y 5 de la página 87» mié 23/12
+Hacer los ejercicios 1 y 2 de la página 120 para el martes
+  TAREA «Hacer los ejercicios 1 y 2 de la página 120» mar 29/12
+Llamar al 112
+  TAREA «Llamar al 112» sin día
+Pagar 20 euros a Marc
+  TAREA «Pagar 20 euros a Marc» sin día
+Marc me debe 20 euros
+  TAREA «Marc me debe 20 euros» sin día
+Devolverle a Pau los 15 euros mañana
+  TAREA «Devolverle a Pau los 15 euros» mié 23/12
+Mañana peluquería a las 11, avísame un día antes y una hora antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,60]
+el jueves dentista a las 5 avísame la noche de antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1200]
+el jueves dentista a las 5 avísame la noche anterior
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1200]
+el viernes examen de mates a las 9 avísame el día de antes
+  EVENTO «Examen de mates» vie 25/12 09:00–10:00 avisos [1440]
+el viernes examen de mates a las 9 avísame el día anterior a las 8 de la tarde
+  EVENTO «Examen de mates» vie 25/12 09:00–10:00 avisos [780]
+el viernes examen de mates a las 9, avísame un día antes a las 8 de la tarde
+  EVENTO «Examen de mates» vie 25/12 09:00–10:00 avisos [780]
+el lunes examen de historia, avísame el día antes
+  EVENTO «Examen de historia» lun 28/12 todo el día avisos [900]
+el lunes examen de historia, avísame el día de antes por la tarde
+  EVENTO «Examen de historia» lun 28/12 todo el día avisos [420]
+examen de inglés el 12 de enero, avísame una semana antes y un día antes
+  EVENTO «Examen de inglés» mar 12/1 todo el día avisos [9540,900]
+mañana a las 7 vuelo a Londres, avísame tres horas antes
+  EVENTO «Vuelo a Londres» mié 23/12 07:00–08:00 avisos [180]
+el sábado partido a las 10 con dos avisos, uno el día antes y otro una hora antes
+  EVENTO «Partido» sáb 26/12 10:00–11:00 avisos [1440,60]
+el sábado partido a las 10 con dos avisos, uno un día antes y el otro 2 horas antes
+  EVENTO «Partido» sáb 26/12 10:00–11:00 avisos [1440,120]
+mañana reunión a las 4 sin avisos
+  EVENTO «Reunión» mié 23/12 16:00–17:00 avisos []
+mañana reunión a las 4 sin aviso
+  EVENTO «Reunión» mié 23/12 16:00–17:00 avisos []
+mañana reunión a las 4 y no me avises
+  EVENTO «Reunión» mié 23/12 16:00–17:00 avisos []
+mañana dentista a las 5, avísame
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+mañana dentista a las 5, avísame con tiempo
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+mañana dentista a las 5 y recuérdamelo una hora antes
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [60]
+mañana dentista a las 5 y que me lo recuerdes una hora antes
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [60]
+mañana dentista a las 5, recuérdamelo por la mañana
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [480]
+mañana dentista a las 5, avísame el mismo día a las 9
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [480]
+mañana dentista a las 5, avísame el mismo día por la mañana
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [480]
+mañana dentista a las 5, avísame justo a la hora
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [0]
+mañana dentista a las 5, avísame cuando empiece
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [0]
+mañana dentista a las 5, avísame 5 minutos antes de que empiece
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [5]
+mañana dentista a las 5, avísame una hora antes de la cita
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [60]
+avísame media hora antes de la peluquería de mañana a las 11
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [30]
+avísame una hora antes del dentista de mañana a las 5
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [60]
+recuérdame una hora antes que mañana tengo dentista a las 5
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [60]
+avísame mañana a las 10 de que tengo peluquería a las 11
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [60]
+recuérdame a las 4 que a las 5 tengo dentista
+  EVENTO «Dentista» mar 22/12 17:00–18:00 avisos [60]
+recuérdame mañana a las 9 que a las 11 tengo peluquería
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [120]
+recuérdame esta noche que mañana tengo dentista a las 9
+  EVENTO «Dentista» mié 23/12 09:00–10:00 avisos [720]
+ponme un recordatorio de la peluquería mañana a las 11 con un aviso una hora antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [60]
+ponme un recordatorio para llamar al médico mañana a las 10
+  EVENTO «Llamar al médico» mié 23/12 10:00–10:30 avisos [0]
+ponme un recordatorio mañana a las 10 para llamar al médico
+  EVENTO «Llamar al médico» mié 23/12 10:00–10:30 avisos [0]
+pon una alarma mañana a las 7
+  EVENTO «Alarma» mié 23/12 07:00–08:00 avisos [0]
+ponme una alarma a las 7 y media para ir al cole
+  EVENTO «Alarma para ir al cole» mar 22/12 07:30–08:30 avisos [0]
+quiero que me avises 2 horas antes del partido del sábado a las 6
+  EVENTO «Partido» sáb 26/12 18:00–19:00 avisos [120]
+el 23 a las 11 peluquería, aviso un día antes y dos horas antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,120]
+el 23 a las 11 peluquería, con aviso de 2 horas
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [120]
+el 23 a las 11 peluquería con 2 avisos
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,60]
+el 23 a las 11 peluquería y ponme un aviso de un día y otro de una hora
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,60]
+el 23 a las 11 peluquería y ponle dos recordatorios un día antes y tres horas antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,180]
+el 23 a las 11 peluquería me avisas un día antes vale
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440]
+el 23 a las 11 peluquería, me gustaría que me avisaras una hora antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [60]
+el 23 a las 11 peluquería quiero que me avise un día antes a las 11
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440]
+el 23 a las 11 peluquería, notifícame una hora antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [60]
+el lunes entregar el trabajo de historia, avísame el día antes
+  EVENTO «Entregar el trabajo de historia» lun 28/12 todo el día avisos [900]
+recuérdame todos los días a las 10 de la noche tomar la pastilla
+  EVENTO «Tomar la pastilla» mar 22/12 22:00–22:30 DAILY avisos [0]
+recuérdame sacar la basura los lunes a las 9 de la noche
+  EVENTO «Sacar la basura» lun 28/12 21:00–21:30 WEEKLY;BYDAY=MO avisos [0]
+todos los lunes sacar la basura a las 9 de la noche, avísame 10 minutos antes
+  EVENTO «Sacar la basura» lun 28/12 21:00–21:30 WEEKLY;BYDAY=MO avisos [10]
+cumple de Marta el 3 de enero, avísame dos días antes
+  EVENTO «Cumple de Marta» dom 3/1 todo el día YEARLY avisos [2340]
+llegar 10 minutos antes de la clase de mañana a las 8
+  EVENTO «Llegar 10 minutos antes de la clase» mié 23/12 08:00–09:00
+estudiar una hora antes de cenar
+  TAREA «Estudiar una hora» sin día (Antes de cenar)
+mañana llegar al cole media hora antes
+  TAREA «Llegar al cole media hora antes» mié 23/12
+comprar las entradas dos días antes del concierto
+  TAREA «Comprar las entradas dos días antes del concierto» sin día
+llamar al dentista un día antes
+  TAREA «Llamar al dentista un día antes» sin día
+avísame a las 5 de llamar a mamá
+  EVENTO «Llamar a mamá» mar 22/12 17:00–17:30 avisos [0]
+avísame a las 5 para llamar a mamá
+  EVENTO «Llamar a mamá» mar 22/12 17:00–17:30 avisos [0]
+avísame dentro de una hora de sacar la pizza
+  EVENTO «Sacar la pizza» mar 22/12 01:40–02:10 avisos [0]
+recuérdame en 20 minutos sacar la lavadora
+  EVENTO «Sacar la lavadora» mar 22/12 01:00–01:30 avisos [0]
+avísame el jueves de que el viernes tengo examen
+  EVENTO «Examen» vie 25/12 todo el día avisos [900]
+avísame hoy a las 8 de la tarde de que mañana tengo dentista a las 9
+  EVENTO «Dentista» mié 23/12 09:00–10:00 avisos [780]
+recuérdame esta noche que a las 9 tengo dentista
+  EVENTO «Dentista» mié 23/12 09:00–10:00 avisos [720]
+recuérdame esta noche que tengo dentista a las 5
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [1200]
+recuérdame el lunes a las 8 que el examen de mates es a las 10 y media
+  EVENTO «Examen de mates» lun 28/12 10:30–11:30 avisos [150]
+recuérdame el viernes que el sábado es el cumple de Ana
+  EVENTO «Cumple de Ana» sáb 26/12 todo el día YEARLY avisos [900]
+recuérdame el viernes comprar el regalo para el sábado
+  TAREA «Comprar el regalo para el sábado» vie 25/12
+recuérdame esta noche que mañana tengo que llevar el libro
+  EVENTO «Llevar el libro» mié 23/12 todo el día avisos [180]
+recuérdame esta noche sacar la basura
+  EVENTO «Sacar la basura» mar 22/12 21:00–21:30 (noche) avisos [0]
+recuérdame mañana comprar pan
+  TAREA «Comprar pan» mié 23/12
+recuérdame mañana por la tarde comprar pan
+  EVENTO «Comprar pan» mié 23/12 17:00–17:30 (tarde) avisos [0]
+ponme un recordatorio de comprar pan
+  TAREA «Comprar pan» sin día
+ponme un aviso de comprar pan mañana a las 6
+  EVENTO «Comprar pan» mié 23/12 18:00–18:30 avisos [0]
+crea un recordatorio: dentista el jueves a las 5
+  EVENTO «Dentista» jue 24/12 17:00–18:00
+quiero que me recuerdes llamar a mamá a las 5
+  EVENTO «Llamar a mamá» mar 22/12 17:00–17:30 avisos [0]
+quiero que me avises mañana a las 8 de que tengo que llevar la mochila
+  EVENTO «Llevar la mochila» mié 23/12 08:00–08:30 ¿o 20:00? avisos [0]
+puedes recordarme que mañana a las 5 tengo dentista
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+levantarme mañana a las 7 con alarma
+  EVENTO «Levantarme» mié 23/12 07:00–07:30 avisos [0]
+mañana dormir sin alarma
+  TAREA «Dormir sin alarma» mié 23/12
+el lunes es el cumple de Marta, avísame ese día a las 9
+  EVENTO «Cumple de Marta» lun 28/12 09:00–10:00 YEARLY avisos [0]
+el lunes es el cumple de Marta, avísame el mismo día por la mañana
+  EVENTO «Cumple de Marta» lun 28/12 09:00–10:00 YEARLY avisos [0]
+mañana peluquería a las 11 avísame una hora antes y el jueves dentista a las 5 avísame un día antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [60]
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
+mañana a las 5 dentista, avísame una hora antes y a las 8 cena con Ana
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [60]
+  EVENTO «Cena con Ana» mié 23/12 20:00–21:00
+apúntame dentista mañana a las 5 y ponme una tarea de comprar pan
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  TAREA «Comprar pan» mié 23/12
+apunta comprar pan y recuérdame llamar a mamá
+  TAREA «Comprar pan» sin día
+  TAREA «Llamar a mamá» sin día
+comprar pan y recuérdame a las 5 llamar a mamá
+  TAREA «Comprar pan» sin día
+  EVENTO «Llamar a mamá» mar 22/12 17:00–17:30 avisos [0]
+el jueves dentista a las 5, avísame el día antes a las 8 y una hora antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1260,60]
+el jueves dentista a las 5, avísame un día y una hora antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440,60]
+el jueves dentista a las 5, avísame un par de horas antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [120]
+el jueves dentista a las 5 avísame con dos horas de antelación
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [120]
+el jueves dentista a las 5 avísame con un día de antelación
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
+el jueves dentista a las 5 avísame un rato antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [30]
+el jueves dentista a las 5 avísame dos horas y media antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [150]
+el jueves dentista a las 5, avísame la tarde de antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
+el jueves dentista a las 5, avísame la víspera
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
+el jueves dentista a las 5, avísame la víspera a las 9 de la noche
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1200]
+el jueves dentista a las 5, avísame el miércoles por la noche
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1200]
+el jueves dentista a las 5, avísame el miércoles a las 9 de la noche
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1200]
+el jueves dentista a las 5, avísame esa mañana
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [480]
+el jueves dentista a las 5, avísame esa misma mañana a las 10
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [420]
+el jueves dentista a las 5, avísame a las 4 y a las 4 y media
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [60,30]
+el jueves dentista a las 5, avísame a las 4 y media
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [30]
+el jueves dentista a las 5, dos avisos: uno el día de antes y otro media hora antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440,30]
+el jueves dentista a las 5, un día antes y una hora antes
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440,60]
+el jueves dentista a las 5 un día antes me avisas
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
+quedar con Ana mañana a las 5 avísame media hora antes
+  EVENTO «Quedar con Ana» mié 23/12 17:00–18:00 avisos [30]
+quedar con Ana mañana a las 5, media hora antes
+  EVENTO «Quedar con Ana» mié 23/12 17:00–18:00 avisos [30]
+dentista, avísame mañana a las 5
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [0]
+comprar pan, avísame mañana a las 5
+  EVENTO «Comprar pan» mié 23/12 17:00–17:30 avisos [0]
+llamar al dentista, avísame una hora antes
+  EVENTO «Llamar al dentista» sin día todo el día falta day
+mañana examen de mates, avísame una hora antes
+  EVENTO «Examen de mates» mié 23/12 todo el día falta hour
+recoger el paquete antes de las 2, avísame una hora antes
+  EVENTO «Recoger el paquete» mar 22/12 14:00–14:30 avisos [60] nota: Antes de las 14:00.
+recuérdame recoger el paquete antes de las 2
+  EVENTO «Recoger el paquete» mar 22/12 14:00–14:30 nota: Antes de las 14:00.
+entregar el trabajo antes del jueves, avísame el día antes
+  EVENTO «Entregar el trabajo» jue 24/12 todo el día avisos [900] nota: Antes del 24 dic.
+avísame si llueve mañana
+  TAREA «Si llueve» mié 23/12
+avisar a mi madre de que llego tarde mañana a las 5
+  EVENTO «Avisar a mi madre de que llego tarde» mié 23/12 17:00–18:00
+mañana avisar al profe
+  TAREA «Avisar al profe» mié 23/12
+mañana aviso a mi madre a las 5
+  EVENTO «Avisar a mi madre» mié 23/12 17:00–18:00
+poner un aviso en el portal mañana
+  TAREA «Poner un aviso en el portal» mié 23/12
+mandar un aviso a los padres el lunes
+  TAREA «Mandar un aviso a los padres» lun 28/12
+mañana recordar a Juan lo del partido
+  TAREA «Recordar a Juan lo del partido» mié 23/12
+la noche antes del examen repasar
+  TAREA «Noche antes del examen repasar» sin día
+preparar la mochila la noche antes
+  TAREA «Preparar la mochila la noche antes» sin día
+llegar a la estación media hora antes mañana a las 7
+  EVENTO «Llegar a la estación media hora antes» mié 23/12 19:00–20:00
+apúntame peluquería el miércoles a las 11 y que me avise un día antes y también una hora antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,60]
+el miércoles a las 11 tengo peluquería y quiero dos avisos, el primero un día antes y el segundo una hora antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,60]
+el miércoles a las 11 tengo peluquería y quiero 2 avisos, el primero el día antes a las 8 de la tarde y el segundo 2 horas antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [900,120]
+en plan tengo mañana peluquería a las 11 y quiero que me avise un día antes y luego una hora antes sabes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [1440,60]
+el miércoles a las 11 peluquería avísame media hora antes no una hora antes
+  EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [60]
+cada lunes a las 5 inglés, avísame a las 4
+  EVENTO «Inglés» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [60]
+todos los días a las 8 tomar la pastilla y avísame
+  EVENTO «Tomar la pastilla» mar 22/12 08:00–08:30 ¿o 20:00? DAILY avisos [0]
+reunión el jueves a las 4 con aviso
+  EVENTO «Reunión» jue 24/12 16:00–17:00
+reunión el jueves a las 4 con un aviso
+  EVENTO «Reunión» jue 24/12 16:00–17:00
+reunión el jueves a las 4 con aviso la noche anterior
+  EVENTO «Reunión» jue 24/12 16:00–17:00 avisos [1140]
+reunión el jueves a las 4 sin que me avises
+  EVENTO «Reunión» jue 24/12 16:00–17:00 avisos []

@@ -1,0 +1,160 @@
+Heute um 10 Uhr morgens treffe ich Nerea
+  EVENTO «Treffen mit Nerea» mar 22/12 10:00–11:00
+morgen muss ich um 11 zum Friseur
+  EVENTO «Friseur» mié 23/12 11:00–12:00
+Friseur am 23. um 11 Uhr
+  EVENTO «Friseur» mié 23/12 11:00–12:00
+ich habe am Donnerstag um 17:30 Uhr Zahnarzt
+  EVENTO «Zahnarzt» jue 24/12 17:30–18:30
+Abendessen mit Laura am Samstag um 9
+  EVENTO «Abendessen mit Laura» sáb 26/12 21:00–22:00
+erinnere mich daran, Brot zu kaufen
+  TAREA «Brot kaufen» sin día
+erinnere mich morgen um 17 Uhr daran, Mama anzurufen
+  EVENTO «Mama anrufen» mié 23/12 17:00–17:30 avisos [0]
+in einer Stunde die Pizza rausnehmen
+  EVENTO «Pizza rausnehmen» mar 22/12 01:40–02:40 avisos [0]
+in 20 Minuten Hans anrufen
+  EVENTO «Hans anrufen» mar 22/12 01:00–02:00 avisos [0]
+ich muss bis Donnerstag die Mathehausaufgaben machen
+  TAREA «Mathehausaufgaben machen» jue 24/12
+Geschichtsprüfung am Freitag
+  EVENTO «Geschichtsprüfung» vie 25/12 todo el día
+jeden Montag und Donnerstag den Müll rausbringen
+  TAREA «Müll rausbringen» custom [1,4]
+jeden Tag Wasser trinken
+  TAREA «Wasser trinken» daily []
+jeden Abend den Rucksack packen
+  TAREA «Rucksack packen» daily [] (Por la noche)
+morgen Nachmittag Biologie lernen
+  TAREA «Biologie lernen» mié 23/12 (Por la tarde)
+füge Milch zur Einkaufsliste hinzu
+  TAREA «Milch kaufen» sin día
+trag in den Kalender ein: Abendessen mit meinen Eltern am Freitag um 21 Uhr
+  EVENTO «Abendessen mit meinen Eltern» vie 25/12 21:00–22:00
+erstelle eine Aufgabe Zimmer aufräumen
+  TAREA «Zimmer aufräumen» sin día
+Anas Geburtstag ist am 14. Februar
+  EVENTO «Anas Geburtstag» dom 14/2 todo el día YEARLY
+Reise nach London vom 26. bis 30. Dezember
+  EVENTO «Reise nach London» sáb 26/12 todo el día hasta jue 31/12
+Training morgen von 17 bis 19 Uhr
+  EVENTO «Training» mié 23/12 17:00–19:00
+Fitnessstudio dienstags und donnerstags um 18 Uhr
+  TAREA «Fitnessstudio» custom [2,4] 18:00
+morgen Mittag Mittagessen mit Papa
+  EVENTO «Mittagessen mit Papa» mié 23/12 14:00–15:00
+Zahnarzt morgen um 11 Uhr, erinnere mich einen Tag vorher und eine Stunde vorher
+  EVENTO «Zahnarzt» mié 23/12 11:00–12:00 avisos [1440,60]
+Donnerstag um 5, nein, um 6 Zahnarzt
+  EVENTO «Zahnarzt» jue 24/12 18:00–19:00
+Party bei Paul am Samstag um 20 Uhr
+  EVENTO «Party» en Bei Paul sáb 26/12 20:00–21:00
+weck mich morgen um 7
+  EVENTO «Aufstehen» mié 23/12 07:00–08:00 avisos [0]
+Milch, Eier und Brot kaufen
+  TAREA «Milch, Eier und Brot kaufen» sin día
+morgen muss ich Brot kaufen und Oma anrufen
+  TAREA «Brot kaufen» mié 23/12
+  TAREA «Oma anrufen» mié 23/12
+das Paket morgen vor 14 Uhr abschicken
+  TAREA «Paket abschicken» mié 23/12 (Antes de las 14:00)
+vergiss nicht, morgen früh die Blumen zu gießen
+  EVENTO «Blumen gießen» mié 23/12 09:00–09:30 (manana) avisos [0]
+Flug am Samstag um 6:45 Uhr
+  EVENTO «Flug» sáb 26/12 06:45–07:45
+Besprechung am Montag um 9
+  EVENTO «Besprechung» lun 28/12 09:00–10:00
+Friseur morgen um 11 Uhr, erinnere mich einen Tag vorher und eine Stunde vorher
+  EVENTO «Friseur» mié 23/12 11:00–12:00 avisos [1440,60]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich am Abend vorher
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [1200]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich am Vortag
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [1440]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich am Tag davor um 20 Uhr
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [1260]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich am Vorabend
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [1200]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich eine Stunde vorher
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [60]
+Zahnarzt am Donnerstag um 17 Uhr und erinnere mich eine halbe Stunde vorher
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [30]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich eine Viertelstunde vorher
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [15]
+Zahnarzt am Donnerstag um 17 Uhr mit zwei Erinnerungen, eine am Tag vorher und eine andere eine Stunde vorher
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [1440,60]
+Zahnarzt am Donnerstag um 17 Uhr mit 2 Erinnerungen, die erste einen Tag vorher und die zweite 2 Stunden vorher
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [1440,120]
+Zahnarzt am Donnerstag um 17 Uhr ohne Erinnerung
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos []
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich nicht
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos []
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich um 16 Uhr
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [60]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich wenn es anfängt
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [0]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich pünktlich
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [0]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich an dem Morgen
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [480]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich am selben Tag um 9 Uhr
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [480]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich am Mittwoch Abend
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [1200]
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00
+Zahnarzt am Donnerstag um 17 Uhr, erinnere mich zwei Stunden im Voraus
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [120]
+Zahnarzt am Donnerstag um 17 Uhr, stell eine Erinnerung eine Stunde vorher
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [60]
+Zahnarzt am Donnerstag um 17 Uhr, ich möchte einen Tag vorher erinnert werden
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00 avisos [1440]
+erinnere mich eine Stunde vor dem Zahnarzt morgen um 17 Uhr
+  EVENTO «Zahnarzt» mié 23/12 17:00–18:00 avisos [60]
+erinnere mich um 16 Uhr dass ich um 17 Uhr Zahnarzt habe
+  EVENTO «Zahnarzt» mar 22/12 17:00–18:00 avisos [60]
+erinnere mich heute Abend dass ich morgen um 9 Uhr Zahnarzt habe
+  EVENTO «Zahnarzt» mié 23/12 09:00–10:00 avisos [720]
+erinnere mich morgen um 10 Uhr dass ich um 11 Uhr Friseur habe
+  EVENTO «Friseur» mié 23/12 11:00–12:00 avisos [60]
+erinnere mich am Donnerstag dass ich am Freitag eine Prüfung habe
+  EVENTO «Prüfung» vie 25/12 todo el día avisos [900]
+erinnere mich heute Abend den Müll rauszubringen
+  EVENTO «Müll rausbringen» mar 22/12 21:00–21:30 (noche) avisos [0]
+erinnere mich um 17 Uhr Mama anzurufen
+  EVENTO «Mama anrufen» mar 22/12 17:00–17:30 avisos [0]
+erstelle eine Erinnerung morgen um 10 Uhr Mama anzurufen
+  EVENTO «Mama anrufen» mié 23/12 10:00–10:30 ¿o 22:00? avisos [0]
+erstelle eine Erinnerung für den Zahnarzt am Donnerstag um 17 Uhr
+  EVENTO «Zahnarzt» jue 24/12 17:00–18:00
+Geschichtsprüfung am Montag, erinnere mich am Tag vorher
+  EVENTO «Geschichtsprüfung» lun 28/12 todo el día avisos [900]
+Aufsatz abgeben am Montag, erinnere mich am Tag vorher
+  EVENTO «Aufsatz abgeben» lun 28/12 todo el día avisos [900]
+Geburtstag von Anna am Montag, erinnere mich an dem Tag um 9 Uhr
+  EVENTO «Geburtstag von Anna» lun 28/12 09:00–10:00 YEARLY avisos [0]
+Besprechung jeden Montag um 17 Uhr, erinnere mich zehn Minuten vorher
+  EVENTO «Besprechung» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
+Milch kaufen und erinnere mich Mama anzurufen
+  TAREA «Milch kaufen» sin día
+  TAREA «Mama anrufen» sin día
+Friseur morgen um 11 Uhr, einen Tag vorher und eine Stunde vorher
+  EVENTO «Friseur» mié 23/12 11:00–12:00 avisos [1440,60]
+Friseur morgen um 11 Uhr, erinnere mich anderthalb Stunden vorher
+  EVENTO «Friseur» mié 23/12 11:00–12:00 avisos [90]
+Friseur morgen um 11 Uhr, erinnere mich zwei Stunden vor dem Termin
+  EVENTO «Friseur» mié 23/12 11:00–12:00 avisos [120]
+erinnere mich am Donnerstag, dass ich am Freitag eine Prüfung habe
+  EVENTO «Prüfung» vie 25/12 todo el día avisos [900]
+erinnere mich heute Abend, dass ich morgen das Buch mitbringen muss
+  EVENTO «Buch mitbringen» mié 23/12 todo el día avisos [180]
+ich habe morgen um 17 Uhr einen Zahnarzttermin, erinnere mich eine Stunde vorher
+  EVENTO «Zahnarzttermin» mié 23/12 17:00–18:00 avisos [60]
+morgen zwei Stunden lernen
+  TAREA «Zwei Stunden lernen» mié 23/12
+morgen um zwei Zahnarzt
+  EVENTO «Zahnarzt» mié 23/12 14:00–15:00
+morgen 17 Uhr Zahnarzt
+  EVENTO «Zahnarzt» mié 23/12 17:00–18:00
+Besprechung von 10 bis 12 Uhr morgen
+  EVENTO «Besprechung» mié 23/12 10:00–12:00

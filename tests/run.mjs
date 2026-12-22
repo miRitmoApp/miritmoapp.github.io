@@ -4,7 +4,7 @@
 // están completos (la regla de Ritmo: todo lo nuevo, traducido a todos los idiomas).
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const ROOT = new URL('../', import.meta.url);
 const PART = process.env.RITMO_TEST_PART;
@@ -137,13 +137,34 @@ if (!PART) {
     check(`[${l}] sin traducciones vacías`, empty.slice(0, 5), []);
   }
 
-  // La traducción en pantalla, en otro proceso con la app en inglés
-  const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, RITMO_TEST_PART: 'i18n', RITMO_LANG: 'en' }, encoding: 'utf8' });
-  process.stdout.write(r.stdout); process.stderr.write(r.stderr);
-  const m = /i18n:(\d+):(\d+)/.exec(r.stdout); if (m) { passes += +m[1]; fails += +m[2]; } else fails++;
+  // Lo que necesita la app en otro idioma va en otro proceso
+  const inLang = (part, lang) => {
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, TZ: 'Europe/Madrid', RITMO_TEST_PART: part, RITMO_LANG: lang }, encoding: 'utf8' });
+    process.stderr.write(r.stderr);
+    const m = /fin:(\d+):(\d+)/.exec(r.stdout); process.stdout.write(r.stdout.replace(/fin:\d+:\d+\n/, ''));
+    if (m) { passes += +m[1]; fails += +m[2]; } else fails++;
+  };
+  inLang('i18n', 'en');                              // la traducción en pantalla
+  for (const l of ['es', ...langs]) inLang('frases', l); // lo que entiende Rit, frase a frase
 
   console.log(fails ? `\n${fails} fallos, ${passes} bien` : `\nTodo bien: ${passes} pruebas`);
   process.exit(fails ? 1 : 0);
+} else if (PART === 'frases') {
+  /* ---------- Rit: frases dictadas y lo que tiene que entender (tests/frases/<idioma>.txt) ----------
+     Cada frase lleva debajo su resultado. Para añadir más: se escriben en el archivo, se ejecuta
+     `ESCRIBE=es node tests/run.mjs` para que apunte lo que entiende ahora y se revisan a ojo los cambios. */
+  const { understandAll } = await imp('js/services/nlp.js');
+  const lang = process.env.RITMO_LANG, now = new Date(2026, 11, 22, 0, 40), file = new URL(`frases/${lang}.txt`, import.meta.url); // martes
+  const two = (n) => String(n).padStart(2, '0'), hour = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+  const day = (d) => (d ? `${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}` : 'sin día');
+  const show = ({ kind, event: e, task: k }) => (kind === 'event'
+    ? ['EVENTO', `«${e.title}»`, e.location && `en ${e.location}`, day(e.start), e.allDay ? `todo el día${e.end - e.start > 9e7 ? ` hasta ${day(e.end)}` : ''}` : e.start && `${hour(e.start)}–${hour(e.end)}`,
+      e.alt && `¿o ${hour(e.alt)}?`, e.vague && `(${e.vague})`, e.rrule && e.rrule.replace('RRULE:FREQ=', ''), e.reminders && `avisos [${e.reminders}]`, e.needs && `falta ${e.needs}`, e.detail && `nota: ${e.detail}`]
+    : ['TAREA', `«${k.title}»`, k.repeat !== 'none' ? `${k.repeat} [${k.days}]` : day(k.date), k.time, k.moment && `(${k.moment})`, k.detail && `nota: ${k.detail}`]).filter(Boolean).join(' ');
+  const blocks = readFileSync(file, 'utf8').split('\n').filter((x) => x.trim()).reduce((l, x) => { if (x.startsWith('  ')) l[l.length - 1][1].push(x.trim()); else l.push([x.trim(), []]); return l; }, []);
+  if (process.env.ESCRIBE === lang) writeFileSync(file, `${blocks.map(([f]) => [f, ...understandAll(f, now).map((x) => `  ${show(x)}`)].join('\n')).join('\n')}\n`);
+  else for (const [f, want] of blocks) check(`[${lang}] «${f}»`, understandAll(f, now).map(show), want);
+  console.log(`fin:${passes}:${fails}`);
 } else {
   globalThis.document = { documentElement: {}, body: {}, createTreeWalker: () => ({ nextNode: () => null }) };
   globalThis.MutationObserver = class { observe() {} };
@@ -154,5 +175,5 @@ if (!PART) {
   check('[en] Rit: agenda', I.t('Mañana: 2 cosas por hacer'), (x) => /Tomorrow/.test(x) && /2/.test(x));
   check('[en] Rit: gasto', I.t('¡Apuntado! 12,00 € en Comida'), (x) => /Food/.test(x) && !/Apuntado/.test(x));
   check('[en] Tu mes', I.t('Tu mes'), (x) => x !== 'Tu mes');
-  console.log(`i18n:${passes}:${fails}`);
+  console.log(`fin:${passes}:${fails}`);
 }
