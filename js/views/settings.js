@@ -1,11 +1,11 @@
 // Ajustes: nombre, tema, Google Calendar, avisos, categorías y copias de seguridad.
 import { h, haptic, uid, fill } from '../core/dom.js';
-import { t, LANGS, lang, setLang } from '../core/i18n.js';
+import { t, LANGS, lang, locale, setLang } from '../core/i18n.js';
 import { get, update, exportData, importData, resetAll } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { segmented, switchEl } from '../ui/widgets.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
-import { toast } from '../ui/toast.js';
+import { toast, hideToast } from '../ui/toast.js';
 import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
@@ -15,7 +15,7 @@ import { scheduleTour } from '../ui/tours.js';
 import * as Backup from '../services/backup.js';
 import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
-import { relDay, hhmm } from '../core/dates.js';
+import { relDay, hhmm, midText } from '../core/dates.js';
 
 import { openHomeEditor } from './home-edit.js';
 import * as Reminders from '../domain/reminders.js';
@@ -301,7 +301,9 @@ function logoMark() {
 async function syncAll(enabled) { for (const sub of get().subs) await syncSubToCalendar(sub, enabled); }
 
 /* ---------- Copia automática en Google Drive ---------- */
-const whenText = (ts) => { const d = new Date(ts); const r = relDay(d); return `${r === 'Hoy' || r === 'Ayer' ? r.toLowerCase() : r} a las ${hhmm(d)}`; };
+const recent = (ts) => ['Hoy', 'Ayer'].includes(relDay(new Date(ts)));
+/** «hoy a las 10:00», «ayer a las 10:00» o «lunes, 21 dic, 10:00» */
+const whenText = (ts) => { const d = new Date(ts), r = relDay(d); return recent(d) ? `${r.toLowerCase()} a las ${hhmm(d)}` : `${midText(r)}, ${hhmm(d)}`; };
 
 function backupGroup(redraw) {
   const on = Backup.driveOn();
@@ -334,13 +336,13 @@ function backupGroup(redraw) {
 
 async function pickDriveBackup() {
   let files;
-  try { toast('Buscando tus copias…', { duration: 6000 }); files = await Backup.listDrive({ interactive: true }); }
+  try { toast('Buscando tus copias…', { duration: 6000 }); files = await Backup.listDrive({ interactive: true }); hideToast(); }
   catch (e) { toast(e.message || 'No se pudo abrir Google Drive'); return; }
-  const mb = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const mb = (n) => (n > 1048576 ? `${(n / 1048576).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
   const sh = openSheet({ title: 'Restaurar copia', body: files.length
     ? [h('p', { class: 'small muted', style: { margin: '0 4px 12px' } }, 'Elige una copia. Se cambiarán los datos de este teléfono por los de la copia.'),
        h('div', { class: 'list' }, ...files.map((f) => h('button', { class: 'row tappable', style: { width: '100%', textAlign: 'left' }, onclick: async () => {
-         if (!(await confirmSheet({ title: '¿Restaurar esta copia?', message: `Copia del ${whenText(f.at)}. Lo que tienes ahora en este teléfono se sustituirá.`, confirmLabel: 'Restaurar', danger: false }))) return;
+         if (!(await confirmSheet({ title: '¿Restaurar esta copia?', message: `${recent(f.at) ? 'Copia de' : 'Copia del'} ${whenText(f.at)}. Lo que tienes ahora en este teléfono se sustituirá.`, confirmLabel: 'Restaurar', danger: false }))) return;
          toast('Restaurando…', { duration: 10000 });
          try { await Backup.restoreFromDrive(f.id); sh.close(); haptic(14); toast('Datos restaurados', { ico: 'check' }); } catch (e) { toast(e.message || 'No se pudo restaurar'); }
        } }, h('div', { class: 'row-ico' }, icon('cloud')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, whenText(f.at).replace(/^./, (c) => c.toUpperCase())), h('div', { class: 'row-sub' }, mb(f.size))), h('span', { class: 'row-end' }, icon('right')))))]

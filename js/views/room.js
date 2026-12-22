@@ -413,7 +413,7 @@ function openStepForm(step) {
     foot.push(h('button', { class: 'btn btn-block btn-ghost', style: { color: 'var(--danger)' }, onclick: async () => {
       const n = stepItems(step.id).length;
       sh.close();
-      if (!(await confirmSheet({ title: '¿Borrar este paso?', message: n ? `También se borrarán sus ${n} ${n === 1 ? 'tarea' : 'tareas'}.` : 'No tiene tareas.' }))) return;
+      if (!(await confirmSheet({ title: '¿Borrar este paso?', message: n > 1 ? `También se borrarán sus ${n} tareas.` : n ? 'También se borrará su tarea.' : 'No tiene tareas.' }))) return;
       const snap = { steps: [...get().room.steps], ideas: [...get().room.ideas] };
       update((s) => { s.room.steps = s.room.steps.filter((x) => x.id !== step.id); s.room.ideas = s.room.ideas.filter((x) => x.stepId !== step.id); });
       toast('Paso borrado', { action: 'Deshacer', onAction: () => update((s) => { s.room.steps = snap.steps; s.room.ideas = snap.ideas; }) });

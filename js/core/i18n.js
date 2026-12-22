@@ -89,7 +89,7 @@ function translate(s, depth) {
   m = /^(.+?) ([\p{Extended_Pictographic}\uFE0F\u200D]+)$/su.exec(s);
   if (m) { const a = translate(m[1], depth + 1); if (a != null) return `${a} ${m[2]}`; }
   m = /^(.+?)([.:…!?]+)$/s.exec(s);
-  if (m && !/\{/.test(m[1])) { const a = exact.get(m[1]); if (a != null) return a + m[2]; }
+  if (m && !/\{/.test(m[1])) { const a = exact.get(m[1]); if (a != null) return `${a}${LANG === 'fr' && /^[:!?]/.test(m[2]) ? '\u00a0' : ''}${m[2]}`; }
   return null;
 }
 

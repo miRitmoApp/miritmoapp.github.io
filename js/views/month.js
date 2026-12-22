@@ -59,7 +59,7 @@ export function openMonth(at = Month.featured()) {
     const lead = (new Date(y, m, 1).getDay() + 6) % 7; // huecos antes del día 1 (semana de lunes a domingo)
     const dots = h('div', { class: 'card month-days' },
       h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Día a día')),
-      h('div', { class: 'month-grid', role: 'img', 'aria-label': `${t.perfect} días completos` },
+      h('div', { class: 'month-grid', role: 'img', 'aria-label': `${t.perfect} ${t.perfect === 1 ? 'día completo' : 'días completos'}` },
         ...DOW_SHORT.map((x) => h('span', { class: 'month-dow' }, x)),
         ...Array.from({ length: lead }, () => h('span')),
         ...Array.from({ length: st.last }, (_, i) => {

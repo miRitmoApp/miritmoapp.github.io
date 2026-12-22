@@ -133,7 +133,7 @@ function openBulkDelete() {
       const d = addDays(start, i), k = key(d), inMonth = d.getMonth() === view.getMonth();
       if (!inMonth) return h('span', { class: 'cal-day out' });
       const n = Events.on(d).length;
-      return h('button', { class: `cal-day ${days.has(k) ? 'pick' : ''}`, 'aria-pressed': String(days.has(k)), 'aria-label': `${dayMonth(d)}, ${n} eventos`,
+      return h('button', { class: `cal-day ${days.has(k) ? 'pick' : ''}`, 'aria-pressed': String(days.has(k)), 'aria-label': `${dayMonth(d)}, ${n} ${n === 1 ? 'evento' : 'eventos'}`,
         onclick: () => { days.has(k) ? days.delete(k) : days.add(k); haptic(); draw(); } },
         h('span', { class: 'num' }, d.getDate()), h('i', { class: 'dots' }, ...Array.from({ length: Math.min(n, 3) }, () => h('b'))));
     });

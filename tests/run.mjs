@@ -170,10 +170,26 @@ if (!PART) {
     if (m) { passes += +m[1]; fails += +m[2]; } else fails++;
   };
   inLang('i18n', 'en');                              // la traducción en pantalla
+  for (const l of langs) inLang('compuestas', l);    // frases hechas de varios trozos
   for (const l of ['es', ...langs]) inLang('frases', l); // lo que entiende Rit, frase a frase
 
   console.log(fails ? `\n${fails} fallos, ${passes} bien` : `\nTodo bien: ${passes} pruebas`);
   process.exit(fails ? 1 : 0);
+} else if (PART === 'compuestas') {
+  /* ---------- Frases que se montan con trozos: no puede quedar ninguna palabra en español ---------- */
+  const l = process.env.RITMO_LANG, dict = (await imp(`js/i18n/${l}.js`)).default, I = await imp('js/core/i18n.js');
+  await I.initI18n();
+  const words = (x) => x.toLowerCase().match(/\p{L}{3,}/gu) || [], own = new Set(Object.values(dict).flatMap(words));
+  const spanish = new Set(Object.keys(dict).flatMap(words).filter((w) => !own.has(w))); // las que solo salen en español
+  const left = ['Mañana: 1 evento', 'Mañana: 2 tareas', 'Mañana: 1 evento y 2 tareas', 'Mañana: 2 eventos y 1 tarea · empiezas a las 11:00', '1 de 4 hechas · 3 pendientes',
+    'Lo siguiente: Zoo a las 21:00 · 1 tarea pendiente', 'Lo siguiente: Zoo a las 21:00 · 3 tareas pendientes', 'Es tarde. Mañana seguimos con la tarea que queda', 'Es tarde. Mañana seguimos con las 3 tareas',
+    'Última copia: hoy a las 20:10', 'Última copia: ayer a las 20:10', 'Hoy a las 20:10', 'Copia de hoy a las 20:10. Lo que tienes ahora en este teléfono se sustituirá.',
+    '¡Tu racha de 1 día 🔥 te espera! Solo 1 misión más', '¡Tu racha de 3 días 🔥 te espera! Haz 2 misiones más', '¡Solo te faltan 4 estrellas para Zoo!', 'Te faltan 3 misiones para encenderla hoy', 'faltan 3',
+    '1 semana guardada', '3 semanas guardadas', '3 fotos guardadas', 'Foto de después', '12,50 € apuntados', '2 por subir', 'iOS 18.6 o más nuevo', '30 min antes, a las 22:30', 'L: sin apuntar',
+    '22: día perfecto', '22: entraste', '22: no entraste', '13–17 años: 8–10 h', '65 o más: 7–8 h', '3 enero, 1 evento', '3 enero, 2 eventos', 'También se borrará su tarea.',
+    '12,50 € más que el mes anterior · +71 %', '12,50 € menos que el mes anterior (por ahora) · −7 %'].map((x) => I.t(x)).filter((x) => words(x).some((w) => spanish.has(w) && w !== 'enero'));
+  check(`[${l}] frases compuestas enteras`, left, []);
+  console.log(`fin:${passes}:${fails}`);
 } else if (PART === 'frases') {
   /* ---------- Rit: frases dictadas y lo que tiene que entender (tests/frases/<idioma>.txt) ----------
      Cada frase lleva debajo su resultado. Para añadir más: se escriben en el archivo, se ejecuta

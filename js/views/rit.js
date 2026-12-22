@@ -29,7 +29,7 @@ function ritLine() {
   const evs = Events.on(now).filter((e) => e.allDay || e.end > now);
   const next = evs.find((e) => !e.allDay);
   if (hr >= 23 || hr < 6) return left ? `Es tarde. Mañana seguimos con ${left === 1 ? 'la tarea que queda' : `las ${left} tareas`}` : 'Todo hecho por hoy. A descansar';
-  if (next) return `Lo siguiente: ${next.title} a las ${hhmm(next.start)}${left ? ` · ${left} ${left === 1 ? 'tarea' : 'tareas'} pendientes` : ''}`;
+  if (next) return `Lo siguiente: ${next.title} a las ${hhmm(next.start)}${left ? ` · ${left} ${left === 1 ? 'tarea pendiente' : 'tareas pendientes'}` : ''}`;
   if (left) return left === 1 ? 'Te queda 1 tarea hoy. ¿Te apunto algo más?' : `Te quedan ${left} tareas hoy. ¿Te apunto algo más?`;
   if (day.length) return '¡Día completado! ¿Planeamos mañana?';
   return hr < 13 ? '¿Qué hacemos hoy? Dímelo y te lo apunto' : 'Dime qué quieres apuntar y me encargo';

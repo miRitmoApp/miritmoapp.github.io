@@ -146,7 +146,7 @@ function remindersText(p) {
   const { start, allDay, rrule } = p.ev, list = remindersOf(p);
   if (allDay) return Reminders.summaryDay(list);
   return list.map((m) => {
-    const d = Reminders.at(start, m), text = p.pinned.includes(m) && !rrule ? `${relDay(d, { withDate: true })}, ${hhmm(d)}` : Reminders.label(m);
+    const d = Reminders.at(start, m), text = p.pinned.includes(m) && !rrule ? `${t(relDay(d, { withDate: true }))}, ${hhmm(d)}` : Reminders.label(m);
     return !rrule && d < new Date() && start > new Date() ? `${text} (ya ha pasado)` : text;
   }).join(' · ') || 'Sin aviso';
 }
