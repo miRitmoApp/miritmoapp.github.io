@@ -1171,6 +1171,8 @@ export default {
   "¿No se ha abierto Gmail? Toca aquí": "Gmail non si apre? Tocca qui",
   "Ayuda con Ritmo": "Aiuto con Ritmo",
   "Ayuda por correo": "Aiuto via email",
+  "Cada pago, en su categoría": "Ogni pagamento nella sua categoria",
+  "Tus pagos con Apple Pay reconocen muchos más sitios: panaderías, tiendas, farmacias, transporte… Los que se quedaron en «Otros» se corrigen solos.": "I tuoi pagamenti con Apple Pay riconoscono molti più posti: panifici, negozi, farmacie, trasporti… Quelli rimasti in «Altro» si correggono da soli.",
   "Ritmo tiene su propio correo": "Ritmo ha la sua email",
   "Si algo falla, escríbenos desde Ajustes › Ayuda › Información del teléfono. El correo se abre con los datos que hacen falta para arreglarlo.": "Se qualcosa non va, scrivici da Impostazioni › Aiuto › Informazioni del telefono. L'email si apre con i dati che servono per risolvere il problema.",
   "Apuntar noche": "Segna notte",

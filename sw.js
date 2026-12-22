@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-2.8.1';
+const VERSION = 'ritmo-2.8.2';
 const SHELL = [
   './',
   './css/base.css',
@@ -45,7 +45,7 @@ const SHELL = [
   './js/views/room.js',
   './js/views/settings.js',
   './js/views/tasks.js',
-  './js/domain/reminders.js', './js/domain/week.js', './js/ui/reminders.js', './js/ui/mail.js', './js/views/pay-steps.js',
+  './js/domain/reminders.js', './js/domain/week.js', './js/domain/merchants.js', './js/data/merchants.js', './js/ui/reminders.js', './js/ui/mail.js', './js/views/pay-steps.js',
   './js/services/nlp-base.js', './js/services/nlp-words.js', './js/services/nlp-alerts.js', './js/views/rit-plan.js', './js/views/rit-answers.js',
   './manifest.webmanifest',
 ];

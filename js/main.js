@@ -19,7 +19,7 @@ import { stopTour, skipTour } from './ui/tour.js';
 import { scheduleTour, cancelScheduledTour } from './ui/tours.js';
 import { announceCheckIn } from './views/streak.js';
 import { syncPayments, recategorizeOthers } from './domain/pay.js';
-const RECAT = '2.7.0';
+const RECAT = '2.8.2';
 import { announcePayments } from './views/pay.js';
 
 // Las secciones grandes (Habitación y modo niños) se cargan la primera vez que se abren: así Ritmo arranca antes.
