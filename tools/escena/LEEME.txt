@@ -23,8 +23,17 @@ Cómo se hace (con 4 núcleos, algo más de media hora, casi toda en las montañ
 Los últimos tres números de terreno y las muestras (96, 64) están puestos de memoria: el relieve sale casi igual al
 publicado, no idéntico.
 
+Las fotos del móvil de la presentación (conoce/movil/)
+  Es un móvil en 3D de pie en el mismo lago, con la luz de cada hora. Se fotografía con la pantalla apagada y después se le
+  pone encima la captura de la app, con su perspectiva. Con un número menor de muestras (48) sirve para probar.
+  python movil.py $OBRA/lejos.f32 $OBRA/movil 820 160 12:12_d955:14.63:0.40 12:12_d180:-12.55:6.02 -12:-12_d820:12.55:6.02 \
+    12:12_d100:-14.08:2.67 12:12_d500:0:12.97 12:12_n1:-13.01:6.00 -12:-12_n1:-13.01:6.00
+  OBRA=$OBRA MOVIL=$OBRA/movil python pantallas.py ../../conoce/movil foto:pose:hora:captura:nombre …
+  Las capturas van a 393×852 y con datos inventados. El principio de cada archivo explica sus opciones.
+
 Al cambiar las fotos
-  Sube el número de 'ritmo-paisaje-1' en js/scene/scene.js y en sw.js, o los teléfonos seguirán con las viejas.
+  Sube el número de 'ritmo-paisaje-1' en js/scene/scene.js, en sw.js y en conoce/lago.js, o los teléfonos seguirán con
+  las viejas.
 
 Qué hace cada archivo
   horas.py     los 20 momentos: dónde está el sol y por dónde llega la luz
@@ -33,4 +42,6 @@ Qué hace cada archivo
   anillo.py    fotografía el anillo, recortado
   revelar.py   color, bruma y nubes de cada hora
   exportar.py  guarda las fotos para la app
+  movil.py     fotografía el móvil de la presentación
+  pantallas.py pone la captura de la app en su pantalla y le da el color de la hora
   tonos.cjs    mide dónde la letra debe ser blanca o negra

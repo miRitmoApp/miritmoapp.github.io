@@ -1,4 +1,6 @@
-// Página de presentación de Ritmo: animaciones suaves, lista de espera de Pro y contador de visitas.
+// Página de presentación de Ritmo: el viaje por el lago (viaje.js), la aparición de cada bloque, la lista de espera de Pro
+// y el contador de visitas.
+import { arranca } from './viaje.js';
 
 /* ─── Ajustes (rellenar una vez) ───────────────────────────────────────────
    WAITLIST: formulario de Google Forms donde se guardan los correos de la lista de espera.
@@ -12,45 +14,27 @@ const WAITLIST = {
 };
 const ANALYTICS_TOKEN = '';
 
-/* ─── Barra superior con línea al hacer scroll ─── */
-const nav = document.querySelector('.nav');
-const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
+arranca();
+
+// Los pasos para instalar dicen la dirección en la que está la página: si algún día cambia, no hay que tocarlos
+if (location.hostname.includes('.') && !/^[\d.]+$/.test(location.hostname)) document.querySelectorAll('.direccion').forEach((el) => { el.textContent = location.host; });
 
 /* ─── Aparición al entrar en pantalla ─── */
 const items = document.querySelectorAll('.reveal');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el) { // la racha sube hasta su número
+  const to = +el.dataset.hasta, t0 = performance.now(), step = (t) => { const k = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  if (!calm) requestAnimationFrame(step);
+}
 if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (!e.isIntersecting) return; e.target.classList.add('is-in'); io.unobserve(e.target); e.target.querySelectorAll('[data-hasta]').forEach(countUp); }), { rootMargin: '0px 0px -8% 0px' });
   items.forEach((el) => io.observe(el));
 } else items.forEach((el) => el.classList.add('is-in'));
 
-/* ─── Rit: cada frase enseña su pantalla ─── */
-const says = [...document.querySelectorAll('.say')];
-const stage = document.querySelector('.rit-stage');
-const showSay = (btn) => {
-  says.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-  stage.querySelectorAll('picture').forEach((p) => p.classList.toggle('is-on', p.dataset.shot === btn.dataset.shot));
-};
-let demo = 0; // temporizador de la demo automática
-says.forEach((btn) => btn.addEventListener('click', () => {
-  clearTimeout(demo); demo = -1;
-  showSay(btn);
-  stage.scrollIntoView({ block: 'nearest' });
-}));
-// La primera vez que se ve, enseña las tres frases sola una vez. Si tocas una, mandas tú.
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const io = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    if (demo) return;
-    stage.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
-    const turns = [...says.slice(1), says[0]];
-    const next = () => { showSay(turns.shift()); if (turns.length) demo = setTimeout(next, 2800); };
-    demo = setTimeout(next, 2800);
-  }, { threshold: .6 });
-  io.observe(stage);
-}
+/* ─── «Pruébala ahora»: el anillo de Ritmo se cierra según se baja ─── */
+const aro = document.querySelector('.aro');
+function cierraAro() { const c = aro.getBoundingClientRect(), k = Math.min(1, Math.max(0, (innerHeight * .96 - c.top) / (innerHeight * .34 + c.height * .5))); aro.style.setProperty('--falta', (100 * (1 - k)).toFixed(2)); }
+if (!calm) { addEventListener('scroll', cierraAro, { passive: true }); addEventListener('resize', cierraAro); cierraAro(); }
 
 /* ─── Lista de espera ─── */
 const form = document.getElementById('waitlist');
@@ -59,21 +43,21 @@ const msg = form.querySelector('.form-msg');
 const DONE_KEY = 'ritmo:waitlist';
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
-function showDone() {
+function showDone(recien) {
+  if (recien) form.style.minHeight = `${form.offsetHeight}px`; // la tarjeta no encoge: nada salta mientras se cierra el anillo
   form.classList.add('is-done');
   form.replaceChildren();
   const box = document.createElement('div');
   box.className = 'done';
-  const b = document.createElement('b'); b.textContent = '¡Estás en la lista!';
-  const s = document.createElement('span'); s.textContent = 'Te avisaremos en cuanto Ritmo Pro esté listo.';
-  box.append(b, s);
+  box.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" pathLength="100"/><path d="m26 41.5 9.5 9.5L54.5 31" pathLength="100"/></svg><b>¡Estás en la lista!</b><span>Te avisaremos en cuanto Ritmo Pro esté listo.</span>';
   form.append(box);
+  if (recien) form.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
 }
 
 if (WAITLIST.action) {
   form.hidden = false;
   soon.hidden = true;
-  if (localStorage.getItem(DONE_KEY)) showDone();
+  try { if (localStorage.getItem(DONE_KEY)) showDone(); } catch (e) {}
 }
 
 form.addEventListener('submit', async (e) => {
@@ -94,8 +78,8 @@ form.addEventListener('submit', async (e) => {
   try {
     // Google Forms no deja leer la respuesta desde otra web (no-cors): si la petición sale, se da por buena.
     await fetch(WAITLIST.action, { method: 'POST', mode: 'no-cors', body });
-    localStorage.setItem(DONE_KEY, '1');
-    showDone();
+    try { localStorage.setItem(DONE_KEY, '1'); } catch (err) {}
+    showDone(true);
   } catch (err) {
     btn.disabled = false; btn.textContent = 'Apuntarme';
     msg.textContent = 'No se ha podido enviar. ¿Tienes conexión? Prueba otra vez.';
