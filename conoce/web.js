@@ -43,13 +43,15 @@ const msg = form.querySelector('.form-msg');
 const DONE_KEY = 'ritmo:waitlist';
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
-function showDone() {
+function showDone(recien) {
+  if (recien) form.style.minHeight = `${form.offsetHeight}px`; // la tarjeta no encoge: nada salta mientras se cierra el anillo
   form.classList.add('is-done');
   form.replaceChildren();
   const box = document.createElement('div');
   box.className = 'done';
-  box.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" pathLength="100"/></svg><b>¡Estás en la lista!</b><span>Te avisaremos en cuanto Ritmo Pro esté listo.</span>';
+  box.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" pathLength="100"/><path d="m26 41.5 9.5 9.5L54.5 31" pathLength="100"/></svg><b>¡Estás en la lista!</b><span>Te avisaremos en cuanto Ritmo Pro esté listo.</span>';
   form.append(box);
+  if (recien) form.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
 }
 
 if (WAITLIST.action) {
@@ -77,7 +79,7 @@ form.addEventListener('submit', async (e) => {
     // Google Forms no deja leer la respuesta desde otra web (no-cors): si la petición sale, se da por buena.
     await fetch(WAITLIST.action, { method: 'POST', mode: 'no-cors', body });
     try { localStorage.setItem(DONE_KEY, '1'); } catch (err) {}
-    showDone();
+    showDone(true);
   } catch (err) {
     btn.disabled = false; btn.textContent = 'Apuntarme';
     msg.textContent = 'No se ha podido enviar. ¿Tienes conexión? Prueba otra vez.';

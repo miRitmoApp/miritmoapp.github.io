@@ -323,11 +323,12 @@ input[type=email]:focus { outline: 2px solid var(--text); outline-offset: 0; bor
 .check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--ink); }
 .form-msg { font-size: 15px; min-height: 1.5em; text-align: center; margin-top: -8px; }
 .form-msg.ok { color: var(--ok); } .form-msg.bad { color: var(--bad); }
-.form.is-done { text-align: center; }
+.form.is-done { text-align: center; align-content: center; }
 .done { display: grid; gap: 8px; justify-items: center; padding: 22px 0; }
-.done svg { width: 76px; height: 76px; fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; transform: rotate(-90deg); } .done circle { stroke-dasharray: 100; animation: cierra 1.1s var(--ease) both; }
+.done svg { width: 76px; height: 76px; fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .done circle, .done path { stroke-dasharray: 100; animation: cierra 1.1s var(--ease) both; } .done circle { transform: rotate(-90deg); transform-origin: 50% 50%; } .done path { animation: marca .45s .75s var(--ease) both; }
 @keyframes cierra { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-.done b { font-size: 24px; letter-spacing: -.03em; } .done span { color: var(--text-2); }
+@keyframes marca { from { stroke-dashoffset: 100; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+.done b { font-size: 24px; letter-spacing: -.03em; } .done span { color: var(--text-2); text-wrap: balance; }
 .soon { font-size: 16px; padding: 20px 22px; border-radius: 22px; background: rgba(255,255,255,.12); }
 
 /* Pie */
