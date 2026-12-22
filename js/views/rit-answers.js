@@ -6,8 +6,8 @@ import { icon } from '../ui/icons.js';
 import { key, todayKey, addDays, relDay, midText, hhmm, fromKey, weekKey } from '../core/dates.js';
 import { money } from '../core/format.js';
 import * as Money from '../domain/money.js';
-import * as Streak from '../domain/streak.js';
 import * as Tasks from '../domain/tasks.js';
+import * as Week from '../domain/week.js';
 import * as Events from '../domain/events.js';
 import * as G from '../services/google.js';
 import { fold } from '../services/intent.js';
@@ -104,26 +104,24 @@ function answerSpent({ period, categoryId }, ui) {
     ui.again('Preguntar otra cosa'));
 }
 
-async function answerHow({ period }, ui) {
+async function answerHow({ period, last }, ui) {
+  const open = (label, fn) => h('div', { class: 'rit-actions' },
+    h('button', { class: 'btn btn-primary btn-block', onclick: () => { ui.close(); fn(); } }, icon('sparkle'), label),
+    h('button', { class: 'btn btn-ghost btn-block', onclick: () => ui.close() }, 'Listo'));
   if (period === 'month') {
     ui.say('Aquí tienes tu mes');
-    ui.show(h('div', { class: 'rit-actions' },
-      h('button', { class: 'btn btn-primary btn-block', onclick: () => { ui.close(); import('./month.js').then((m) => m.openMonth()); } }, icon('sparkle'), 'Ver tu mes'),
-      h('button', { class: 'btn btn-ghost btn-block', onclick: () => ui.close() }, 'Listo')));
+    ui.show(open('Ver tu mes', () => import('./month.js').then((m) => m.openMonth())));
     return;
   }
-  const { weekDays } = await import('./week.js');
-  const days = weekDays().filter((x) => !x.future);
-  const done = days.reduce((a, x) => a + x.done, 0), total = days.reduce((a, x) => a + x.total, 0);
-  const full = days.filter((x) => x.full).length;
-  const spent = Money.sum(get().expenses.filter((e) => e.date >= weekKey() && e.date <= todayKey()));
-  const st = Streak.streakInfo();
-  ui.mood(total && done / total >= 0.6 ? 'happy' : 'idle');
-  ui.say(total ? `Esta semana: ${done} de ${total} tareas hechas` : 'Esta semana aún no tienes tareas');
+  const ref = last ? addDays(new Date(), -7) : new Date();
+  if (last) await Week.load(ref);
+  const s = Week.stats(ref), { done, total, pct, full } = s.tasks, name = last ? 'La semana pasada' : 'Esta semana';
+  ui.mood(pct >= 0.6 ? 'happy' : 'idle');
+  ui.say(total ? `${name}: ${done} de ${total} tareas hechas` : last ? 'La semana pasada no tuviste tareas' : 'Esta semana aún no tienes tareas');
   const row = (ico, label, value) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time' }, icon(ico)), h('span', { class: 'rit-ans-title' }, label), h('span', { class: 'rit-ans-amt num' }, value));
   ui.show(h('div', { class: 'rit-answer' }, h('div', { class: 'rit-ans-day' },
-    row('check', 'Días completos', `${full} de ${days.length}`),
-    row('flame', 'Racha', st.count === 1 ? '1 día' : `${st.count} días`),
-    row('wallet', 'Gastado esta semana', money(spent)))),
-  ui.again('Preguntar otra cosa'));
+    row('check', 'Días completos', `${full} de ${s.upTo}`),
+    row('calendar', 'Eventos', String(s.events.count)),
+    row('wallet', 'Gastado', money(s.money.spent)))),
+  open('Ver tu semana', () => import('./week.js').then((m) => m.openWeek(ref))));
 }

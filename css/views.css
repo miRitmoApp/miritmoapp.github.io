@@ -410,8 +410,7 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .offline-note b { font-weight: 600; color: var(--text); white-space: nowrap; }
 
 /* ---------- Tu semana ---------- */
-.wk-card .card-head { gap: 10px; }
-.wk-line { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wk-line { text-align: center; margin: 14px 0 0; }
 .wk-rings { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 2px -6px -4px; }
 .wk-day { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 4px; border-radius: 12px; transition: transform var(--t-fast) var(--ease), background var(--t-fast); }
 .wk-day:not([disabled]):active { transform: scale(.9); background: var(--surface-2); }
@@ -423,6 +422,21 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .wk-day.is-empty .ring .track { stroke-dasharray: 2 4; }
 .wk-dow { font-size: 12px; font-weight: 600; color: var(--text-3); line-height: 1; }
 .wk-day.is-today .wk-dow { color: var(--on-ink); background: var(--ink); border-radius: var(--r-full); padding: 3px 7px; margin: -3px 0; }
+@media (max-width: 350px) { .wk-rings { gap: 0; } .wk-day .ring, .wk-day .ring > svg { width: 32px !important; height: 32px !important; } }
+/* Resumen de la semana */
+.week .wk-rings { margin-top: -4px; }
+.wk-diff { margin-top: 6px; line-height: 1.35; text-wrap: balance; }
+.wk-marks { flex: none; display: grid; grid-template-columns: repeat(7, 18px); justify-items: center; align-items: center; }
+.card-head .wk-marks { font-size: 11px; font-weight: 600; color: var(--text-3); }
+.wk-routine { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 5px 0; }
+.wk-routine-t { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.wk-marks i { display: block; width: 10px; height: 10px; border-radius: 50%; }
+.wk-marks .is-done { background: var(--ink); }
+.wk-marks .is-missed { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.wk-marks .is-soon { width: 4px; height: 4px; background: var(--line-strong); }
+.wk-left .card-head { margin-bottom: 4px; }
+.wk-left .row { padding-inline: 0; }
+.wk-more { padding-top: 8px; }
 .wk-sheet-head { display: flex; align-items: center; gap: 16px; padding: 4px 4px 18px; }
 .wk-task { gap: 14px; }
 .wk-check { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.75px var(--line-strong); display: grid; place-items: center; flex-shrink: 0; transition: background var(--t-fast), box-shadow var(--t-fast); }
@@ -835,13 +849,14 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .month-mini.is-closed .ring .track { stroke: color-mix(in srgb, var(--on-ink) 25%, transparent); }
 .month-mini.is-closed .ring .bar { stroke: var(--on-ink); }
 .month { display: flex; flex-direction: column; gap: var(--s3); padding-bottom: var(--s4); }
+.month .card { margin-top: 0; }
 .month-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; text-align: center; margin-bottom: 2px; }
 .month-nav .icon-btn[disabled] { opacity: .3; }
 .month-nav-t .h2 { margin-bottom: 2px; }
 .month-hero { display: flex; align-items: center; gap: 20px; padding: 20px; }
 .month-pct { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.month-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; height: 28px; padding: 0 12px; border-radius: var(--r-full); background: var(--ink); color: var(--on-ink); font-size: 14px; font-weight: 600; }
-.month-chip svg { width: 14px; height: 14px; }
+.month-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 28px; padding: 4px 12px; line-height: 1.25; border-radius: var(--r-full); background: var(--ink); color: var(--on-ink); font-size: 14px; font-weight: 600; }
+.month-chip svg { width: 14px; height: 14px; flex: none; }
 .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; justify-items: center; }
 .month-dow { font-size: 12px; font-weight: 600; color: var(--text-3); padding-bottom: 2px; }
 .month-dot { width: 100%; max-width: 38px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; font-family: var(--font-num); background: color-mix(in srgb, var(--ink) var(--p, 0%), var(--surface-2)); color: var(--text); }

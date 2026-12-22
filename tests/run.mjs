@@ -78,6 +78,25 @@ if (!PART) {
   kind('de', 'wie viel habe ich diesen Monat ausgegeben', 'spent');
   kind('de', 'wie läuft meine Woche', 'how');
 
+  kind('es', '¿cómo me fue la semana pasada?', 'how', { period: 'week', last: true });
+  kind('es', 'cuántas tareas he hecho esta semana', 'how', { period: 'week' });
+  kind('en', 'how was last week', 'how', { last: true });
+  kind('de', 'wie viele Aufgaben habe ich diese Woche erledigt', 'how');
+  kind('es', '¿Cuándo es la peluquería?', 'when', { words: ['peluqueria'], text: 'peluquería' });
+  kind('es', '¿a qué hora es la cena con Laura?', 'when', { words: ['cena', 'laura'] });
+  kind('en', "when's my dentist appointment", 'when', { words: ['dentist'] });
+  kind('fr', "quand est-ce que j'ai dentiste", 'when', { words: ['dentiste'] });
+  kind('pt', 'a que horas tenho dentista', 'when', { words: ['dentista'] });
+  kind('it', 'quando è il parrucchiere?', 'when', { words: ['parrucchiere'] });
+  kind('de', 'wann habe ich Zahnarzt', 'when', { words: ['zahnarzt'] });
+  for (const [lang, hello, thanks, cancel] of [['es', 'Hola, Rit', 'muchas gracias', 'nada, déjalo'], ['en', 'hi', 'thanks a lot', 'never mind'], ['fr', 'salut', 'merci beaucoup', 'laisse tomber'], ['pt', 'olá', 'obrigado', 'esquece'], ['it', 'ciao', 'grazie mille', 'lascia stare'], ['de', 'hallo', 'danke schön', 'vergiss es']]) {
+    kind(lang, hello, 'chat', { what: 'hello' }); kind(lang, thanks, 'chat', { what: 'thanks' }); kind(lang, cancel, 'chat', { what: 'cancel' });
+  }
+  for (const [lang, q] of [['es', '¿Quién ganó el mundial?'], ['es', '¿Cómo fue el examen?'], ['en', 'who won the world cup'], ['fr', 'où est la gare'], ['pt', 'quem ganhou'], ['it', 'chi ha vinto'], ['de', 'wer hat gewonnen']]) kind(lang, q, 'unknown');
+
+  none('es', 'cuando llegue a casa llamar a mamá');
+  none('es', '¿Puedes apuntarme dentista mañana a las 5?');
+  none('en', 'When I get home call mom');
   none('es', 'mañana comprar pan');
   none('es', 'el jueves dentista a las 5');
   none('es', 'comprar entradas de 30 euros el viernes');
@@ -163,7 +182,11 @@ if (!PART) {
     : ['TAREA', `«${k.title}»`, k.repeat !== 'none' ? `${k.repeat} [${k.days}]` : day(k.date), k.time, k.moment && `(${k.moment})`, k.detail && `nota: ${k.detail}`]).filter(Boolean).join(' ');
   const blocks = readFileSync(file, 'utf8').split('\n').filter((x) => x.trim()).reduce((l, x) => { if (x.startsWith('  ')) l[l.length - 1][1].push(x.trim()); else l.push([x.trim(), []]); return l; }, []);
   if (process.env.ESCRIBE === lang) writeFileSync(file, `${blocks.map(([f]) => [f, ...understandAll(f, now).map((x) => `  ${show(x)}`)].join('\n')).join('\n')}\n`);
-  else for (const [f, want] of blocks) check(`[${lang}] «${f}»`, understandAll(f, now).map(show), want);
+  else {
+    const { readIntent } = await imp('js/services/intent.js');
+    for (const [f, want] of blocks) check(`[${lang}] «${f}»`, understandAll(f, now).map(show), want);
+    check(`[${lang}] ninguna se toma por una pregunta o un gasto`, blocks.map(([f]) => f).filter((f) => readIntent(f, { lang, now })), []);
+  }
   console.log(`fin:${passes}:${fails}`);
 } else {
   globalThis.document = { documentElement: {}, body: {}, createTreeWalker: () => ({ nextNode: () => null }) };

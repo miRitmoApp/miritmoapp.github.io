@@ -115,9 +115,12 @@ export function prune() {
   if (Object.keys(c).some((k) => k < limit)) update((s) => { for (const k of Object.keys(s.completions)) if (k < limit) delete s.completions[k]; }, { silent: true });
 }
 
-/** Cuántas tareas tocaban un día y cuántas se hicieron (también días pasados). Sirve para «Tu semana». */
-export function dayStats(k = todayKey()) {
-  if (k === todayKey()) { const l = forDay(k); return { done: l.filter((x) => x.done).length, total: l.length }; }
+/**
+ * Cuántas tareas tocaban un día y cuántas se hicieron (también días pasados). Sirve para «Tu semana».
+ * Hoy también cuenta las atrasadas de otros días, como la lista de tareas; con onlyThatDay, no.
+ */
+export function dayStats(k = todayKey(), { onlyThatDay = false } = {}) {
+  if (k === todayKey() && !onlyThatDay) { const l = forDay(k); return { done: l.filter((x) => x.done).length, total: l.length }; }
   const { tasks, completions } = get();
   const doneIds = completions[k] || [];
   let done = 0, total = 0;
@@ -126,8 +129,8 @@ export function dayStats(k = todayKey()) {
       if (appliesOn(t, k)) { total++; if (doneIds.includes(t.id)) done++; }
       continue;
     }
-    // Puntuales: las de ese día, y las sin fecha que se hicieron ese día
-    const on = t.date ? t.date === k : !!(t.done && t.doneAt && key(new Date(t.doneAt)) === k);
+    // Puntuales: las de ese día, y las sin fecha que se hicieron ese día (o que siguen pendientes, si es hoy)
+    const on = t.date ? t.date === k : t.done ? !!t.doneAt && key(new Date(t.doneAt)) === k : k === todayKey();
     if (on) { total++; if (t.done) done++; }
   }
   return { done, total };

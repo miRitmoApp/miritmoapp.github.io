@@ -14,7 +14,7 @@ import { openSettings } from './settings.js';
 import { roomSummary } from '../domain/room.js';
 import { streakPill } from './streak.js';
 import { openSearch } from './search.js';
-import { weekCard } from './week.js';
+import { weekCard, weekReadyCard } from './week.js';
 import { reviewCard } from './review.js';
 import { newsCard } from './news.js';
 import * as Backup from '../services/backup.js';
@@ -79,7 +79,8 @@ function homeCards(ctx, now, { done, total, pending }) {
   };
   const { order, hidden } = homeLayout();
   const visible = order.filter((id) => !hidden.has(id));
-  const notices = [reviewCard(), installCard(ctx), newsCard(ctx), backupCard(ctx)];
+  const review = reviewCard();
+  const notices = [review, visible.includes('week') ? weekReadyCard({ quiet: !!review }) : null, installCard(ctx), newsCard(ctx), backupCard(ctx)];
   const cards = visible.map((id) => { try { return make[id](); } catch (e) { console.error('Inicio', id, e); return null; } });
   const at = visible[0] === 'hero' ? 1 : 0;
   cards.splice(at, 0, ...notices);

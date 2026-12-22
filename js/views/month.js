@@ -5,13 +5,9 @@ import { icon } from '../ui/icons.js';
 import { ring, empty, art } from '../ui/widgets.js';
 import { openSheet } from '../ui/sheet.js';
 import { monthYear, monthName, midText, DOW_SHORT } from '../core/dates.js';
-import { money } from '../core/format.js';
+import { money, percent } from '../core/format.js';
 import * as Month from '../domain/month.js';
 import { hm } from '../domain/sleep.js';
-import { locale } from '../core/i18n.js';
-
-const PCT = new Intl.NumberFormat(locale(), { style: 'percent', maximumFractionDigits: 0 });
-const pct = (x) => PCT.format(x);
 
 /** La tarjeta de Inicio. No sale si ese mes aún no tiene nada apuntado. */
 export function monthCard() {
@@ -20,7 +16,7 @@ export function monthCard() {
   const st = Month.stats(f.y, f.m);
   const d = new Date(f.y, f.m, 1);
   const bits = [];
-  if (st.tasks.total) bits.push(`${pct(st.tasks.pct)} de tareas`);
+  if (st.tasks.total) bits.push(`${percent(st.tasks.pct)} de tareas`);
   if (st.money.count) bits.push(`${money(st.money.spent)} gastados`);
   return h('button', { class: `card room-mini month-mini tappable ${f.closed ? 'is-closed' : ''}`, onclick: () => { haptic(); openMonth(f); } },
     ring(st.tasks.pct || 0, { size: 40, stroke: 4 }),
@@ -54,7 +50,7 @@ export function openMonth(at = Month.featured()) {
 
     // Tareas: el anillo grande y los días del mes como puntos
     const hero = h('div', { class: 'card month-hero' },
-      ring(t.pct || 0, { size: 96, stroke: 9, label: h('span', { class: 'month-pct num' }, t.total ? pct(t.pct) : '—') }),
+      ring(t.pct || 0, { size: 96, stroke: 9, label: h('span', { class: 'month-pct num' }, t.total ? percent(t.pct) : '—') }),
       h('div', { class: 'hero-text' },
         h('div', { class: 'h2 num' }, t.total ? `${t.done} de ${t.total}` : 'Sin tareas'),
         h('div', { class: 'muted caption' }, t.total ? 'tareas hechas' : 'No había tareas este mes'),
@@ -79,7 +75,7 @@ export function openMonth(at = Month.featured()) {
     const tiles = h('div', { class: 'month-tiles' },
       tile('wallet', 'Gastado', money(mo.spent),
         delta == null ? (mo.count ? (mo.count === 1 ? '1 gasto' : `${mo.count} gastos`) : 'Nada apuntado')
-          : Math.abs(delta) < 0.01 ? 'Igual que el mes pasado' : delta > 0 ? `${pct(delta)} más que el mes pasado` : `${pct(-delta)} menos que el mes pasado`),
+          : Math.abs(delta) < 0.01 ? 'Igual que el mes pasado' : delta > 0 ? `${percent(delta)} más que el mes pasado` : `${percent(-delta)} menos que el mes pasado`),
       tile('flame', 'Días con Ritmo', `${st.opened}`, `de ${st.upTo}`),
       st.sleep.nights ? tile('moon', 'Sueño', hm(st.sleep.avg), st.sleep.nights === 1 ? 'de media · 1 noche apuntada' : `de media · ${st.sleep.nights} noches apuntadas`) : null,
       st.roomDone ? tile('room', 'Habitación', `${st.roomDone}`, st.roomDone === 1 ? 'cosa terminada' : 'cosas terminadas') : null,
