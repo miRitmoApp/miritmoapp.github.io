@@ -1,0 +1,238 @@
+Today at 10:00 in the morning I'm meeting Nerea
+  EVENTO «Meet Nerea» mar 22/12 10:00–11:00
+tomorrow I have to go to the hairdresser at 11
+  EVENTO «Hairdresser» mié 23/12 11:00–12:00
+haircut on the 23rd at 11
+  EVENTO «Haircut» mié 23/12 11:00–12:00
+I have a dentist appointment on Thursday at 5:30
+  EVENTO «Dentist appointment» jue 24/12 17:30–18:30
+dinner with Laura on Saturday at 9
+  EVENTO «Dinner with Laura» sáb 26/12 21:00–22:00
+remind me to buy bread
+  TAREA «Buy bread» sin día
+remind me to buy bread tomorrow
+  TAREA «Buy bread» mié 23/12
+remind me tomorrow at 5 to call mum
+  EVENTO «Call mum» mié 23/12 17:00–17:30 avisos [0]
+remind me in an hour to take the pizza out
+  EVENTO «Take the pizza out» mar 22/12 01:40–02:10 avisos [0]
+in 20 minutes call John
+  EVENTO «Call John» mar 22/12 01:00–02:00 avisos [0]
+I have to do my maths homework for Thursday
+  TAREA «Do my maths homework» jue 24/12
+history exam on Friday
+  EVENTO «History exam» vie 25/12 todo el día
+take out the trash every Monday and Thursday
+  TAREA «Take out the trash» custom [1,4]
+drink water every day
+  TAREA «Drink water» daily []
+every night pack my bag
+  TAREA «Pack my bag» daily [] (Por la noche)
+tomorrow afternoon study biology
+  TAREA «Study biology» mié 23/12 (Por la tarde)
+tonight finish the essay
+  TAREA «Finish the essay» mar 22/12 (Por la noche)
+add milk to my shopping list
+  TAREA «Buy milk» sin día
+add to my calendar dinner with my parents on Friday at 9pm
+  EVENTO «Dinner with my parents» vie 25/12 21:00–22:00
+create a task to clean my room
+  TAREA «Clean my room» sin día
+add a task for tomorrow: buy Christmas presents
+  TAREA «Buy Christmas presents» mié 23/12
+schedule a meeting with Marta on Monday at 4pm
+  EVENTO «Meeting with Marta» lun 28/12 16:00–17:00
+put dentist on Thursday at 5pm in my calendar
+  EVENTO «Dentist» jue 24/12 17:00–18:00
+Ana's birthday is on February 14
+  EVENTO «Ana's birthday» dom 14/2 todo el día YEARLY
+trip to London from December 26 to December 30
+  EVENTO «Trip to London» sáb 26/12 todo el día hasta jue 31/12
+football practice tomorrow from 5 to 7
+  EVENTO «Football practice» mié 23/12 17:00–19:00
+gym on Tuesdays and Thursdays at 6
+  TAREA «Gym» custom [2,4] 18:00
+tomorrow at noon lunch with dad
+  EVENTO «Lunch with dad» mié 23/12 14:00–15:00
+dentist tomorrow at 11, remind me one day before and one hour before
+  EVENTO «Dentist» mié 23/12 11:00–12:00 avisos [1440,60]
+Thursday at 5, no, at 6 dentist
+  EVENTO «Dentist» jue 24/12 18:00–19:00
+meet Lucas on Friday at 6:30pm at the mall
+  EVENTO «Meet Lucas» en Mall vie 25/12 18:30–19:30
+hey Rit, tomorrow at 8pm watch the match with my dad
+  EVENTO «Watch the match with my dad» mié 23/12 20:00–21:00
+wake me up tomorrow at 7
+  EVENTO «Wake up» mié 23/12 07:00–08:00 avisos [0]
+buy milk, eggs and bread
+  TAREA «Buy milk, eggs and bread» sin día
+tomorrow I need to buy bread and call grandma
+  TAREA «Buy bread» mié 23/12
+  TAREA «Call grandma» mié 23/12
+send the parcel before 2pm tomorrow
+  TAREA «Send the parcel» mié 23/12 (Antes de las 14:00)
+pay the rent on the 1st of every month
+  EVENTO «Pay the rent» vie 1/1 todo el día MONTHLY
+can you please add a dentist appointment next Tuesday at 10 am
+  EVENTO «Dentist appointment» mar 29/12 10:00–11:00
+next week make a doctor's appointment
+  TAREA «Make a doctor's appointment» lun 28/12
+in two weeks orthodontist check-up
+  EVENTO «Orthodontist check-up» mar 5/1 todo el día
+don't forget to water the plants tomorrow morning
+  EVENTO «Water the plants» mié 23/12 09:00–09:30 (manana) avisos [0]
+flight on Saturday at 6:45
+  EVENTO «Flight» sáb 26/12 06:45–07:45
+I'm having lunch with my grandma tomorrow at 2
+  EVENTO «Lunch with my grandma» mié 23/12 14:00–15:00
+party at Dani's house on Saturday at 8
+  EVENTO «Party» en Dani's house sáb 26/12 20:00–21:00
+class at 9 tomorrow
+  EVENTO «Class» mié 23/12 09:00–10:00
+Haircut tomorrow at 11am, remind me one day before and one hour before
+  EVENTO «Haircut» mié 23/12 11:00–12:00 avisos [1440,60]
+dentist on Thursday at 5pm, remind me the night before
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [1200]
+dentist on Thursday at 5pm, remind me the evening before
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [1200]
+dentist on Thursday at 5pm, remind me the day before at 8pm
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [1260]
+dentist on Thursday at 5pm, remind me the day before in the evening
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [1440]
+dentist on Thursday at 5pm, remind me an hour before
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [60]
+dentist on Thursday at 5pm and remind me half an hour before
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [30]
+dentist on Thursday at 5pm, remind me 15 minutes before it starts
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [15]
+dentist on Thursday at 5pm with two reminders, one the day before and another one an hour before
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [1440,60]
+dentist on Thursday at 5pm with 2 reminders, the first a day before and the second 2 hours before
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [1440,120]
+dentist on Thursday at 5pm, no reminders
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos []
+dentist on Thursday at 5pm without reminders
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos []
+dentist on Thursday at 5pm, don't remind me
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos []
+dentist on Thursday at 5pm, remind me at 4
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [60]
+dentist on Thursday at 5pm, remind me at 4pm
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [60]
+dentist on Thursday at 5pm, remind me when it starts
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [0]
+dentist on Thursday at 5pm, remind me at the time
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [0]
+dentist on Thursday at 5pm, remind me that morning
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [480]
+dentist on Thursday at 5pm, remind me the same day at 9am
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [480]
+dentist on Thursday at 5pm, remind me on Wednesday night
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [1200]
+dentist on Thursday at 5pm, remind me
+  EVENTO «Dentist» jue 24/12 17:00–18:00
+dentist on Thursday at 5pm, notify me two hours in advance
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [120]
+dentist on Thursday at 5pm, give me a two hour warning
+  EVENTO «Dentist» jue 24/12 17:00–18:00 nota: Give me a two hour warning.
+dentist on Thursday at 5pm, set an alert one hour before
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [60]
+dentist on Thursday at 5pm, I want to be reminded a day before
+  EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [1440]
+remind me an hour before my dentist appointment tomorrow at 5pm
+  EVENTO «Dentist appointment» mié 23/12 17:00–18:00 avisos [60]
+remind me half an hour before the haircut tomorrow at 11am
+  EVENTO «Haircut» mié 23/12 11:00–12:00 avisos [30]
+remind me at 4 that I have the dentist at 5
+  EVENTO «Dentist» mar 22/12 17:00–18:00 avisos [60]
+remind me tonight that I have the dentist tomorrow at 9am
+  EVENTO «Dentist» mié 23/12 09:00–10:00 avisos [720]
+remind me tomorrow at 10am that I have a haircut at 11am
+  EVENTO «Haircut» mié 23/12 11:00–12:00 avisos [60]
+remind me on Thursday that I have an exam on Friday
+  EVENTO «Exam» vie 25/12 todo el día avisos [900]
+remind me tonight to take out the trash
+  EVENTO «Take out the trash» mar 22/12 21:00–21:30 (noche) avisos [0]
+remind me to call mom at 5pm
+  EVENTO «Call mom» mar 22/12 17:00–17:30 avisos [0]
+set a reminder to call mom tomorrow at 10am
+  EVENTO «Call mom» mié 23/12 10:00–10:30 avisos [0]
+create a reminder for the dentist on Thursday at 5pm
+  EVENTO «Dentist» jue 24/12 17:00–18:00
+set a reminder for tomorrow at 10am to call the doctor
+  EVENTO «Call the doctor» mié 23/12 10:00–10:30 avisos [0]
+history exam on Monday, remind me the day before
+  EVENTO «History exam» lun 28/12 todo el día avisos [900]
+hand in the essay on Monday, remind me the day before
+  EVENTO «Hand in the essay» lun 28/12 todo el día avisos [900]
+Ana's birthday on Monday, remind me that day at 9am
+  EVENTO «Ana's birthday» lun 28/12 09:00–10:00 YEARLY avisos [0]
+team meeting every Monday at 5pm, remind me ten minutes before
+  EVENTO «Team meeting» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
+buy milk and remind me to call mom
+  TAREA «Buy milk» sin día
+  TAREA «Call mom» sin día
+haircut tomorrow at 11am a day before and an hour before
+  EVENTO «Haircut» mié 23/12 11:00–12:00 avisos [1440,60]
+haircut tomorrow at 11am, remind me a couple of hours before
+  EVENTO «Haircut» mié 23/12 11:00–12:00 avisos [120]
+haircut tomorrow at 11am, remind me an hour and a half before
+  EVENTO «Haircut» mié 23/12 11:00–12:00 avisos [90]
+haircut tomorrow at 11am, remind me two hours before the appointment
+  EVENTO «Haircut» mié 23/12 11:00–12:00 avisos [120]
+get to the station half an hour before tomorrow at 7
+  EVENTO «Get to the station half an hour» mié 23/12 19:00–20:00
+I have an hour before lunch to study
+  EVENTO «Hour to study» mar 22/12 13:00–14:00 (manana)
+read that book tomorrow
+  TAREA «Read that book» mié 23/12
+remind me to read that book tomorrow at 5
+  EVENTO «Read that book» mié 23/12 17:00–17:30 avisos [0]
+remind me tomorrow at 9 that Ana's birthday is on Friday
+  EVENTO «Ana's birthday» vie 25/12 todo el día YEARLY avisos [2340]
+study the night before the exam
+  TAREA «Study the night before the exam» sin día
+pack my bag the night before
+  TAREA «Pack my bag the night before» sin día
+I've got the dentist tomorrow at 5pm, can you remind me an hour before please
+  EVENTO «Dentist» mié 23/12 17:00–18:00 avisos [60]
+hey Rit, remind me 20 minutes before my math class on Monday at 9am
+  EVENTO «Math class» lun 28/12 09:00–10:00 avisos [20]
+remind me the day before the exam on Friday
+  EVENTO «Exam» vie 25/12 todo el día avisos [900]
+note that reminders are on
+  TAREA «Note that reminders are» sin día
+buy a reminder card
+  TAREA «Buy a reminder card» sin día
+put an alarm tomorrow at 7
+  EVENTO «Alarm» mié 23/12 07:00–08:00 avisos [0]
+set an alarm for 7:30 tomorrow
+  EVENTO «Alarm» mié 23/12 07:30–08:30 avisos [0]
+tomorrow study for two hours
+  TAREA «Study for two hours» mié 23/12
+study two hours tomorrow
+  TAREA «Study two hours» mié 23/12
+tomorrow at two dentist
+  EVENTO «Dentist» mié 23/12 14:00–15:00
+meeting from 10 to 12 tomorrow
+  EVENTO «Meeting» mié 23/12 10:00–12:00
+sleep eight hours
+  TAREA «Sleep eight hours» sin día
+tomorrow dentist at 5 and buy bread
+  EVENTO «Dentist» mié 23/12 17:00–18:00
+  TAREA «Buy bread» mié 23/12
+on Friday dinner with Laura at 8pm and buy bread
+  EVENTO «Dinner with Laura» vie 25/12 20:00–21:00
+  TAREA «Buy bread» vie 25/12
+tomorrow dentist at 5 and take the papers
+  EVENTO «Dentist» mié 23/12 17:00–18:00 nota: Take the papers.
+tomorrow dentist at 5 and I have to take the papers
+  EVENTO «Dentist» mié 23/12 17:00–18:00 nota: Take the papers.
+training tomorrow at 6pm and arrive 10 minutes before
+  EVENTO «Training» mié 23/12 18:00–19:00 nota: Arrive 10 minutes before.
+dinner at Laura's on Saturday at 9pm and bring the dessert
+  EVENTO «Dinner» en Laura's sáb 26/12 21:00–22:00 nota: Bring the dessert.
+meeting with Ana and work experience tomorrow at 10am
+  EVENTO «Meeting with Ana and work experience» mié 23/12 10:00–11:00
+I'm meeting Marta tomorrow at 10, remind me an hour before
+  EVENTO «Meet Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]

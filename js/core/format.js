@@ -11,6 +11,10 @@ export function money(n, { round = false } = {}) {
   return s.replace(/^(-?)(\d{4,})/, (_, sign, int) => sign + int.replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
 }
 
+const pct = new Intl.NumberFormat(locale(), { style: 'percent', maximumFractionDigits: 0 });
+/** 0.82 → «82 %» */
+export const percent = (x) => pct.format(x || 0);
+
 /** Lee importes escritos a mano: "12,5", "12.50", "1.200,00" */
 export function parseAmount(str) {
   if (typeof str === 'number') return str;

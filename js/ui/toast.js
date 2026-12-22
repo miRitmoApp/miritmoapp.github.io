@@ -17,6 +17,9 @@ export function toast(message, { action, onAction, duration, ico } = {}) {
   timer = setTimeout(() => dismiss(), duration || (action ? 4500 : 2200));
 }
 
+/** Quita el aviso que haya, para los de «Buscando…» cuando ya se ve el resultado. */
+export const hideToast = () => dismiss();
+
 function dismiss(instant) {
   clearTimeout(timer);
   const el = current; current = null;

@@ -7,7 +7,7 @@ import { segmented, empty, art, fab, pageHead, sectionTitle, ring, switchEl } fr
 import { swipeable } from '../ui/swipe.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
-import { money, parseAmount } from '../core/format.js';
+import { money, parseAmount, percent } from '../core/format.js';
 import { dayShortMonth, todayKey, weekKey } from '../core/dates.js';
 import { compare, albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
@@ -231,7 +231,7 @@ function planHero() {
   const stepsDone = get().room.steps.filter((s) => { const l = counted(stepItems(s.id)); return l.length && l.every((x) => x.done); }).length;
   return h('div', { class: 'card hero room-hero' },
     h('div', { class: 'room-hero-top' },
-      ring(total ? done / total : 0, { size: 76, stroke: 7, label: h('span', { class: 'hero-pct num' }, total ? `${Math.round((done / total) * 100)}%` : '—') }),
+      ring(total ? done / total : 0, { size: 76, stroke: 7, label: h('span', { class: 'hero-pct num' }, total ? percent(done / total) : '—') }),
       h('div', { class: 'hero-text' },
         h('div', { class: 'h2 num' }, total ? `${done} de ${total}` : 'Sin tareas'),
         h('div', { class: 'muted caption clamp-2' }, !total ? 'Añade tareas a tus pasos' : next ? `Siguiente: ${next.title}` : 'Habitación terminada. Haz las fotos del después'))),
@@ -413,7 +413,7 @@ function openStepForm(step) {
     foot.push(h('button', { class: 'btn btn-block btn-ghost', style: { color: 'var(--danger)' }, onclick: async () => {
       const n = stepItems(step.id).length;
       sh.close();
-      if (!(await confirmSheet({ title: '¿Borrar este paso?', message: n ? `También se borrarán sus ${n} ${n === 1 ? 'tarea' : 'tareas'}.` : 'No tiene tareas.' }))) return;
+      if (!(await confirmSheet({ title: '¿Borrar este paso?', message: n > 1 ? `También se borrarán sus ${n} tareas.` : n ? 'También se borrará su tarea.' : 'No tiene tareas.' }))) return;
       const snap = { steps: [...get().room.steps], ideas: [...get().room.ideas] };
       update((s) => { s.room.steps = s.room.steps.filter((x) => x.id !== step.id); s.room.ideas = s.room.ideas.filter((x) => x.stepId !== step.id); });
       toast('Paso borrado', { action: 'Deshacer', onAction: () => update((s) => { s.room.steps = snap.steps; s.room.ideas = snap.ideas; }) });

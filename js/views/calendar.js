@@ -6,7 +6,8 @@ import { key, fromKey, isoDow, addDays, addMonths, monthName, dayMonth, relDay, 
 import * as Events from '../domain/events.js';
 import { subscribe } from '../core/store.js';
 import * as G from '../services/google.js';
-import { openEventForm, openDictation, offlineNote } from './event-sheet.js';
+import { openEventForm, offlineNote } from './event-sheet.js';
+import { openRit } from './rit.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { fill } from '../core/dom.js';
@@ -28,7 +29,7 @@ export default {
   onResume(ctx) { fetched.clear(); ctx.rerender(); },
   render(ctx) {
     ensure(month.getFullYear(), month.getMonth(), ctx.first);
-    ctx.setFab(fab('Evento', () => openEventForm({ date: selected })), fab(null, () => openDictation(), 'mic', 'fab-2 round'));
+    ctx.setFab(fab('Evento', () => openEventForm({ date: selected })), fab(null, () => openRit({ prefer: 'event' }), 'mic', 'fab-2 round'));
     const now = new Date();
     const onToday = key(selected) === key(now) && month.getMonth() === now.getMonth() && month.getFullYear() === now.getFullYear();
     const go = (delta) => { month = addMonths(month, delta); haptic(); ctx.rerender(); };
@@ -93,7 +94,7 @@ function dayAgenda() {
       ? h('div', { class: 'list' }, ...evs.map((e) => h('div', { class: 'row tappable event-row', onclick: () => openEventForm({ event: e }) },
           h('div', { class: 'ev-time num' }, e.allDay ? h('span', null, 'Todo', h('br'), 'el día') : [h('b', null, hhmm(e.start)), h('span', null, hhmm(e.end))]),
           h('div', { class: 'ev-bar' }),
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, e.title),
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, e.title),
             e.location ? h('div', { class: 'row-sub' }, icon('pin'), h('span', null, e.location)) : null,
             e.source === 'local' && Events.googleOn() ? h('div', { class: 'row-sub' }, h('span', null, 'Solo en Ritmo')) : null,
             e.source === 'pending' ? h('div', { class: 'row-sub' }, icon('sync'), h('span', null, 'Se subirá a Google al volver la conexión')) : null))))
@@ -132,7 +133,7 @@ function openBulkDelete() {
       const d = addDays(start, i), k = key(d), inMonth = d.getMonth() === view.getMonth();
       if (!inMonth) return h('span', { class: 'cal-day out' });
       const n = Events.on(d).length;
-      return h('button', { class: `cal-day ${days.has(k) ? 'pick' : ''}`, 'aria-pressed': String(days.has(k)), 'aria-label': `${dayMonth(d)}, ${n} eventos`,
+      return h('button', { class: `cal-day ${days.has(k) ? 'pick' : ''}`, 'aria-pressed': String(days.has(k)), 'aria-label': `${dayMonth(d)}, ${n} ${n === 1 ? 'evento' : 'eventos'}`,
         onclick: () => { days.has(k) ? days.delete(k) : days.add(k); haptic(); draw(); } },
         h('span', { class: 'num' }, d.getDate()), h('i', { class: 'dots' }, ...Array.from({ length: Math.min(n, 3) }, () => h('b'))));
     });
@@ -157,7 +158,7 @@ function openBulkDelete() {
         h('div', { class: 'list' }, ...evs.map((e) => h('button', { class: `row tappable bulk-ev ${skip.has(e.id) ? 'off' : ''}`, 'aria-pressed': String(!skip.has(e.id)),
           onclick: () => { skip.has(e.id) ? skip.delete(e.id) : skip.add(e.id); haptic(); draw(); } },
           h('span', { class: 'bulk-check' }, icon('check')),
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, e.title), h('div', { class: 'row-sub' }, h('span', null, e.allDay ? 'Todo el día' : `${hhmm(e.start)} – ${hhmm(e.end)}`), e.recurring ? h('span', null, ' · se repite') : null))))))));
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, e.title), h('div', { class: 'row-sub' }, h('span', null, e.allDay ? 'Todo el día' : `${hhmm(e.start)} – ${hhmm(e.end)}`), e.recurring ? h('span', null, ' · se repite') : null))))))));
     sh.body.scrollTop = y;
   }
 

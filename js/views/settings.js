@@ -1,11 +1,11 @@
 // Ajustes: nombre, tema, Google Calendar, avisos, categorías y copias de seguridad.
 import { h, haptic, uid, fill } from '../core/dom.js';
-import { t, LANGS, lang, setLang } from '../core/i18n.js';
+import { t, LANGS, lang, locale, setLang } from '../core/i18n.js';
 import { get, update, exportData, importData, resetAll } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { segmented, switchEl } from '../ui/widgets.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
-import { toast } from '../ui/toast.js';
+import { toast, hideToast } from '../ui/toast.js';
 import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import { syncSubToCalendar } from './money.js';
@@ -15,11 +15,13 @@ import { scheduleTour } from '../ui/tours.js';
 import * as Backup from '../services/backup.js';
 import { exportWithPhotos, importWithPhotos } from '../services/backup.js';
 import { openNews } from './news.js';
-import { relDay, hhmm } from '../core/dates.js';
+import { relDay, hhmm, midText } from '../core/dates.js';
 
 import { openHomeEditor } from './home-edit.js';
+import * as Reminders from '../domain/reminders.js';
+import { openReminders } from '../ui/reminders.js';
 
-export const VERSION = '2.7.1';
+export const VERSION = '2.8.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -35,7 +37,7 @@ export function openSettings(focus) {
       segmented([1, 2, 3, 7].map((n) => ({ value: n, label: n === 1 ? '1 día' : `${n} días` })), get().settings.remindDays, (v) => { update((st) => (st.settings.remindDays = v)); if (Events.googleOn() && get().settings.subsToCalendar) syncAll(true); }))]),
     group('Notificaciones', [row({ ico: 'bell', title: 'Configurar notificaciones', sub: '¿Te llegan avisos repetidos? Arréglalo en 4 pasos', onClick: () => openNotifHelp() })]),
     group('Atajos', [row({ ico: 'mic', title: 'Abrir a Rit con la voz', sub: isAndroid ? 'Accesos rápidos desde el icono de Ritmo' : 'Con Siri y un atajo de tu iPhone', onClick: () => openShortcutsHelp() })]),
-    group('Ayuda', [row({ ico: 'user', title: 'Información del teléfono', sub: 'Si algo falla, avisa al desarrollador', onClick: () => openDeviceInfo() }), row({ ico: 'gift', title: 'Novedades', sub: `Lo nuevo de la versión ${VERSION} y anteriores`, onClick: () => openNews({ all: true }) }), row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
+    group('Ayuda', [row({ ico: 'user', title: 'Información del teléfono', sub: 'Si algo falla, escríbenos', onClick: () => openDeviceInfo() }), row({ ico: 'gift', title: 'Novedades', sub: `Lo nuevo de la versión ${VERSION} y anteriores`, onClick: () => openNews({ all: true }) }), row({ ico: 'sparkle', title: 'Ver el tutorial otra vez', sub: 'Vuelve a salir la guía en cada sección', onClick: () => {
       resetTours(); s.close(); haptic(10);
       let v = 'home'; try { v = sessionStorage.getItem('ritmo:view') || 'home'; } catch (e) {}
       scheduleTour(v, { delay: 450 });
@@ -78,7 +80,7 @@ function group(title, children, attrs = {}) {
 function row({ ico, title, sub, end, onClick }) {
   return h(onClick ? 'button' : 'div', { class: `row ${onClick ? 'tappable' : ''}`, style: { width: '100%', textAlign: 'left' }, onclick: onClick },
     ico ? h('div', { class: 'row-ico' }, icon(ico)) : null,
-    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, title), sub ? h('div', { class: 'row-sub' }, sub) : null),
+    h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, title), sub ? h('div', { class: 'row-sub' }, sub) : null),
     end || (onClick ? h('span', { class: 'row-end' }, icon('right')) : null));
 }
 
@@ -117,6 +119,9 @@ function googleGroup(redraw) {
   return group('Calendario', [
     row({ ico: 'google', title: 'Google Calendar conectado', sub: 'Tus eventos se ven y se crean en Google' }),
     row({ ico: 'calendar', title: 'Calendario', end: calName, onClick: () => pickCalendar(redraw) }),
+    row({ ico: 'bell', title: 'Avisos de tus eventos', sub: Reminders.summary(Reminders.defaults()), onClick: () => openReminders({
+      title: 'Avisos de tus eventos', text: 'Los eventos nuevos llevarán estos avisos, también los que le dictes a Rit. Después puedes cambiarlos en cada evento.',
+      list: Reminders.defaults(), always: false, onDone: (l) => { Reminders.setDefaults(l); haptic(12); toast('Guardado', { ico: 'check' }); redraw(); } }) }),
     phoneCalRow(redraw),
     row({ ico: 'bell', title: 'Cobros en el calendario', sub: 'Aviso de Google antes de cada cobro', end: switchEl(st.subsToCalendar, (v) => { update((x) => (x.settings.subsToCalendar = v), { silent: true }); syncAll(v); toast(v ? 'Avisos creados en Google' : 'Avisos quitados de Google', { ico: 'check' }); }) }),
     row({ title: h('span', { style: { color: 'var(--danger)' } }, 'Desconectar'), onClick: async () => {
@@ -296,7 +301,9 @@ function logoMark() {
 async function syncAll(enabled) { for (const sub of get().subs) await syncSubToCalendar(sub, enabled); }
 
 /* ---------- Copia automática en Google Drive ---------- */
-const whenText = (ts) => { const d = new Date(ts); const r = relDay(d); return `${r === 'Hoy' || r === 'Ayer' ? r.toLowerCase() : r} a las ${hhmm(d)}`; };
+const recent = (ts) => ['Hoy', 'Ayer'].includes(relDay(new Date(ts)));
+/** «hoy a las 10:00», «ayer a las 10:00» o «lunes, 21 dic, 10:00» */
+const whenText = (ts) => { const d = new Date(ts), r = relDay(d); return recent(d) ? `${r.toLowerCase()} a las ${hhmm(d)}` : `${midText(r)}, ${hhmm(d)}`; };
 
 function backupGroup(redraw) {
   const on = Backup.driveOn();
@@ -329,13 +336,13 @@ function backupGroup(redraw) {
 
 async function pickDriveBackup() {
   let files;
-  try { toast('Buscando tus copias…', { duration: 6000 }); files = await Backup.listDrive({ interactive: true }); }
+  try { toast('Buscando tus copias…', { duration: 6000 }); files = await Backup.listDrive({ interactive: true }); hideToast(); }
   catch (e) { toast(e.message || 'No se pudo abrir Google Drive'); return; }
-  const mb = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const mb = (n) => (n > 1048576 ? `${(n / 1048576).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
   const sh = openSheet({ title: 'Restaurar copia', body: files.length
     ? [h('p', { class: 'small muted', style: { margin: '0 4px 12px' } }, 'Elige una copia. Se cambiarán los datos de este teléfono por los de la copia.'),
        h('div', { class: 'list' }, ...files.map((f) => h('button', { class: 'row tappable', style: { width: '100%', textAlign: 'left' }, onclick: async () => {
-         if (!(await confirmSheet({ title: '¿Restaurar esta copia?', message: `Copia del ${whenText(f.at)}. Lo que tienes ahora en este teléfono se sustituirá.`, confirmLabel: 'Restaurar', danger: false }))) return;
+         if (!(await confirmSheet({ title: '¿Restaurar esta copia?', message: `${recent(f.at) ? 'Copia de' : 'Copia del'} ${whenText(f.at)}. Lo que tienes ahora en este teléfono se sustituirá.`, confirmLabel: 'Restaurar', danger: false }))) return;
          toast('Restaurando…', { duration: 10000 });
          try { await Backup.restoreFromDrive(f.id); sh.close(); haptic(14); toast('Datos restaurados', { ico: 'check' }); } catch (e) { toast(e.message || 'No se pudo restaurar'); }
        } }, h('div', { class: 'row-ico' }, icon('cloud')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, whenText(f.at).replace(/^./, (c) => c.toUpperCase())), h('div', { class: 'row-sub' }, mb(f.size))), h('span', { class: 'row-end' }, icon('right')))))]
@@ -370,8 +377,8 @@ function openShortcutsHelp() {
   openSheet({ title: 'Abrir a Rit con la voz', body });
 }
 
-/* Contacto del desarrollador (en Información del teléfono). Vacío = no se muestra. */
-const DEV_PHONE = '+34 657 15 01 21';
+/* Correo de ayuda de Ritmo (en Información del teléfono). Si cambia, cámbialo también en privacy.html y terminos.html. */
+const HELP_EMAIL = 'ayuda.miritmoapp@gmail.com';
 
 /* ---------- Información del teléfono (para averiguar fallos, como datos que se borran) ---------- */
 async function openDeviceInfo() {
@@ -388,7 +395,7 @@ async function openDeviceInfo() {
     ['Abierta', isInstalled() ? 'Desde el icono (instalada)' : isInAppBrowser ? 'Dentro de otra app' : 'En el navegador'],
     ['Guardado permanente', persisted == null ? 'No se sabe' : persisted ? 'Sí' : 'No'],
     ['Espacio para Ritmo', quota ? gb(quota) : 'No se sabe'],
-    ['Datos guardados desde', since ? `${relDay(since, { withDate: true })}, ${hhmm(since)}` : 'No se sabe'],
+    ['Datos guardados desde', since ? `${t(relDay(since, { withDate: true }))}, ${hhmm(since)}` : 'No se sabe'],
     ['Google Calendar', G.wasConnected() ? 'Conectado' : 'Sin conectar'],
     ['Copia automática', Backup.driveOn() ? 'Activada' : 'Desactivada'],
   ];
@@ -403,21 +410,21 @@ async function openDeviceInfo() {
     warn.length ? h('div', { class: 'card info-warn' }, ...warn.map((w) => h('p', null, w))) : h('div', { class: 'nh-done', style: { marginBottom: '14px' } }, icon('check'), h('span', null, 'Todo bien: Ritmo puede guardar tus datos en este teléfono.')),
     h('div', { class: 'list' }, ...items.map(([k, v]) => h('div', { class: 'row' }, h('div', { class: 'row-main' }, h('div', { class: 'row-sub' }, k), h('div', { class: 'row-title wrap' }, v))))),
     h('button', { class: 'btn btn-secondary btn-block', style: { marginTop: '14px' }, onclick: async () => { try { await navigator.clipboard.writeText(text); toast('Copiado', { ico: 'check' }); } catch (e) { toast('Haz una captura de pantalla'); } } }, 'Copiar la información'),
-    ...devContact(text),
+    ...helpContact(text),
   ] });
 }
 
-function devContact(info) {
-  if (!DEV_PHONE) return [];
-  const digits = DEV_PHONE.replace(/[^\d]/g, '');
-  const msg = `${t('Hola, tengo un problema con Ritmo:')}\n\n${t('(cuéntalo aquí)')}\n\n${info}`;
+function helpContact(info) {
+  if (!HELP_EMAIL) return [];
+  const body = `${t('Hola, tengo un problema con Ritmo:')}\n\n${t('(cuéntalo aquí)')}\n\n${info}`;
+  const copy = async () => { try { await navigator.clipboard.writeText(HELP_EMAIL); toast('Copiado', { ico: 'check' }); } catch (e) { toast('Haz una captura de pantalla'); } };
   return [
-    h('div', { class: 'section-title', style: { marginTop: '26px' } }, 'Hablar con el desarrollador'),
-    h('p', { class: 'small muted', style: { margin: '0 4px 10px' } }, 'Escríbele por WhatsApp (se envía esta información para que lo arregle antes) o llámale.'),
+    h('div', { class: 'section-title', style: { marginTop: '26px' } }, 'Escríbenos'),
+    h('p', { class: 'small muted', style: { margin: '0 4px 10px' } }, 'Se abre tu correo con esta información ya escrita. Cuéntanos qué ha pasado y envíalo.'),
     h('div', { class: 'list' },
-      h('a', { class: 'row tappable', style: { textDecoration: 'none', color: 'inherit' }, href: `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`, target: '_blank', rel: 'noopener' },
-        h('div', { class: 'row-ico' }, icon('chat')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Escribir por WhatsApp'), h('div', { class: 'row-sub' }, DEV_PHONE)), h('span', { class: 'row-end' }, icon('right'))),
-      h('a', { class: 'row tappable', style: { textDecoration: 'none', color: 'inherit' }, href: `tel:+${digits}` },
-        h('div', { class: 'row-ico' }, icon('phone')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Llamar'), h('div', { class: 'row-sub' }, DEV_PHONE)), h('span', { class: 'row-end' }, icon('right')))),
+      h('a', { class: 'row tappable', style: { textDecoration: 'none', color: 'inherit' }, href: `mailto:${HELP_EMAIL}?subject=${encodeURIComponent(t('Ayuda con Ritmo'))}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}` },
+        h('div', { class: 'row-ico' }, icon('mail')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Escribir un correo'), h('div', { class: 'row-sub' }, HELP_EMAIL)), h('span', { class: 'row-end' }, icon('right'))),
+      h('button', { class: 'row tappable', onclick: copy },
+        h('div', { class: 'row-ico' }, icon('copy')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Copiar la dirección'), h('div', { class: 'row-sub' }, 'Por si usas el correo en otro sitio')))),
   ];
 }

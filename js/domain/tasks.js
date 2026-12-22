@@ -1,6 +1,6 @@
 // Reglas de las tareas: cuáles tocan cada día, cuáles están hechas, rachas…
 import { get, update } from '../core/store.js';
-import { key, fromKey, isoDow, addDays, todayKey } from '../core/dates.js';
+import { key, fromKey, isoDow, addDays, todayKey, DOW_SHORT, onDays } from '../core/dates.js';
 import { uid } from '../core/dom.js';
 
 export const isRoutine = (t) => !!t.repeat && t.repeat.type !== 'none';
@@ -32,6 +32,14 @@ export function forDay(k = todayKey()) {
   }
   // Pendientes primero (atrasadas arriba), luego por hora de creación; hechas al final
   return out.sort((a, b) => (a.done - b.done) || (b.overdue - a.overdue) || ((a.t.order ?? 0) - (b.t.order ?? 0)) || a.t.createdAt.localeCompare(b.t.createdAt));
+}
+
+/** El próximo día que toca y aún no está hecha (las atrasadas, hoy). null si no queda ninguno. */
+export function nextDay(t) {
+  const today = todayKey();
+  if (!isRoutine(t)) return t.done ? null : t.date > today ? t.date : today;
+  for (let i = 0; i < 8; i++) { const k = key(addDays(fromKey(today), i)); if (appliesOn(t, k) && !isDone(t, k)) return k; }
+  return null;
 }
 
 export function upcoming() {
@@ -84,11 +92,17 @@ export function repeatLabel(r) {
   if (!r || r.type === 'none') return '';
   if (r.type === 'daily') return 'Cada día';
   if (r.type === 'weekdays') return 'Entre semana';
-  const names = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const d = [...(r.days || [])].sort();
   if (d.length === 7) return 'Cada día';
   if (d.join() === '6,7') return 'Fines de semana';
-  return d.map((x) => names[x - 1]).join(' · ');
+  return d.map((x) => DOW_SHORT[x - 1]).join(' · ');
+}
+
+/** Lo mismo, con palabras: «Los lunes y jueves», «Cada día»… */
+export function repeatWords(r) {
+  const d = [...((r && r.days) || [])].sort();
+  if (!r || r.type !== 'custom' || !d.length || d.length === 7 || d.join() === '6,7') return repeatLabel(r);
+  return onDays(d);
 }
 
 /** Limpia marcas de días muy antiguos para que el almacenamiento no crezca sin fin. */
@@ -98,9 +112,12 @@ export function prune() {
   if (Object.keys(c).some((k) => k < limit)) update((s) => { for (const k of Object.keys(s.completions)) if (k < limit) delete s.completions[k]; }, { silent: true });
 }
 
-/** Cuántas tareas tocaban un día y cuántas se hicieron (también días pasados). Sirve para «Tu semana». */
-export function dayStats(k = todayKey()) {
-  if (k === todayKey()) { const l = forDay(k); return { done: l.filter((x) => x.done).length, total: l.length }; }
+/**
+ * Cuántas tareas tocaban un día y cuántas se hicieron (también días pasados). Sirve para «Tu semana».
+ * Hoy también cuenta las atrasadas de otros días, como la lista de tareas; con onlyThatDay, no.
+ */
+export function dayStats(k = todayKey(), { onlyThatDay = false } = {}) {
+  if (k === todayKey() && !onlyThatDay) { const l = forDay(k); return { done: l.filter((x) => x.done).length, total: l.length }; }
   const { tasks, completions } = get();
   const doneIds = completions[k] || [];
   let done = 0, total = 0;
@@ -109,8 +126,8 @@ export function dayStats(k = todayKey()) {
       if (appliesOn(t, k)) { total++; if (doneIds.includes(t.id)) done++; }
       continue;
     }
-    // Puntuales: las de ese día, y las sin fecha que se hicieron ese día
-    const on = t.date ? t.date === k : !!(t.done && t.doneAt && key(new Date(t.doneAt)) === k);
+    // Puntuales: las de ese día, y las sin fecha que se hicieron ese día (o que siguen pendientes, si es hoy)
+    const on = t.date ? t.date === k : t.done ? !!t.doneAt && key(new Date(t.doneAt)) === k : k === todayKey();
     if (on) { total++; if (t.done) done++; }
   }
   return { done, total };

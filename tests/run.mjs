@@ -4,7 +4,7 @@
 // están completos (la regla de Ritmo: todo lo nuevo, traducido a todos los idiomas).
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const ROOT = new URL('../', import.meta.url);
 const PART = process.env.RITMO_TEST_PART;
@@ -13,6 +13,11 @@ const PART = process.env.RITMO_TEST_PART;
 const mem = new Map();
 globalThis.localStorage = { getItem: (k) => (k === 'ritmo:lang' ? process.env.RITMO_LANG || 'es' : mem.get(k) ?? null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
 globalThis.window = { addEventListener() {} };
+/** Lo mínimo de una pantalla para que el traductor arranque. */
+const fakeScreen = () => {
+  globalThis.document = { documentElement: {}, body: {}, createTreeWalker: () => ({ nextNode: () => null }) };
+  globalThis.MutationObserver = class { observe() {} };
+};
 if (!globalThis.navigator) Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true });
 
 let fails = 0, passes = 0;
@@ -78,6 +83,25 @@ if (!PART) {
   kind('de', 'wie viel habe ich diesen Monat ausgegeben', 'spent');
   kind('de', 'wie läuft meine Woche', 'how');
 
+  kind('es', '¿cómo me fue la semana pasada?', 'how', { period: 'week', last: true });
+  kind('es', 'cuántas tareas he hecho esta semana', 'how', { period: 'week' });
+  kind('en', 'how was last week', 'how', { last: true });
+  kind('de', 'wie viele Aufgaben habe ich diese Woche erledigt', 'how');
+  kind('es', '¿Cuándo es la peluquería?', 'when', { words: ['peluqueria'], text: 'peluquería' });
+  kind('es', '¿a qué hora es la cena con Laura?', 'when', { words: ['cena', 'laura'] });
+  kind('en', "when's my dentist appointment", 'when', { words: ['dentist'] });
+  kind('fr', "quand est-ce que j'ai dentiste", 'when', { words: ['dentiste'] });
+  kind('pt', 'a que horas tenho dentista', 'when', { words: ['dentista'] });
+  kind('it', 'quando è il parrucchiere?', 'when', { words: ['parrucchiere'] });
+  kind('de', 'wann habe ich Zahnarzt', 'when', { words: ['zahnarzt'] });
+  for (const [lang, hello, thanks, cancel] of [['es', 'Hola, Rit', 'muchas gracias', 'nada, déjalo'], ['en', 'hi', 'thanks a lot', 'never mind'], ['fr', 'salut', 'merci beaucoup', 'laisse tomber'], ['pt', 'olá', 'obrigado', 'esquece'], ['it', 'ciao', 'grazie mille', 'lascia stare'], ['de', 'hallo', 'danke schön', 'vergiss es']]) {
+    kind(lang, hello, 'chat', { what: 'hello' }); kind(lang, thanks, 'chat', { what: 'thanks' }); kind(lang, cancel, 'chat', { what: 'cancel' });
+  }
+  for (const [lang, q] of [['es', '¿Quién ganó el mundial?'], ['es', '¿Cómo fue el examen?'], ['en', 'who won the world cup'], ['fr', 'où est la gare'], ['pt', 'quem ganhou'], ['it', 'chi ha vinto'], ['de', 'wer hat gewonnen']]) kind(lang, q, 'unknown');
+
+  none('es', 'cuando llegue a casa llamar a mamá');
+  none('es', '¿Puedes apuntarme dentista mañana a las 5?');
+  none('en', 'When I get home call mom');
   none('es', 'mañana comprar pan');
   none('es', 'el jueves dentista a las 5');
   none('es', 'comprar entradas de 30 euros el viernes');
@@ -137,16 +161,66 @@ if (!PART) {
     check(`[${l}] sin traducciones vacías`, empty.slice(0, 5), []);
   }
 
-  // La traducción en pantalla, en otro proceso con la app en inglés
-  const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, RITMO_TEST_PART: 'i18n', RITMO_LANG: 'en' }, encoding: 'utf8' });
-  process.stdout.write(r.stdout); process.stderr.write(r.stderr);
-  const m = /i18n:(\d+):(\d+)/.exec(r.stdout); if (m) { passes += +m[1]; fails += +m[2]; } else fails++;
+  /* ---------- Sin conexión: el iPhone guarda todos los archivos de la app ---------- */
+  const shell = [...readFileSync(new URL('sw.js', ROOT), 'utf8').split('const SHELL')[1].split('];')[0].matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
+  const code = ['js/', 'css/'].flatMap((d) => readdirSync(new URL(d, ROOT), { recursive: true }).map((f) => `${d}${f.replaceAll('\\', '/')}`)).filter((f) => /\.(js|css)$/.test(f));
+  check('sw.js guarda todos los archivos', code.filter((f) => !shell.includes(f)), []);
+  check('sw.js no pide archivos que no existen', shell.filter((f) => !existsSync(new URL(f, ROOT))), []);
+
+  // Lo que necesita la app en otro idioma va en otro proceso
+  const inLang = (part, lang) => {
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, TZ: 'Europe/Madrid', RITMO_TEST_PART: part, RITMO_LANG: lang }, encoding: 'utf8' });
+    process.stderr.write(r.stderr);
+    const m = /fin:(\d+):(\d+)/.exec(r.stdout); process.stdout.write(r.stdout.replace(/fin:\d+:\d+\n/, ''));
+    if (m) { passes += +m[1]; fails += +m[2]; } else fails++;
+  };
+  inLang('i18n', 'en');                              // la traducción en pantalla
+  for (const l of langs) inLang('compuestas', l);    // frases hechas de varios trozos
+  for (const l of ['es', ...langs]) inLang('frases', l); // lo que entiende Rit, frase a frase
 
   console.log(fails ? `\n${fails} fallos, ${passes} bien` : `\nTodo bien: ${passes} pruebas`);
   process.exit(fails ? 1 : 0);
+} else if (PART === 'compuestas') {
+  /* ---------- Frases que se montan con trozos: no puede quedar ninguna palabra en español ---------- */
+  const l = process.env.RITMO_LANG, dict = (await imp(`js/i18n/${l}.js`)).default, I = await imp('js/core/i18n.js');
+  fakeScreen();
+  await I.initI18n();
+  const words = (x) => x.toLowerCase().match(/\p{L}{3,}/gu) || [], own = new Set(Object.values(dict).flatMap(words));
+  const spanish = new Set(Object.keys(dict).flatMap(words).filter((w) => !own.has(w))); // las que solo salen en español
+  const left = ['Mañana: 1 evento', 'Mañana: 2 tareas', 'Mañana: 1 evento y 2 tareas', 'Mañana: 2 eventos y 1 tarea · empiezas a las 11:00', '1 de 4 hechas · 3 pendientes',
+    'Lo siguiente: Zoo a las 21:00 · 1 tarea pendiente', 'Lo siguiente: Zoo a las 21:00 · 3 tareas pendientes', 'Es tarde. Mañana seguimos con la tarea que queda', 'Es tarde. Mañana seguimos con las 3 tareas',
+    'Última copia: hoy a las 20:10', 'Última copia: ayer a las 20:10', 'Hoy a las 20:10', 'Copia de hoy a las 20:10. Lo que tienes ahora en este teléfono se sustituirá.',
+    '¡Tu racha de 1 día 🔥 te espera! Solo 1 misión más', '¡Tu racha de 3 días 🔥 te espera! Haz 2 misiones más', '¡Solo te faltan 4 estrellas para Zoo!', 'Te faltan 3 misiones para encenderla hoy', 'faltan 3',
+    '1 semana guardada', '3 semanas guardadas', '3 fotos guardadas', 'Foto de después', '12,50 € apuntados', '2 por subir', 'iOS 18.6 o más nuevo', '30 min antes, a las 22:30', 'L: sin apuntar',
+    '22: día perfecto', '22: entraste', '22: no entraste', '13–17 años: 8–10 h', '65 o más: 7–8 h', '3 enero, 1 evento', '3 enero, 2 eventos', 'También se borrará su tarea.',
+    '12,50 € más que el mes anterior · +71 %', '12,50 € menos que el mes anterior (por ahora) · −7 %'].map((x) => I.t(x)).filter((x) => words(x).some((w) => spanish.has(w) && w !== 'enero'));
+  check(`[${l}] frases compuestas enteras`, left, []);
+  console.log(`fin:${passes}:${fails}`);
+} else if (PART === 'frases') {
+  /* ---------- Rit: frases dictadas y lo que tiene que entender (tests/frases/<idioma>.txt) ----------
+     Cada frase lleva debajo su resultado. Para añadir más: se escriben en el archivo, se ejecuta
+     `ESCRIBE=es node tests/run.mjs` para que apunte lo que entiende ahora y se revisan a ojo los cambios. */
+  const { understandAll } = await imp('js/services/nlp.js');
+  const lang = process.env.RITMO_LANG, now = new Date(2026, 11, 22, 0, 40), file = new URL(`frases/${lang}.txt`, import.meta.url); // martes
+  const two = (n) => String(n).padStart(2, '0'), hour = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+  const day = (d) => (d ? `${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}` : 'sin día');
+  const show = ({ kind, event: e, task: k }) => (kind === 'event'
+    ? ['EVENTO', `«${e.title}»`, e.location && `en ${e.location}`, day(e.start), e.allDay ? `todo el día${e.end - e.start > 9e7 ? ` hasta ${day(e.end)}` : ''}` : e.start && `${hour(e.start)}–${hour(e.end)}`,
+      e.alt && `¿o ${hour(e.alt)}?`, e.vague && `(${e.vague})`, e.rrule && e.rrule.replace('RRULE:FREQ=', ''), e.reminders && `avisos [${e.reminders}]`, e.needs && `falta ${e.needs}`, e.detail && `nota: ${e.detail}`]
+    : ['TAREA', `«${k.title}»`, k.repeat !== 'none' ? `${k.repeat} [${k.days}]` : day(k.date), k.time, k.moment && `(${k.moment})`, k.detail && `nota: ${k.detail}`]).filter(Boolean).join(' ');
+  const blocks = readFileSync(file, 'utf8').split('\n').filter((x) => x.trim()).reduce((l, x) => { if (x.startsWith('  ')) l[l.length - 1][1].push(x.trim()); else l.push([x.trim(), []]); return l; }, []);
+  if (process.env.ESCRIBE === lang) writeFileSync(file, `${blocks.map(([f]) => [f, ...understandAll(f, now).map((x) => `  ${show(x)}`)].join('\n')).join('\n')}\n`);
+  else {
+    const { readIntent } = await imp('js/services/intent.js');
+    for (const [f, want] of blocks) check(`[${lang}] «${f}»`, understandAll(f, now).map(show), want);
+    const { onDays } = await imp('js/core/dates.js');
+    check(`[${lang}] los días que se repite`, [onDays([1, 4]), onDays([6])], { es: ['Los lunes y jueves', 'Los sábados'], en: ['Every Monday and Thursday', 'Every Saturday'], fr: ['Tous les lundis et jeudis', 'Tous les samedis'],
+      pt: ['Todas as segundas e quintas', 'Todos os sábados'], it: ['Ogni lunedì e giovedì', 'Ogni sabato'], de: ['Jeden Montag und Donnerstag', 'Jeden Samstag'] }[lang]);
+    check(`[${lang}] ninguna se toma por una pregunta o un gasto`, blocks.map(([f]) => f).filter((f) => readIntent(f, { lang, now })), []);
+  }
+  console.log(`fin:${passes}:${fails}`);
 } else {
-  globalThis.document = { documentElement: {}, body: {}, createTreeWalker: () => ({ nextNode: () => null }) };
-  globalThis.MutationObserver = class { observe() {} };
+  fakeScreen();
   const I = await imp('js/core/i18n.js');
   await I.initI18n();
   check('[en] frase fija', I.t('Ajustes'), 'Settings');
@@ -154,5 +228,10 @@ if (!PART) {
   check('[en] Rit: agenda', I.t('Mañana: 2 cosas por hacer'), (x) => /Tomorrow/.test(x) && /2/.test(x));
   check('[en] Rit: gasto', I.t('¡Apuntado! 12,00 € en Comida'), (x) => /Food/.test(x) && !/Apuntado/.test(x));
   check('[en] Tu mes', I.t('Tu mes'), (x) => x !== 'Tu mes');
-  console.log(`i18n:${passes}:${fails}`);
+  check('[en] avisos', I.t('1 día antes · 1 hora antes'), '1 day before · 1 hour before');
+  check('[en] aviso de todo el día', I.t('1 día antes, a las 20:00'), '1 day before at 20:00');
+  check('[en] coincide', I.t('Coincide con Dentist (17:00)'), 'Clashes with Dentist (17:00)');
+  check('[en] cuándo es', I.t('Mañana, a las 11:00'), 'Tomorrow at 11:00');
+  check('[en] la semana pasada', I.t('La semana pasada: 5 de 7 tareas hechas'), 'Last week: 5 of 7 tasks done');
+  console.log(`fin:${passes}:${fails}`);
 }

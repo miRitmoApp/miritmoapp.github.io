@@ -30,7 +30,7 @@ export const lang = () => LANG;
 export const locale = () => LANGS.find((x) => x.id === LANG).locale;
 export const isSpanish = () => LANG === 'es';
 /** Entre comillas, como se escriben en cada idioma: «…», “…”, „…“ */
-export const quote = (s) => ({ en: `“${s}”`, de: `„${s}“`, fr: `« ${s} »` }[LANG] || `«${s}»`);
+export const quote = (s) => ({ en: `“${s}”`, de: `„${s}“`, fr: `«\u00a0${s}\u00a0»` }[LANG] || `«${s}»`);
 
 /** Guarda el idioma y recarga la app para que todo salga en el idioma nuevo. */
 export function setLang(id) {
@@ -89,7 +89,7 @@ function translate(s, depth) {
   m = /^(.+?) ([\p{Extended_Pictographic}\uFE0F\u200D]+)$/su.exec(s);
   if (m) { const a = translate(m[1], depth + 1); if (a != null) return `${a} ${m[2]}`; }
   m = /^(.+?)([.:…!?]+)$/s.exec(s);
-  if (m && !/\{/.test(m[1])) { const a = exact.get(m[1]); if (a != null) return a + m[2]; }
+  if (m && !/\{/.test(m[1])) { const a = exact.get(m[1]); if (a != null) return `${a}${LANG === 'fr' && /^[:!?]/.test(m[2]) ? '\u00a0' : ''}${m[2]}`; }
   return null;
 }
 
@@ -114,12 +114,18 @@ const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 const done = new WeakMap(); // nodo de texto → lo último que escribimos en él
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'svg', 'path']);
 
+// Lo que no se separa al cambiar de línea: «17:00 – 18:00», «12 €» y, en francés, el espacio de «?», «!», «:» y las comillas
+function tidy(s) {
+  const r = s.replace(/(\d) – (?=\d+:\d)/g, '$1\u00a0–\u00a0').replace(/(\d) (?=€)/g, '$1\u00a0');
+  return LANG === 'fr' ? r.replace(/ (?=[?!:;»])/g, '\u00a0').replace(/« /g, '«\u00a0') : r;
+}
+
 function doText(n) {
   const v = n.data;
   if (done.get(n) === v) return;
   const p = n.parentNode;
   if (!p || SKIP.has(p.nodeName) || (p.closest && p.closest('[data-no-i18n]'))) return;
-  const tr = t(v);
+  const tr = tidy(t(v));
   if (tr !== v) n.data = tr;
   done.set(n, n.data);
 }

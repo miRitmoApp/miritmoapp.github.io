@@ -4,6 +4,7 @@ import { uid } from '../core/dom.js';
 import { key } from '../core/dates.js';
 import * as G from '../services/google.js';
 import { isPayTitle } from './pay.js';
+import { same as sameReminders } from './reminders.js';
 
 const CACHE = 'ritmo:gcache';
 const CACHE_AT = 'ritmo:gcacheAt';  // cuándo se descargó cada mes (para «actualizado hace…» sin conexión)
@@ -100,15 +101,18 @@ export function on(day) {
 
 export function hasMonth(y, m) { return !!cache[mkey(y, m)]; }
 
+/** Avisos por correo que ya tuviera el evento (o tu calendario): se conservan al cambiar los demás. */
+const emailsFor = (ev) => (ev && ev.rem && !ev.rem.auto ? ev.rem.email : (G.defaultReminders() || {}).email) || [];
+
 export async function create(ev, { toGoogle = googleOn() } = {}) {
   // Sin conexión: se guarda y se sube a Google en cuanto vuelva internet
   if (toGoogle && !navigator.onLine) {
-    const q = { id: `q-${uid()}`, title: ev.title, start: ev.start, end: ev.end, allDay: !!ev.allDay, location: ev.location || '', note: ev.note || '', rrule: ev.rrule || null, reminderMinutes: ev.reminderMinutes, source: 'pending' };
+    const q = { id: `q-${uid()}`, title: ev.title, start: ev.start, end: ev.end, allDay: !!ev.allDay, location: ev.location || '', note: ev.note || '', rrule: ev.rrule || null, reminders: ev.reminders || null, emailReminders: ev.reminders ? emailsFor(null) : null, reminderMinutes: ev.reminderMinutes, source: 'pending' };
     queue.push(q); saveQueue(); emit();
     return q;
   }
   if (toGoogle) {
-    const created = await G.createEvent(ev, { interactive: true });
+    const created = await G.createEvent(ev.reminders ? { ...ev, emailReminders: emailsFor(null) } : ev, { interactive: true });
     const k = mkey(created.start.getFullYear(), created.start.getMonth());
     (cache[k] || (cache[k] = [])).push(created);
     saveCache(); emit();
@@ -128,7 +132,7 @@ export async function edit(ev, data) {
   }
   if (ev.source === 'google' && !navigator.onLine) throw new Error('Sin conexión. Los eventos de Google se cambian con internet');
   if (ev.source === 'google') {
-    const upd = await G.updateEvent(ev.id, data, { interactive: true });
+    const upd = await G.updateEvent(ev.id, data.reminders ? { ...data, emailReminders: emailsFor(ev) } : data, { interactive: true });
     for (const list of Object.values(cache)) { const i = list.findIndex((x) => x.id === ev.id); if (i >= 0) list.splice(i, 1); }
     const k = mkey(upd.start.getFullYear(), upd.start.getMonth());
     (cache[k] || (cache[k] = [])).push(upd); saveCache(); emit();
@@ -154,6 +158,17 @@ export async function remove(ev) {
   if (idx < 0) return () => {}; // ya no existe: no se borra otro por error
   update((s) => s.events.splice(idx, 1));
   return () => update((s) => s.events.splice(idx, 0, snap));
+}
+
+/** Evento que se repite: pone los mismos avisos en todos sus días. */
+export async function setSeriesReminders(ev, reminders) {
+  if (!navigator.onLine) throw new Error('Sin conexión. Los eventos de Google se cambian con internet');
+  const data = { reminders, emailReminders: emailsFor(ev) };
+  await G.setReminders(ev.seriesId, data, { interactive: true });
+  await reloadAround(ev.start);
+  // Un día que se cambió aparte no hereda los de la serie: se le ponen también
+  const day = (cache[mkey(ev.start.getFullYear(), ev.start.getMonth())] || []).find((x) => x.id === ev.id);
+  if (day && day.rem && (day.rem.auto || !sameReminders(day.rem.list, reminders))) { await G.setReminders(ev.id, data, { interactive: true }); await reloadAround(ev.start); }
 }
 
 /** Borra un evento que se repite: 'one' solo ese día, 'following' ese y los siguientes, 'all' todos. */

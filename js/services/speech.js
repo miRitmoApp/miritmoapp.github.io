@@ -7,6 +7,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const speechSupported = () => !!SR;
 
 const SILENCE_MS = 1800;   // tras hablar, si te callas este rato, termina solo
+const THINK_MS = 3400;     // si la frase se ha quedado a medias, se espera más: estás pensando cómo seguir
 const WAIT_MS = 8000;      // si no dices nada en este rato, se para
 const MAX_MS = 30000;      // tope de seguridad
 const END_GRACE_MS = 900;  // si iOS no confirma que ha parado en este rato, se da por terminada
@@ -44,7 +45,8 @@ export function joinChunks(chunks) {
   return out.trim();
 }
 
-export function listen({ onText, onEnd, onError }) {
+/** halfway(texto): dice si la frase está a medias; mientras lo esté, se espera más antes de darla por terminada. */
+export function listen({ onText, onEnd, onError, halfway = () => false }) {
   // Si quedó una escucha anterior abierta (iOS a veces no la cierra), se corta antes de empezar otra.
   if (active) active.abort();
 
@@ -85,7 +87,7 @@ export function listen({ onText, onEnd, onError }) {
       if (!t) return;
       heard = true; text = t;
       onText && onText(text);
-      armSilence(SILENCE_MS);
+      armSilence(halfway(text) ? THINK_MS : SILENCE_MS);
     };
     rec.onerror = (e) => {
       if (e.error === 'aborted' || (e.error === 'no-speech' && heard)) return;
