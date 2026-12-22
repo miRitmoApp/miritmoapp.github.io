@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const ROOT = new URL('../', import.meta.url);
 const PART = process.env.RITMO_TEST_PART;
@@ -127,6 +128,24 @@ if (!PART) {
   const { byWords } = await imp('js/domain/merchants.js');
   const neutral = readFileSync(new URL('neutros.txt', import.meta.url), 'utf8').split('\n').filter((l) => !l.startsWith('#')).join(',').split(',').map((x) => x.trim()).filter(Boolean);
   check('ciudades y apellidos no despistan', neutral.filter((n) => byWords(n)), []);
+  // La lista de comercios: sitios cuyo nombre no dice qué son (tests/lugares.txt). Sin ella no se adivina; con ella, cada uno a lo suyo
+  const L = await imp('js/domain/places.js'), B = await imp('tools/lugares.mjs');
+  const expected = (file) => readFileSync(new URL(file, import.meta.url), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).flatMap((l) => { const [c, names] = l.split(/:(.*)/); return names.split('|').map((n) => [n.trim(), c]); });
+  check('sin la lista no se inventa nada', P.guessCategory('El Xampanyet'), 'otros');
+  L.openPlaces(new Uint8Array(readFileSync(new URL(L.PLACES_FILE, ROOT))));
+  for (const [m, c] of expected('lugares.txt')) check(`lista: «${m}»`, P.guessCategory(m), c);
+  check('con la lista, lo que ya se sabía sigue igual', expected('comercios.txt').filter(([m, c]) => c !== 'otros' && P.guessCategory(m) !== c), []);
+  // La lista se fabrica y se lee igual (tools/lugares.mjs → js/domain/places.js), con comercios inventados
+  const shops = [['Restaurante Brulana', 'food_and_drink>restaurant', 'Tomares'], ['Trulo & Gomila', 'food_and_drink>restaurant', 'Vigo'], ['Trikitraka', 'shopping>fashion_and_apparel_store', 'Vigo'], ['Trikitraka', 'shopping>fashion_and_apparel_store', 'Tomares'], ['Trikitraka', 'food_and_drink>restaurant', 'Reus'], ...['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((x) => [`Zumbalú ${x}`, 'shopping>fashion_and_apparel_store', 'Tomares'])];
+  L.openPlaces(B.build(await B.read(shops.map((s) => s.join('\t')))).bytes);
+  check('lista: el nombre sin «Restaurante», sin la ciudad, todo junto o con «y»', ['Brulana', 'BRULANA TOMARES S.L.', 'La Brulana', 'TRULOGOMILA', 'Trulo y Gomila'].map(L.byPlace), ['comida', 'comida', 'comida', 'comida', 'comida']);
+  check('lista: otra tienda de la misma casa', L.byPlace('Zumbalú Eixample'), 'compras');
+  check('lista: si unos son bar y otros tienda, no se elige', L.byPlace('Trikitraka'), null);
+  check('lista: la ciudad sola no es un sitio', L.byPlace('Tomares'), null);
+  const many = (start) => [...Array(3000)].map((_, i) => start + [...String(i)].map((d) => 'bcdfghjlmn'[d]).join('a'));
+  L.openPlaces(B.build(await B.read(many('zuk').map((n) => `${n}\tfood_and_drink>restaurant\t`))).bytes);
+  check('lista: están todos los que se guardan y ninguno más', [many('zuk').filter((n) => L.byPlace(n) !== 'comida').length, many('xok').filter((n) => L.byPlace(n)).length], [0, 0]);
+  L.openPlaces(B.pack([]));
   // Aprender: cambias Kaymo a Comida y los pagos de allí que estaban en Otros se corrigen
   S.update((s) => { s.expenses = [{ id: 'a', amount: 30, categoryId: 'otros', note: 'KAYMO S.L.', date: '2026-12-20', createdAt: '', source: 'applepay' }, { id: 'b', amount: 5, categoryId: 'otros', note: 'Otro sitio', date: '2026-12-20', createdAt: '', source: 'applepay' }]; });
   check('aprende el comercio y corrige los pagos de allí', P.learnMerchant('Kaymo', 'comida'), 1);
@@ -178,6 +197,15 @@ if (!PART) {
   const code = ['js/', 'css/'].flatMap((d) => readdirSync(new URL(d, ROOT), { recursive: true }).map((f) => `${d}${f.replaceAll('\\', '/')}`)).filter((f) => /\.(js|css)$/.test(f));
   check('sw.js guarda todos los archivos', code.filter((f) => !shell.includes(f)), []);
   check('sw.js no pide archivos que no existen', shell.filter((f) => !existsSync(new URL(f, ROOT))), []);
+  // sw.js en marcha, con un navegador de mentira: qué archivos sirve él y qué copias borra al actualizar
+  const on = {}, kept = new Set(['ritmo-1.0.0', L.PLACES_CACHE]);
+  runInNewContext(readFileSync(new URL('sw.js', ROOT), 'utf8'), { URL, location: { origin: 'https://ritmo.app' }, self: { addEventListener: (type, f) => { on[type] = f; }, clients: { claim() {} } }, fetch: async () => ({ ok: false }),
+    caches: { keys: async () => [...kept], delete: async (k) => kept.delete(k), open: async () => ({ match: async () => 'copia' }) } });
+  const serves = (f) => { let yes = false; on.fetch({ request: { method: 'GET', url: `https://ritmo.app/${f}` }, respondWith() { yes = true; } }); return yes; };
+  check('sin conexión, sw.js sirve todos los archivos de la app', shell.filter((f) => !serves(f)), []);
+  check('sw.js no toca la lista de comercios ni la web de presentación', [L.PLACES_FILE, 'conoce/index.html', 'plans/plan.json'].filter(serves), []);
+  await new Promise((done) => on.activate({ waitUntil: (p) => p.then(done) }));
+  check('al actualizar, se borra la versión vieja y se queda la lista de comercios', [...kept], [L.PLACES_CACHE]);
 
   /* ---------- Correos ya escritos: en Gmail y en la app que haya ---------- */
   const { mailLinks } = await imp('js/ui/mail.js');

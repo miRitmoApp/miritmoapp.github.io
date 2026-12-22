@@ -24,12 +24,16 @@ function spellings(merchant) {
   return name.includes('&') ? [name, name.replace(/&/g, ' ').trim()] : [name];
 }
 
-/** La categoría que dicen las palabras del nombre: { cat, force }, o null si no hay ninguna pista. */
+/** El nombre en palabras sueltas y sin «S.L.U.», «C.B.»…: así se busca en la lista de lugares (domain/places.js). */
+export const plainWords = (merchant) => { const all = spellings(merchant); return all[all.length - 1].replace(LEGAL, '$1'); };
+const LEGAL = /^(.*?[a-z]{2}.*?)(?: (?:u|s ?[lac](?: ?[upl])?|c ?b|s ?l ?n ?e|s ?coop(?: (?:and|mad|v|c))?))+$/;
+
+/** La categoría que dicen las palabras del nombre: { cat, force, word }, o null si no hay ninguna pista. */
 export function byWords(merchant) {
   let best = null;
   for (const name of spellings(merchant)) for (const { force, cat, re } of load()) {
     const m = re.exec(name);
-    if (m && (!best || force > best.force || (force === best.force && m.index < best.at))) best = { cat, force, at: m.index };
+    if (m && (!best || force > best.force || (force === best.force && m.index < best.at))) best = { cat, force, at: m.index, word: m[0].trim() };
   }
-  return best && { cat: best.cat, force: best.force };
+  return best && { cat: best.cat, force: best.force, word: best.word };
 }

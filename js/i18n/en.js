@@ -1172,7 +1172,7 @@ export default {
   "Ayuda con Ritmo": "Help with Ritmo",
   "Ayuda por correo": "Help by email",
   "Cada pago, en su categoría": "Every payment in its category",
-  "Tus pagos con Apple Pay reconocen muchos más sitios: panaderías, tiendas, farmacias, transporte… Los que se quedaron en «Otros» se corrigen solos.": "Your Apple Pay payments recognise many more places: bakeries, shops, pharmacies, transport… The ones left in “Other” are fixed automatically.",
+  "Ritmo reconoce por su nombre la mayoría de bares, tiendas y farmacias de España, y lo mira en tu teléfono: no envía nada. Los pagos que se quedaron en «Otros» se corrigen solos.": "Ritmo recognises most bars, shops and pharmacies in Spain by name, and checks right on your phone: nothing is sent. Payments left in “Other” are fixed automatically.",
   "Ritmo tiene su propio correo": "Ritmo has its own email",
   "Si algo falla, escríbenos desde Ajustes › Ayuda › Información del teléfono. El correo se abre con los datos que hacen falta para arreglarlo.": "If something goes wrong, write to us from Settings › Help › Phone information. The email opens with the details needed to fix it.",
   "Apuntar noche": "Log night",

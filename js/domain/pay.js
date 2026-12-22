@@ -7,6 +7,7 @@ import { uid } from '../core/dom.js';
 import { key, addDays } from '../core/dates.js';
 import * as G from '../services/google.js';
 import { merchantKey, byWords } from './merchants.js';
+import { byPlace, loadPlaces, placesReady } from './places.js';
 
 export { merchantKey };
 
@@ -35,12 +36,13 @@ export function parsePay(title) {
 
 /**
  * Categoría según el comercio. Primero lo que Ritmo ha aprendido de ti (si un día cambiaste «Bolera Ocio Center» a Ocio,
- * los siguientes pagos allí ya van a Ocio); si no, por lo que dice su nombre (domain/merchants.js). Apple Pay solo le pasa
- * a Atajos el importe y el nombre del comercio: ni la ubicación ni la categoría de Wallet.
+ * los siguientes pagos allí ya van a Ocio); si no, por lo que dice su nombre: «Bar Tomás» (domain/merchants.js); si no dice
+ * nada claro, por la lista de comercios: «La Lola» es un bar (domain/places.js); y si tampoco está, por una pista floja: «Casa Pepe».
+ * Apple Pay solo le pasa a Atajos el importe y el nombre del comercio: ni la ubicación ni la categoría de Wallet.
  */
 export function guessCategory(merchant) {
-  const cats = get().categories.map((c) => c.id), or = (id) => (cats.includes(id) ? id : null);
-  return or(learned(merchant)) || or((byWords(merchant) || {}).cat) || or('otros') || cats[0];
+  const cats = get().categories.map((c) => c.id), or = (id) => (cats.includes(id) ? id : null), words = byWords(merchant) || {};
+  return or(learned(merchant)) || (words.force >= 2 && or(words.cat)) || or(byPlace(merchant)) || or(words.cat) || or('otros') || cats[0];
 }
 
 /** Lo que has enseñado tú. «Boldú» vale también para «Boldú Gran Via», pero «Bar» no vale para todos los bares. */
@@ -89,6 +91,7 @@ export async function syncPayments() {
     const now = new Date();
     const found = (await G.listEvents(addDays(now, -45), addDays(now, 2), { q: PAY_TAG })).filter((e) => isPayTitle(e.title));
     if (!found.length) return [];
+    await Promise.race([loadPlaces(), new Promise((ok) => setTimeout(ok, 4000))]); // la lista de comercios dice qué es cada uno; si tarda, no se espera
     const seen = new Set(get().settings.payImported || []);
     const added = [], toDelete = [];
     for (const e of found) {
@@ -105,6 +108,7 @@ export async function syncPayments() {
       s.settings.payImported = [...seen].slice(-300);
       s.settings.payLastSync = Date.now();
       if (added.length) s.settings.payLastAdded = Date.now();
+      if (!placesReady()) s.settings.recatAt = null; // apuntados sin la lista: se vuelven a mirar cuando llegue (main.js)
     }, { silent: !added.length });
     // El evento auxiliar ya no hace falta: se quita del calendario (solo los «Pago Ritmo»)
     for (const id of toDelete) { try { await G.deleteEvent(id); } catch (e) { /* se reintentará la próxima vez */ } }

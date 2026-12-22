@@ -1,0 +1,23 @@
+Lista de comercios de Ritmo
+===========================
+
+lugares-es-1.bin sirve para una sola cosa: saber si un pago ha sido en un bar, en una tienda o en una farmacia
+cuando el nombre no lo dice («La Lola»). El teléfono la descarga una vez y la consulta sin conexión; el nombre del
+comercio nunca sale del teléfono (js/domain/places.js).
+
+Qué contiene
+  No hay nombres, direcciones, teléfonos ni ningún otro dato de los comercios: solo huellas (números de 32 bits que
+  se calculan a partir del nombre) agrupadas en siete categorías.
+
+Cómo se fabrica
+  python tools/lugares.py ES 2026-12-16.0 tabla.tsv
+  node --max-old-space-size=12000 tools/lugares.mjs tabla.tsv data/lugares-es-1.bin
+
+De dónde sale
+  Overture Maps Foundation, overturemaps.org. Tema «places», edición 2026-12-16.0, solo España.
+  Contiene datos de estas fuentes, cambiados como se explica arriba (https://docs.overturemaps.org/attribution/):
+  - Meta, Microsoft y otras: licencia CDLA-Permissive-2.0, https://cdla.dev/permissive-2-0/
+  - Foursquare: Copyright 2024 Foursquare Labs, Inc. All rights reserved. Licencia Apache 2.0 (copia en
+    data/Apache-2.0.txt). Aviso: https://opensource.foursquare.com/places-notice-txt/
+  - AllThePlaces: CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/
+  Los datos se ofrecen tal cual, sin garantía.

@@ -1,0 +1,8 @@
+# Sitios cuyo nombre no dice qué son: los reconoce la lista de comercios (data/lugares-es-1.bin, js/domain/places.js).
+# Igual que comercios.txt: categoría: nombre | nombre | …  Si cambias la lista, pasa las pruebas antes de publicarla.
+
+comida: El Xampanyet | La Cova Fumada | Sobrino de Botín | STREETXO | Els 4 Gats | Boadas | La Flauta | LA FLAUTA ARIBAU | El Glop Gràcia | Teresa Carles | Three Marks | SLOWMOV S.L. | La Musa | El Brillante | La Ardosa | Lamucca | Baluard | Hofmann | Quimet & Quimet | QUIMET I QUIMET | La Esquinica | LAESQUINICA | SumUp *El Xampanyet
+compras: Ulanka | Krack | Kling | Nice Things | BROWNIE | Bimani | Laagam | Sita Murt | Lola Casademunt | Pompeii
+salud: Oh My Cut
+ocio: Joy Eslava | Moog
+otros: Barcelona | Madrid | Valencia | Sevilla | Zaragoza | Málaga | Murcia | Palma | Bilbao | Alicante | Córdoba | Valladolid | Vigo | Gijón | A Coruña | Badalona | Terrassa | Sabadell | Mataró | Girona | Lleida | Tarragona | Reus | García | Martínez | Juan García | Qwzx Trebol | S.L.
