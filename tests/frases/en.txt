@@ -134,7 +134,7 @@ dentist on Thursday at 5pm, remind me
 dentist on Thursday at 5pm, notify me two hours in advance
   EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [120]
 dentist on Thursday at 5pm, give me a two hour warning
-  EVENTO «Dentist, give me a two hour warning» jue 24/12 17:00–18:00
+  EVENTO «Dentist» jue 24/12 17:00–18:00 nota: Give me a two hour warning.
 dentist on Thursday at 5pm, set an alert one hour before
   EVENTO «Dentist» jue 24/12 17:00–18:00 avisos [60]
 dentist on Thursday at 5pm, I want to be reminded a day before
@@ -218,3 +218,21 @@ meeting from 10 to 12 tomorrow
   EVENTO «Meeting» mié 23/12 10:00–12:00
 sleep eight hours
   TAREA «Sleep eight hours» sin día
+tomorrow dentist at 5 and buy bread
+  EVENTO «Dentist» mié 23/12 17:00–18:00
+  TAREA «Buy bread» mié 23/12
+on Friday dinner with Laura at 8pm and buy bread
+  EVENTO «Dinner with Laura» vie 25/12 20:00–21:00
+  TAREA «Buy bread» vie 25/12
+tomorrow dentist at 5 and take the papers
+  EVENTO «Dentist» mié 23/12 17:00–18:00 nota: Take the papers.
+tomorrow dentist at 5 and I have to take the papers
+  EVENTO «Dentist» mié 23/12 17:00–18:00 nota: Take the papers.
+training tomorrow at 6pm and arrive 10 minutes before
+  EVENTO «Training» mié 23/12 18:00–19:00 nota: Arrive 10 minutes before.
+dinner at Laura's on Saturday at 9pm and bring the dessert
+  EVENTO «Dinner» en Laura's sáb 26/12 21:00–22:00 nota: Bring the dessert.
+meeting with Ana and work experience tomorrow at 10am
+  EVENTO «Meeting with Ana and work experience» mié 23/12 10:00–11:00
+I'm meeting Marta tomorrow at 10, remind me an hour before
+  EVENTO «Meet Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]

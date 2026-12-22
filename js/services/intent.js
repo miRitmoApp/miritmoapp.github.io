@@ -30,7 +30,7 @@ const VOCAB = {
     spent: "how much\\b.*spen[dt]|(?:my )?(?:spending|expenses) (?:this|today|for)|what (?:did i|have i) spen[dt]",
     agenda: "what(?:'s| is| s)? (?:on|left|pending|planned|next|due)|what (?:do i have|have i got|am i doing|is there)|whats (?:on|left)|do i have anything|anything (?:on|planned)|how many (?:events|things|tasks|appointments) (?:do i have|have i got|are (?:there|left))",
     agendaNoun: "(?:my )?(?:agenda|schedule|calendar)|(?:my )?pending(?: tasks)?",
-    how: "how (?:am i doing|is my|was my|did my|has my|did i do|(?:was|did|is) (?:last|this|the) (?:week|month))|how many tasks (?:did i|have i (?:done|completed|finished))", howNoun: "(?:give me |show me )?(?:a |the |my )?(?:summary|recap|stats|statistics)",
+    how: "how'?s (?:my|this|the) (?:week|month)|how (?:am i doing|is my|was my|did my|has my|did i do|(?:was|did|is) (?:last|this|the) (?:week|month))|how many tasks (?:did i|have i (?:done|completed|finished))", howNoun: "(?:give me |show me )?(?:a |the |my )?(?:summary|recap|stats|statistics)",
     when: "when(?: is|'?s| are| do i have| am i)|(?:what|which) (?:day|time) (?:is|'?s|are|do i have|does)",
     ask: "what|who|where|why|how|which", askMark: "when|is|are|do|does|did|will",
     hello: "hi|hello|hey|good (?:morning|afternoon|evening)|how are you", thanks: "thanks(?: a lot)?|thank you(?: very much| so much)?|perfect|great(?: thanks)?", help: "help|what can you do|what do you do|how do you work", cancel: "nothing|never ?mind|forget (?:it|about it)|cancel(?: that| it)?|no|nope|leave it|that's all",
@@ -40,7 +40,7 @@ const VOCAB = {
     spent: "combien\\b.*depense|(?:mes )?depenses (?:de|du|ce|cette|d'aujourd'hui)",
     agenda: "qu'?est-ce que j'ai|qu'?est ce que j'ai|qu'?ai-je|j'ai quoi|qu'?est-ce qu'il (?:me reste|y a)|qu'?est-ce qui (?:reste|m'attend)|que me reste|ce qu'il me reste|j'ai quelque chose|combien (?:d'evenements|de choses|de rendez-vous|de taches) (?:j'ai(?! fait)|ai-je(?! fait)|il me reste|me reste)",
     agendaNoun: "(?:mon )?(?:agenda|planning)|(?:mes )?taches en attente",
-    how: "comment (?:je m'en sors|ca se passe|s'est passee?|ca va (?:ma|mon|cette|ce)|va ma|va mon|etait ma|etait mon)|combien de taches (?:j'ai (?:fait|faites)|ai-je (?:fait|faites))", howNoun: "(?:fais(?:-moi)? |donne-moi )?(?:un |le |les |mes )?(?:resume|bilan|statistiques)",
+    how: "(?:j'en suis ou|ou (?:en suis-je|j'en suis|est-ce que j'en suis))|comment (?:je m'en sors|j'avance|ca avance|ca se passe|s'est passee?|etait la|etait le|ca va (?:ma|mon|cette|ce)|va ma|va mon|etait ma|etait mon)|combien de taches (?:j'ai (?:fait|faites)|ai-je (?:fait|faites))", howNoun: "(?:fais(?:-moi)? |donne-moi )?(?:un |le |les |mes )?(?:resume|bilan|statistiques)",
     when: "(?:c'est )?quand (?:est-ce que j'ai|est|sont|ai-je|j'ai|a lieu)|(?:a )?quelle heure (?:est-ce que j'ai|est|j'ai|ai-je|commence)|quel jour (?:est|j'ai|ai-je)|c'est quand",
     ask: "qui|où|comment|pourquoi|combien|quel|quelle|quels|quelles|qu'est-ce que|qu'est-ce qui|est-ce que", askMark: "quand|que|tu",
     hello: "salut|bonjour|bonsoir|coucou|(?:salut )?ca va", thanks: "merci(?: beaucoup| bien)?|parfait|super(?: merci)?", help: "aide(?:-moi)?|que (?:sais|peux)-tu faire|qu'est-ce que tu (?:sais|peux) faire|tu (?:sais|peux) faire quoi|comment tu marches", cancel: "rien(?: du tout)?|laisse(?: tomber)?|oublie(?: ca)?|annule(?:r)?|non|c'est tout|tant pis",
@@ -60,7 +60,7 @@ const VOCAB = {
     spent: "quanto\\b.*(?:speso|spendo)|(?:le mie )?spese (?:del|di|della|questo|questa|di oggi|oggi)",
     agenda: "(?:che cosa|cosa|che) (?:ho|c'e|mi resta|mi manca|devo fare)|ho qualcosa|quant[ie] (?:eventi|impegni|cose|attivita) (?:ho(?! (?:fatto|completato|finito))|ci sono|mi restano)",
     agendaNoun: "(?:la mia )?agenda|(?:i miei )?impegni|(?:le )?attivita in sospeso|in sospeso",
-    how: "come (?:sto andando|vado|e andata|e andato|va la mia|va il mio)|com'e andat[ao]|quante (?:attivita|cose) ho (?:fatto|completato|finito)", howNoun: "(?:fammi |dammi |mostrami )?(?:un |il |le |le mie )?(?:riepilogo|resoconto|riassunto|statistiche)",
+    how: "come (?:sto andando|sta andando|vado|e andata|e andato|va la mia|va il mio)|com'e andat[ao]|quante (?:attivita|cose) ho (?:fatto|completato|finito)", howNoun: "(?:fammi |dammi |mostrami )?(?:un |il |le |le mie )?(?:riepilogo|resoconto|riassunto|statistiche)",
     when: "quando (?:e|c'e|ho|abbiamo|sono|sara|comincia|inizia)|quand'e|a che ora (?:e|c'e|ho|abbiamo|comincia|inizia)|che giorno (?:e|c'e|ho|abbiamo)",
     ask: "chi|dove|perché|quanto|quanta|quanti|quante|quale|quali|che cosa|cosa", askMark: "quando|come|che",
     hello: "ciao|buongiorno|buonasera|salve|(?:ciao )?come (?:stai|va)", thanks: "(?:molte )?grazie(?: mille)?|perfetto|ottimo", help: "aiuto|(?:che |che cosa |cosa )?(?:sai|puoi) fare|come funzioni", cancel: "niente|lascia (?:perdere|stare)|annulla|dimentica(?:lo)?|no|non importa|fa niente|e tutto",
@@ -147,7 +147,7 @@ function isQuestion(raw, lang) {
 }
 
 /** De qué se puede preguntar con «¿cómo voy…?», además del día o la semana. */
-const HOW_ABOUT = 'tareas|cosas|todo|pasada|ultima|hechas?|con|yo|ir|tasks|things|doing|going|go|gone|last|been|did|do|done|completed|taches|derniere|passee|faites|tarefas|passada|feitas|correr|attivita|scorsa|andando|andata|fatto|aufgaben|letzte|letzten|letzter|vergangene|gelaufen|erledigt|gemacht|geschafft|so';
+const HOW_ABOUT = 'a|o|as|os|es|s|tareas|cosas|todo|pasada|ultima|hechas?|con|yo|ir|tasks|things|doing|going|go|gone|last|been|did|do|done|completed|taches|derniere|passee|faites|tarefas|passada|feitas|correr|attivita|scorsa|andando|andata|fatto|aufgaben|letzte|letzten|letzter|vergangene|gelaufen|erledigt|gemacht|geschafft|so';
 
 /** Qué categoría encaja con la frase. `strict`: si nada encaja, null (si no, 'otros'). */
 export function guessCategory(text, categories, { strict = false } = {}) {

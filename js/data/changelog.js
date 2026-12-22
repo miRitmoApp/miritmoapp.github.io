@@ -2,8 +2,11 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
-    version: '2.8.0', date: '2026-12-22', title: 'Ayuda por correo',
+    version: '2.8.0', date: '2026-12-22', title: 'Tú eliges cuándo te avisa',
     items: [
+      { emoji: '🔔', title: 'Avisos a tu medida', text: 'En cada evento, elige uno o dos avisos y cuándo llegan: un día antes, una hora antes, al empezar… Y en Ajustes, los que quieres siempre. Los manda Google Calendar.' },
+      { emoji: '🎙️', title: 'Rit te entiende mejor', text: 'Háblale como a un amigo: «mañana a las 10 he quedado con Marta, avísame una hora antes». Entiende varias cosas de una vez, pregunta lo que falte y se corrige con un toque.' },
+      { emoji: '📊', title: 'El resumen de tu semana', text: 'Toca «Resumen» en «Tu semana» y verás tus tareas, eventos, gastos, sueño y rutinas. El domingo por la noche te espera en Inicio.' },
       { emoji: '✉️', title: 'Ritmo tiene su propio correo', text: 'Si algo falla, escríbenos desde Ajustes › Ayuda › Información del teléfono. El correo se abre con los datos que hacen falta para arreglarlo.' },
     ],
   },

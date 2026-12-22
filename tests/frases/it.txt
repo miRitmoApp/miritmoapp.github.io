@@ -168,3 +168,17 @@ domani dentista ore 17
   EVENTO «Dentista» mié 23/12 17:00–18:00
 riunione dalle 10 alle 12 domani
   EVENTO «Riunione» mié 23/12 10:00–12:00
+domani dentista alle 17 e comprare il pane
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  TAREA «Comprare il pane» mié 23/12
+venerdì cena con Laura alle 20 e comprare il pane
+  EVENTO «Cena con Laura» vie 25/12 20:00–21:00
+  TAREA «Comprare il pane» vie 25/12
+domani medico alle 17 e portare i documenti
+  EVENTO «Medico» mié 23/12 17:00–18:00 nota: Portare i documenti.
+domani medico alle 17 e devo portare i documenti
+  EVENTO «Medico» mié 23/12 17:00–18:00 nota: Portare i documenti.
+allenamento domani alle 18 e arrivare 10 minuti prima
+  EVENTO «Allenamento» mié 23/12 18:00–19:00 nota: Arrivare 10 minuti prima.
+domani alle 10 mi vedo con Marta, avvisami un'ora prima
+  EVENTO «Incontrare Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]

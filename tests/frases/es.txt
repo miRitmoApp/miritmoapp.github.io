@@ -932,3 +932,62 @@ por la tarde mañana examen de mates, avísame una hora antes
   EVENTO «Examen de mates» mié 23/12 17:00–18:00 (tarde) avisos [60]
 a las 5 el jueves llamar al dentista, avísame una hora antes
   EVENTO «Llamar al dentista» jue 24/12 17:00–17:30 avisos [60]
+mañana dentista a las 5 y comprar pan
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  TAREA «Comprar pan» mié 23/12
+mañana dentista a las 5, el viernes cena con Laura a las 9 y comprar pan
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  EVENTO «Cena con Laura» vie 25/12 21:00–22:00
+  TAREA «Comprar pan» vie 25/12
+mañana dentista a las 5, comprar pan y llamar a la abuela
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  TAREA «Comprar pan» mié 23/12
+  TAREA «Llamar a la abuela» mié 23/12
+mañana dentista a las 5 y comprar pan y leche
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  TAREA «Comprar pan y leche» mié 23/12
+el viernes cumple de Ana y comprar el regalo
+  EVENTO «Cumple de Ana» vie 25/12 todo el día YEARLY
+  TAREA «Comprar el regalo» vie 25/12
+mañana excursión y llamar a Ana a las 7
+  EVENTO «Excursión» mié 23/12 todo el día
+  EVENTO «Llamar a Ana» mié 23/12 19:00–20:00
+mañana reunión a las 10 y hacer el acta
+  EVENTO «Reunión» mié 23/12 10:00–11:00
+  TAREA «Hacer el acta» mié 23/12
+hoy entreno a las 7 y tengo que estudiar historia
+  EVENTO «Entrenar» mar 22/12 19:00–20:00
+  TAREA «Estudiar historia» mar 22/12
+mañana tengo dentista a las 5 y luego tengo que comprar el regalo de Nerea
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  TAREA «Comprar el regalo de Nerea» mié 23/12
+mañana a las 5 comprar pan y llamar a la abuela
+  EVENTO «Comprar pan y llamar a la abuela» mié 23/12 17:00–18:00
+quedar con Ana a las 5 y estudiar juntos
+  EVENTO «Quedar con Ana y estudiar juntos» mar 22/12 17:00–18:00
+mañana médico a las 5 y llevar los papeles
+  EVENTO «Médico» mié 23/12 17:00–18:00 nota: Llevar los papeles.
+mañana médico a las 5, llevar los papeles
+  EVENTO «Médico» mié 23/12 17:00–18:00 nota: Llevar los papeles.
+mañana médico a las 5 y tengo que llevar los papeles
+  EVENTO «Médico» mié 23/12 17:00–18:00 nota: Llevar los papeles.
+mañana médico a las 5 y hay que ir en ayunas
+  EVENTO «Médico» mié 23/12 17:00–18:00 nota: Ir en ayunas.
+mañana excursión y llevar bocadillo
+  EVENTO «Excursión» mié 23/12 todo el día nota: Llevar bocadillo.
+cena en casa de Laura el sábado a las 9 y llevar el postre
+  EVENTO «Cena» en Casa de Laura sáb 26/12 21:00–22:00 nota: Llevar el postre.
+el lunes a las 10 reunión con Juan y Pedro y llevar el informe
+  EVENTO «Reunión con Juan y Pedro» lun 28/12 10:00–11:00 nota: Llevar el informe.
+cena con Ana y Javier en el Goiko el sábado a las 9
+  EVENTO «Cena con Ana y Javier» en Goiko sáb 26/12 21:00–22:00
+comida con mis padres y mis abuelos el domingo a las 2
+  EVENTO «Comida con mis padres y mis abuelos» dom 27/12 14:00–15:00
+curso de leer y escribir cuentos el lunes a las 6
+  EVENTO «Curso de leer y escribir cuentos» lun 28/12 18:00–19:00
+entrenamiento mañana a las 6 y llegar 10 minutos antes
+  EVENTO «Entrenamiento» mié 23/12 18:00–19:00 nota: Llegar 10 minutos antes.
+mañana examen a las 9 y estar allí media hora antes
+  EVENTO «Examen» mié 23/12 09:00–10:00 nota: Estar allí media hora antes.
+llegar 10 minutos antes al entrenamiento de mañana a las 6
+  EVENTO «Llegar 10 minutos antes al entrenamiento» mié 23/12 18:00–19:00

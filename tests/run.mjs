@@ -198,5 +198,10 @@ if (!PART) {
   check('[en] Rit: agenda', I.t('Mañana: 2 cosas por hacer'), (x) => /Tomorrow/.test(x) && /2/.test(x));
   check('[en] Rit: gasto', I.t('¡Apuntado! 12,00 € en Comida'), (x) => /Food/.test(x) && !/Apuntado/.test(x));
   check('[en] Tu mes', I.t('Tu mes'), (x) => x !== 'Tu mes');
+  check('[en] avisos', I.t('1 día antes · 1 hora antes'), '1 day before · 1 hour before');
+  check('[en] aviso de todo el día', I.t('1 día antes, a las 20:00'), '1 day before at 20:00');
+  check('[en] coincide', I.t('Coincide con Dentist (17:00)'), 'Clashes with Dentist (17:00)');
+  check('[en] cuándo es', I.t('Mañana, a las 11:00'), 'Tomorrow at 11:00');
+  check('[en] la semana pasada', I.t('La semana pasada: 5 de 7 tareas hechas'), 'Last week: 5 of 7 tasks done');
   console.log(`fin:${passes}:${fails}`);
 }

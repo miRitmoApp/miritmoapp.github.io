@@ -53,7 +53,7 @@ export function openMonth(at = Month.featured()) {
       ring(t.pct || 0, { size: 96, stroke: 9, label: h('span', { class: 'month-pct num' }, t.total ? percent(t.pct) : '—') }),
       h('div', { class: 'hero-text' },
         h('div', { class: 'h2 num' }, t.total ? `${t.done} de ${t.total}` : 'Sin tareas'),
-        h('div', { class: 'muted caption' }, t.total ? 'tareas hechas' : 'No había tareas este mes'),
+        h('div', { class: 'muted caption' }, t.total ? (t.total === 1 ? 'tarea hecha' : 'tareas hechas') : 'No había tareas este mes'),
         t.perfect ? h('div', { class: 'month-chip' }, icon('check'), t.perfect === 1 ? '1 día completo' : `${t.perfect} días completos`) : null));
 
     const lead = (new Date(y, m, 1).getDay() + 6) % 7; // huecos antes del día 1 (semana de lunes a domingo)

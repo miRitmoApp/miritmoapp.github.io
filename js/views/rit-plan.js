@@ -42,6 +42,7 @@ function toPlan({ kind, asked, forAlert, nudge, event: e, task: k }, prefer) {
   return { kind, ev, hours: otherHours(e), pinned: e.pinned, reminders: e.reminders, dated: e.understood || routine,
     needs: google && kind === 'event' ? e.needs : null, // ha pedido un aviso y falta saber el día o la hora
     nudge: google && nudge,                             // «recuérdame…»
+    mute: !google && (nudge || forAlert || !!e.reminders || !!e.needs), // ha pedido un aviso y no hay quien avise
     task: { title: k.title, date: key(k.date || today), repeat: { type: k.repeat, days: k.days }, when: k.time ? t(`A las ${k.time}`) : k.moment || '', note: k.detail } };
 }
 
@@ -88,7 +89,8 @@ function content(p, many) {
     const cat = Money.category(p.exp.categoryId);
     return { ico: cat.icon, title: money(p.exp.amount), lines: [line(null, `${cat.name} · ${relDay(fromKey(p.exp.date))}`), note(p.exp.note)] };
   }
-  if (p.kind === 'task') return { ico: p.task.repeat.type !== 'none' ? 'repeat' : 'tasks', title: p.task.title, lines: [line(null, taskWhen(p.task)), note(p.task.note)] };
+  const mute = p.mute ? line('bell', 'Sin Google Calendar no puedo avisarte', 'plan-note') : null;
+  if (p.kind === 'task') return { ico: p.task.repeat.type !== 'none' ? 'repeat' : 'tasks', title: p.task.title, lines: [line(null, taskWhen(p.task)), mute, note(p.task.note)] };
   const { ev } = p, google = Events.googleOn(), other = clash(ev);
   return { ico: 'calendar', title: ev.title, lines: [
     line(null, eventWhen(ev)),
@@ -96,6 +98,7 @@ function content(p, many) {
     ev.location ? line('pin', ev.location) : null,
     ev.rrule ? line('repeat', rruleLabel(ev.rrule)) : null,
     ev.rrule && !google ? line(null, 'Sin Google Calendar solo se apunta el primer día', 'plan-note') : null,
+    mute,
     many && google ? line('bell', remindersText(p)) : null,
     note(ev.note)] };
 }

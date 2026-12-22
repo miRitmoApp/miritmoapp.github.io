@@ -92,7 +92,7 @@ function hero({ tasks: t, upTo }, still) {
     ring(t.pct || 0, { size: 96, stroke: 9, animateFrom: still ? t.pct || 0 : 0, label: h('span', { class: 'month-pct num' }, t.total ? percent(t.pct) : '—') }),
     h('div', { class: 'hero-text' },
       h('div', { class: 'h2 num' }, t.total ? `${t.done} de ${t.total}` : 'Sin tareas'),
-      h('div', { class: 'muted caption' }, t.total ? 'tareas hechas' : 'No había tareas esta semana'),
+      h('div', { class: 'muted caption' }, t.total ? (t.total === 1 ? 'tarea hecha' : 'tareas hechas') : 'No había tareas esta semana'),
       diff == null ? null : h('div', { class: 'small muted wk-diff' }, diff > 0.03 ? `Mejor que la semana anterior (${percent(t.before)})` : diff < -0.03 ? `La semana anterior hiciste el ${percent(t.before)}` : 'Igual que la semana anterior'),
       t.full ? h('div', { class: 'month-chip' }, icon('check'), t.full === 7 ? 'Semana perfecta' : t.full === upTo && upTo > 1 ? 'Todos los días completos' : t.full === 1 ? '1 día completo' : `${t.full} días completos`) : null));
 }

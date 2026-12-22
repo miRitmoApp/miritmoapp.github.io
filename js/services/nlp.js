@@ -328,8 +328,24 @@ const PREPS = ['a', 'al', 'en', 'con', 'para', 'por', 'desde', 'hasta', 'sobre',
 /** ¿Es algo que se hace («comprar pan») y no una cita («dentista»)? */
 function isAction(s, id) {
   const words = fold(s).split(/[\s,]+/), w = (W.LANG[id] || W.LANG.es).inf;
-  if (id === 'de') return words.length > 1 && /^[a-zäöüß]+(?:en|ern|eln)$/.test(s.split(/\s+/).pop());
+  if (id === 'de') return words.length > 1 && /^(?:[a-zäöüß]+(?:en|ern|eln)|sein)$/.test(s.split(/\s+/).pop());
   return !!w && (w.test(words[0]) || W.LANG.es.inf.test(words[0]) && id === 'es');
+}
+
+const NAMES = /^(?:javier|xavier|pilar|oscar|cesar|edgar|omar|ander|esther|ester|walter|itziar|olivier|roger|didier|xabier|jennifer|heather|peter)$/; // acaban como un verbo
+/**
+ * «Médico y llevar los papeles»: lo que hay que hacer o llevar a una cita no es su nombre; va a la nota.
+ * Devuelve [la cita, lo demás].
+ */
+function aside(s, id) {
+  const and = `(?:y|${(W.LANG[id] || W.LANG.es).and})`;
+  for (const m of fold(s).matchAll(new RegExp(`(?:,(?: ${and})?| ${and}) (?:(?:(?:tengo|tenemos|hay|habra) )?que )?(?=([a-zñ\\d]+)(?: ([a-zñ\\d]+))?)`, 'g'))) {
+    const left = s.slice(0, m.index), rest = s.slice(m.index + m[0].length), last = fold(left).split(' ').pop();
+    if (isAction(left, id) || W.LANG.es.inf.test(last) || left.split(' ').every((w) => LOOSE.has(fold(w)))) continue;
+    const does = id === 'de' ? isAction(rest, id) && [W.VISIT, W.DAY_EVENT, W.CLASS_EVENT].some((l) => word(l, fold(left))) : m[2] && isAction(m[1], id) && !NAMES.test(m[1]) && !/^\p{Lu}/u.test(rest) && (id !== 'en' || /^(?:the|a|an|my|some|his|her|our|it|them|him|me|to|for|up|out|with|all|more|there|at|early|\d+)$/.test(m[2]));
+    if (does) return [left, rest];
+  }
+  return [s, ''];
 }
 
 /** Deja la frase en un título («tengo que ir a entregar los pedidos a Correos porque…» → «Entregar los pedidos a Correos»). */
@@ -358,6 +374,7 @@ function toTitle(text, id, event) {
     .replace(/^((?:[Ll]lamar|[Ee]scribir|[Aa]visar|[Pp]reguntar|[Ff]elicitar|[Aa]yudar|[Vv]er|[Vv]isitar|[Ii]nvitar|[Ee]sperar|[Rr]ecoger|[Aa]compañar|\p{L}+(?:ar|er|ir)le)(?= )[^,]*?) (?:al|a la) (?=\p{Lu}\p{Ll})/u, '$1 a ');
   // «Mañana a las 5 con Nerea» → «Quedar con Nerea»
   if (id === 'es' && /^con /.test(fold(s)) && event) s = `Quedar ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
+  let extra = ''; [s, extra] = aside(s, id);
   const full = s;
 
   // Una cita se llama por lo que es: «ir a la peluquería» → «Peluquería» (pero «ir al banco» se queda)
@@ -411,7 +428,7 @@ function toTitle(text, id, event) {
   // La nota guarda la frase entera solo si el título (y el sitio) se han quedado cortos
   const bare = (x) => fold(x).split(/[^\p{L}\p{N}]+/u).filter((w) => w && !new RegExp(`^(?:${L.art}|${L.pre})$`).test(w) && !/^\p{L}$/u.test(w));
   const kept = new Set(bare(`${title} ${location}`)), whole = bare(event ? full.replace(new RegExp(`^(?:${L.go})\\s*`, 'iu'), '') : full);
-  const detail = whole.every((w) => kept.has(w)) ? '' : cap(full).replace(/\s*[.!?]?$/, '.');
+  const detail = [whole.every((w) => kept.has(w)) ? '' : full, extra].filter(Boolean).map((x) => cap(x).replace(/\s*[.!?]?$/, '.')).join(' ');
   return { title, detail, location, duty, said };
 }
 
@@ -472,6 +489,7 @@ function split(text, now) {
   const dated = new RegExp(`\\b(?:hoy|manana|${DAYS.join('|')}|esta (?:tarde|noche)|\\d{1,2} de (?:${MONTHS.join('|')})|(?:el|dia) \\d{1,2})\\b`);
   const starts = new RegExp(`^(?:(?:tambien|luego|despues|ademas) )?(?:(?:tengo|tenemos|hay) que |que |a )?([a-zñ]+)`);
   const isDo = (x) => { const m = starts.exec(fold(x)); return !!m && isAction(id === 'de' ? x : m[1], id) && x.trim().split(' ').length >= 2; };
+  const isErrand = (x) => isDo(x) && (W.ERRAND[id] || W.ERRAND.es).test(id === 'de' ? fold(x).replace(/[\s.!?]+$/, '') : starts.exec(fold(x))[1]);
   const alerts = read(text, now).alerts.spans.filter((x) => x[2]), noClock = !clock.test(f);
   // «…y recuérdame comprar pan»: otra orden es otra cosa
   const order = new RegExp(`^(?:(?:tambien|luego|despues|ademas) )?(?:${W.REMIND}|${W.REQUEST}|${W.ORDER})(?![a-zñ])`);
@@ -492,7 +510,8 @@ function split(text, now) {
     if (alerts.some(([x, y]) => a >= x && a < y) || new RegExp(`^(?:media|cuarto|pico|\\d|(?:${NUMW})\\b)`).test(fr)) continue; // no se parte un aviso ni una hora
     if (new RegExp(`\\b(?:${DAYS.join('|')})s?$`).test(fl) && new RegExp(`^(?:los )?(?:${DAYS.join('|')})`).test(fr)) continue; // «los lunes y miércoles»
     const next = cuts.find((c) => c[0] > b), piece = next ? right.slice(0, next[0] - b) : right;
-    const doing = isDo(unwrap(read(left, now).rest).s), tasks = noClock && isDo(piece) && doing;
+    const doing = isDo(unwrap(read(left, now).rest).s);
+    const tasks = doing ? isDo(piece) && !clock.test(fl) && !clock.test(fold(piece)) : isErrand(piece) && (clock.test(fl) || dated.test(fl));
     const dates = (clock.test(fl) && clock.test(fr)) || (WHEN_FIRST.test(fr) && (clock.test(fl) || dated.test(fl) || (doing && (clock.test(fr) || word(W.DAY_EVENT, fr) || word(W.VISIT, fr)))));
     if ((tasks || dates || order.test(fr)) && content(left, now) && content(right, now)) { out.push(left); from = b; }
   }
@@ -612,7 +631,7 @@ function one(original, now, base = {}) {
     date: repeat === 'none' && known ? startOfDay(date || start) : null,
     time: exact && !r.before && start ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : null,
     moment: [deadline || (exact ? null : moment), cadence].filter(Boolean).join(' · ') || null };
-  return { kind, asked, forAlert, nudge, event, task, date: r.date, part: r.part };
+  return { kind, asked, forAlert, nudge, event, task, date: r.date, part: r.hour == null ? r.part : null };
 }
 
 /** ¿Se ha quedado a medias? («apúntame que mañana a las 5 tengo…»). Sirve para no cortar el dictado antes de tiempo. */

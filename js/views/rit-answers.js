@@ -3,7 +3,7 @@
 import { h } from '../core/dom.js';
 import { get } from '../core/store.js';
 import { icon } from '../ui/icons.js';
-import { key, todayKey, addDays, relDay, midText, hhmm, fromKey, weekKey } from '../core/dates.js';
+import { key, todayKey, addDays, relDay, hhmm, fromKey, weekKey } from '../core/dates.js';
 import { money } from '../core/format.js';
 import * as Money from '../domain/money.js';
 import * as Tasks from '../domain/tasks.js';
@@ -69,8 +69,8 @@ async function answerWhen({ words, text }, ui) {
   let found = having(words);
   if (!found.length && words.length > 1) found = having([[...words].sort((a, b) => b.length - a.length)[0]]);
   if (!found.length) { ui.say('No lo encuentro en tu calendario ni en tus tareas'); ui.show(ui.again('Preguntar otra cosa')); return; }
-  const [first] = found, day = midText(relDay(first.at < now ? now : first.at, { withDate: true })); // si ya ha empezado, es hoy
-  ui.say(first.time ? `Es ${day} a las ${first.time}` : `Es ${day}`);
+  const [first] = found, day = relDay(first.at < now ? now : first.at, { withDate: true }); // si ya ha empezado, es hoy
+  ui.say(first.time ? `${day}, a las ${first.time}` : day);
   ui.show(h('div', { class: 'rit-answer' }, h('div', { class: 'rit-ans-day' }, ...found.slice(0, 4).map((x) => h('div', { class: 'rit-ans-row' },
     h('span', { class: 'rit-ans-time' }, icon(x.task ? 'tasks' : 'calendar')),
     h('span', { class: 'rit-ans-title' }, x.title),
@@ -117,7 +117,7 @@ async function answerHow({ period, last }, ui) {
   if (last) await Week.load(ref);
   const s = Week.stats(ref), { done, total, pct, full } = s.tasks, name = last ? 'La semana pasada' : 'Esta semana';
   ui.mood(pct >= 0.6 ? 'happy' : 'idle');
-  ui.say(total ? `${name}: ${done} de ${total} tareas hechas` : last ? 'La semana pasada no tuviste tareas' : 'Esta semana aún no tienes tareas');
+  ui.say(total ? `${name}: ${done} de ${total} ${total === 1 ? 'tarea hecha' : 'tareas hechas'}` : last ? 'La semana pasada no tuviste tareas' : 'Esta semana aún no tienes tareas');
   const row = (ico, label, value) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time' }, icon(ico)), h('span', { class: 'rit-ans-title' }, label), h('span', { class: 'rit-ans-amt num' }, value));
   ui.show(h('div', { class: 'rit-answer' }, h('div', { class: 'rit-ans-day' },
     row('check', 'Días completos', `${full} de ${s.upTo}`),

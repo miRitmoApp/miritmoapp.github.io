@@ -158,3 +158,17 @@ morgen 17 Uhr Zahnarzt
   EVENTO «Zahnarzt» mié 23/12 17:00–18:00
 Besprechung von 10 bis 12 Uhr morgen
   EVENTO «Besprechung» mié 23/12 10:00–12:00
+morgen Zahnarzt um 17 Uhr und Brot kaufen
+  EVENTO «Zahnarzt» mié 23/12 17:00–18:00
+  TAREA «Brot kaufen» mié 23/12
+am Freitag Abendessen mit Laura um 20 Uhr und Brot kaufen
+  EVENTO «Abendessen mit Laura» vie 25/12 20:00–21:00
+  TAREA «Brot kaufen» vie 25/12
+morgen Zahnarzt um 17 Uhr und die Karte mitbringen
+  EVENTO «Zahnarzt» mié 23/12 17:00–18:00 nota: Die Karte mitbringen.
+morgen Zahnarzt um 17 Uhr und ich muss die Karte mitbringen
+  EVENTO «Zahnarzt» mié 23/12 17:00–18:00 nota: Die Karte mitbringen.
+Training morgen um 18 Uhr und 10 Minuten vorher da sein
+  EVENTO «Training» mié 23/12 18:00–19:00 nota: 10 Minuten vorher da sein.
+Morgen um 10 treffe ich Marta, erinnere mich eine Stunde vorher
+  EVENTO «Treffen mit Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]

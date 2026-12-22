@@ -178,3 +178,19 @@ réunion demain de 2 heures à 4 heures
   EVENTO «Réunion» mié 23/12 14:00–16:00
 dormir huit heures
   TAREA «Dormir huit heures» sin día
+demain dentiste à 17h et acheter du pain
+  EVENTO «Dentiste» mié 23/12 17:00–18:00
+  TAREA «Acheter du pain» mié 23/12
+vendredi dîner avec Laura à 20h et acheter du pain
+  EVENTO «Dîner avec Laura» vie 25/12 20:00–21:00
+  TAREA «Acheter du pain» vie 25/12
+demain médecin à 17h et apporter les papiers
+  EVENTO «Médecin» mié 23/12 17:00–18:00 nota: Apporter les papiers.
+demain médecin à 17h et il faut apporter les papiers
+  EVENTO «Médecin» mié 23/12 17:00–18:00 nota: Apporter les papiers.
+entraînement demain à 18h et arriver 10 minutes avant
+  EVENTO «Entraînement» mié 23/12 18:00–19:00 nota: Arriver 10 minutes avant.
+dîner avec Ana et Olivier samedi à 20h
+  EVENTO «Dîner avec Ana et Olivier» sáb 26/12 20:00–21:00
+demain à 10h je vois Marta, préviens-moi une heure avant
+  EVENTO «Voir Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]

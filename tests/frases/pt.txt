@@ -176,3 +176,17 @@ reunião das 10h às 12h amanhã
   EVENTO «Reunião» mié 23/12 10:00–12:00
 dormir oito horas
   TAREA «Dormir oito horas» sin día
+amanhã dentista às 17h e comprar pão
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  TAREA «Comprar pão» mié 23/12
+na sexta jantar com a Laura às 20h e comprar pão
+  EVENTO «Jantar com a Laura» vie 25/12 20:00–21:00
+  TAREA «Comprar pão» vie 25/12
+amanhã médico às 17h e levar os papéis
+  EVENTO «Médico» mié 23/12 17:00–18:00 nota: Levar os papéis.
+amanhã médico às 17h e tenho de levar os papéis
+  EVENTO «Médico» mié 23/12 17:00–18:00 nota: Levar os papéis.
+treino amanhã às 18h e chegar 10 minutos antes
+  EVENTO «Treino» mié 23/12 18:00–19:00 nota: Chegar 10 minutos antes.
+amanhã às 10 vou ter com a Marta, avisa-me uma hora antes
+  EVENTO «Ter com a Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]

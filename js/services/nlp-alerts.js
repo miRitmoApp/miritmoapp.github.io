@@ -74,6 +74,8 @@ const KINDS = {
 };
 /** «…antes de que empiece», «…antes de la hora»: no dicen nada nuevo. */
 const STARTS = /(?: de)?(?: que)? (?:empiece|comience|empezar|comenzar|que (?:empiece|comience|sea|toque)|eso|ello|la hora)(?![\p{L}])/uy;
+/** «…y llegar 10 minutos antes» no pide un aviso: es lo que hay que hacer. */
+const BE_THERE = /(?<![\p{L}])(?:llegar|estar|ir|salir|venir|entrar|presentarse|arrive|be there|get there|come|leave|arriver|etre la|partir|chegar|sair|arrivare|essere li|venire|partire|uscire)(?: (?:alli|ahi|aqui|alla|la|en casa|unos|unas|al menos|minimo|como minimo|como mucho|there|at least))* $/u;
 const CLOSING = /^(?:[ ,.;!?]|(?:vale|porfa|por favor|gracias|ok|eh|si|no)(?![\p{L}]))*$/u;
 
 /**
@@ -167,6 +169,7 @@ export function findAlerts(text, { when, doing, words }) {
     for (;;) { const j = skip(OTHER, skip(NEXT, end)), x = test(KINDS.before, skip(NEXT, end)) || test(KINDS.before, j); if (!x) break; list.push(x.alert); end = skip(STARTS, x.end); }
     if (!/^[ ]*(?:$|[,.;]|(?:y|vale|porfa|por favor|gracias)(?![\p{L}]))/u.test(src.slice(end))) continue;
     const before = src.slice(0, i), o = when(without(i, end));
+    if (BE_THERE.test(before)) continue;
     if (!(o.date || o.time || o.moment) || !(out.asked || /[,;] *(?:y )?$| y $/.test(before) || !doing(before))) continue;
     out.list.push(...list); out.asked = true; hide(i, end); break;
   }
