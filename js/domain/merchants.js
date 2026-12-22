@@ -10,14 +10,24 @@ export function merchantKey(m) {
 
 const CHAR = '[a-z&]';
 const pattern = (w) => w.replace(/^\*/, `${CHAR}+`).replace(/\*$/, `${CHAR}*`);
+const words = (list) => `(?:${list.map(pattern).join('|')})(?= |$)`;
 let signs = null;
-const load = () => (signs ||= SIGNS.map(([force, cat, words]) => ({ force, cat, re: new RegExp(`(?:^| )(?:${words.trim().split(/\s*,\s*/).map(pattern).join('|')})(?= |$)`) })));
+const load = () => (signs ||= SIGNS.map(([force, cat, text]) => {
+  const all = text.trim().split(/\s*,\s*/), start = all.filter((w) => w[0] === '^').map((w) => w.slice(1)), any = all.filter((w) => w[0] !== '^');
+  return { force, cat, re: new RegExp([start.length && `^${words(start)}`, any.length && `(?:^| )${words(any)}`].filter(Boolean).join('|')) };
+}));
+
+/** El nombre, listo para buscar palabras. Con «&» de dos maneras: «Pull & Bear» es una marca y «Café & Bar» son dos palabras. */
+function spellings(merchant) {
+  const name = merchantKey(String(merchant || '').replace(/[’`´]/g, "'").replace(/ß/g, 'ss')).replace(/[^a-z& ]+/g, ' ').replace(/ ?& ?/g, '&').replace(/ +/g, ' ').trim()
+    .replace(/^(?:www|https?) /, '').replace(/^(?:paypal|sumup|zettle|izettle|klarna|mollie|stripe|sq|tst) (?=[a-z])/, ''); // «PAYPAL *STEAM»: cuenta la tienda, no quien cobra
+  return name.includes('&') ? [name, name.replace(/&/g, ' ').trim()] : [name];
+}
 
 /** La categoría que dicen las palabras del nombre: { cat, force }, o null si no hay ninguna pista. */
 export function byWords(merchant) {
-  const name = merchantKey(String(merchant || '').replace(/[’`´]/g, "'").replace(/ß/g, 'ss')).replace(/ ?& ?/g, '&');
   let best = null;
-  for (const { force, cat, re } of load()) {
+  for (const name of spellings(merchant)) for (const { force, cat, re } of load()) {
     const m = re.exec(name);
     if (m && (!best || force > best.force || (force === best.force && m.index < best.at))) best = { cat, force, at: m.index };
   }

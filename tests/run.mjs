@@ -115,7 +115,7 @@ if (!PART) {
   const S = await imp('js/core/store.js');
   check('pago «Pago Ritmo · 1.234,50 € · Mercadona»', P.parsePay('Pago Ritmo · 1.234,50 € · Mercadona'), { amount: 1234.5, merchant: 'Mercadona' });
   check('pago con guiones', P.parsePay('Pago Ritmo - 4,50 € - TGB Gran Vía'), { amount: 4.5, merchant: 'TGB Gran Vía' });
-  const cat = { 'BOLERA OCIO CENTER S.L.': 'ocio', 'RESTAURANTE LA TAGLIATELLA': 'comida', 'Bowling Palace': 'ocio', 'Rest. Casa Pepe': 'comida', 'ESTACION DE SERVICIO': 'transporte', 'Farmacia Lda Garcia': 'salud', 'Mercadona': 'comida', 'Cafetería Luna': 'comida', 'ZARA': 'compras', 'Casa Lucio': 'otros', 'Floristería Rosa': 'regalos' };
+  const cat = { 'BOLERA OCIO CENTER S.L.': 'ocio', 'RESTAURANTE LA TAGLIATELLA': 'comida', 'Bowling Palace': 'ocio', 'Rest. Casa Pepe': 'comida', 'ESTACION DE SERVICIO': 'transporte', 'Farmacia Lda Garcia': 'salud', 'Mercadona': 'comida', 'Cafetería Luna': 'comida', 'ZARA': 'compras', 'Kaymo': 'otros', 'Floristería Rosa': 'regalos' };
   for (const [m, c] of Object.entries(cat)) check(`categoría de «${m}»`, P.guessCategory(m), c);
   check('comercio en limpio', P.merchantKey('BOLERA OCIO CENTER S.L. 1234'), 'bolera ocio center');
   // Más de 500 comercios de verdad, cada uno en su categoría (tests/comercios.txt)
@@ -123,10 +123,14 @@ if (!PART) {
     const [c, names] = line.split(/:(.*)/);
     for (const m of names.split('|')) check(`categoría de «${m.trim()}»`, P.guessCategory(m.trim()), c);
   }
-  // Aprender: cambias Casa Lucio a Comida y los pagos de allí que estaban en Otros se corrigen
-  S.update((s) => { s.expenses = [{ id: 'a', amount: 30, categoryId: 'otros', note: 'CASA LUCIO S.L.', date: '2026-12-20', createdAt: '', source: 'applepay' }, { id: 'b', amount: 5, categoryId: 'otros', note: 'Otro sitio', date: '2026-12-20', createdAt: '', source: 'applepay' }]; });
-  check('aprende el comercio y corrige los pagos de allí', P.learnMerchant('Casa Lucio', 'comida'), 1);
-  check('lo aprendido manda en los pagos nuevos', P.guessCategory('Casa Lucio'), 'comida');
+  // Ciudades, barrios, apellidos y nombres no dicen qué es una tienda («Hospitalet» no es un hospital ni «Zaragoza» es Zara)
+  const { byWords } = await imp('js/domain/merchants.js');
+  const neutral = readFileSync(new URL('neutros.txt', import.meta.url), 'utf8').split('\n').filter((l) => !l.startsWith('#')).join(',').split(',').map((x) => x.trim()).filter(Boolean);
+  check('ciudades y apellidos no despistan', neutral.filter((n) => byWords(n)), []);
+  // Aprender: cambias Kaymo a Comida y los pagos de allí que estaban en Otros se corrigen
+  S.update((s) => { s.expenses = [{ id: 'a', amount: 30, categoryId: 'otros', note: 'KAYMO S.L.', date: '2026-12-20', createdAt: '', source: 'applepay' }, { id: 'b', amount: 5, categoryId: 'otros', note: 'Otro sitio', date: '2026-12-20', createdAt: '', source: 'applepay' }]; });
+  check('aprende el comercio y corrige los pagos de allí', P.learnMerchant('Kaymo', 'comida'), 1);
+  check('lo aprendido manda en los pagos nuevos', P.guessCategory('Kaymo'), 'comida');
   check('los demás pagos no se tocan', S.get().expenses.find((e) => e.id === 'b').categoryId, 'otros');
   P.learnMerchant('Boldú', 'ocio'); P.learnMerchant('Bar', 'ocio');
   check('lo aprendido vale para otra tienda del mismo sitio', P.guessCategory('BOLDU GRAN VIA 12'), 'ocio');

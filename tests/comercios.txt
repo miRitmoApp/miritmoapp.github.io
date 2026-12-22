@@ -29,3 +29,17 @@ compras: NIKE | Adidas | Foot Locker | JD Sports | Snipes | Sprinter | Decathlon
 compras: Librairie Gallimard | Librería Feltrinelli | Buchhandlung Walther | Waterstones | Rossmann | dm-drogerie markt | Deichmann Schuhe | Galeries Lafayette | Tabacchi 21 | Tabac du Centre | Sapataria Lisbonense
 
 otros: Nerea Perez SL | Ajuntament de Barcelona | Correos | Bizum | Cajero Santander | Universitat de Barcelona | Asociacion Vecinos | SumUp | PAYPAL | XK Inversiones 2020 | Lucas Ferrer | Apple Pay | Cruz Roja | Notaria Gomez | Gestoria Puig | Cajero BBVA | Col·legi Sant Ignasi | Escola Bressol | Academia Ingles | Seur | La Poste
+
+# Tipos de tienda que faltaban al probar con tiendas reales de un directorio público (aquí, con nombres inventados).
+comida: Pollería Aurora | Pescados Neptuno | Aviram del Mercat | Aceitunas del Sur | Entrejamones | Abacería El Faro | Abarrotes La Esquina | El Tenedor de Nerea | La Cuchara de Palo | Café&Bar Nerea | La Pata Negra | Gastropub Marea | El Cachopo Feliz | Pepinillo
+comida: Tasquero del Puerto | Repostería Azahar | Dulcepan | Artepan | Congelados Polar | Huevería San Blas | Encurtidos Olga | Bake House | Casa Lucio | Can Paixano | Ca la Nerea | Cal Pep | El Rinconcito | Hostelería Norte | Take Away 24h | Al Carbón | La Anchoa | El Boquerón de Plata | Géant Casino
+comida: Focacceria del Porto | Piadineria Romagna | Ortofrutta Bella | Metzgerei Huber | Stadtbäckerei Sommer | Feinkost Adler | Fishmonger & Co | Queijaria Serra | Sumup *Tapas Nerea | SQ *COFFEE ROOM
+transporte: Biciparking | Autorecanvis Nord | Recambios Avenida | Talleres Horizonte | Desguaces Sur | Chapa y Pintura Rayo | Concesionario Lince | Kfz-Werkstatt Berg | Autofficina Verdi | Alquiler de bicis Playa
+ocio: Casa Batlló | Casa Rural El Roble | Karaoke Luna | Centro Deportivo Norte | Centre Esportiu Municipal | Museo de la Ciencia | Teatro Principal | PAYPAL *STEAM GAMES | Hípica El Trote | Kayak Aventura | Excursiones Brisa
+salud: Ortopedia Central | Centro Auditivo Onda | Herbodietética Salvia | Farmàcia Barberà | Delicias Visual | Botica San Roque | Barbería Lobo | Logopedia Palabra | Terapias Loto | Haarstudio Welle
+casa: Confort Sofás | Puertas Bosque | Saneamientos Delicias | Saneamientos y Cerámicas Río | Electricidad Voltio | Calefacciones Brasa Sur | Decor Maison | La Nube Interiorismo | Francia Baño | Carpintería de Aluminio Olmo | Cristalería Prisma | Reformas Integrales Alfa
+casa: Instal·lacions Brisa | Cuchillería Filo | La Cacharrería | Mudanzas Rápidas | Lencería de Hogar Lino | Pinturas Arco Decoración | Falegnameria Rossi | Menuiserie du Lac | Tischlerei Holz | Locksmith 24h
+regalos: Decoflor | Flores Polen | Gálvez Floristas | Detalles Bonitos
+compras: Confecciones Aurora | Lencería Mar | Corsetería Seda | Novedades Delicias | Lanas Ovillo | Tejidos Hilo | Sedería Oriente | Bolsos para ti | Cálzate Super | Calzados Pisada | Mercería Botón | El Bastidor | El Vestidor de Nerea | El Armario de Lola | L'armari de la Nerea | Bragas y Más
+compras: Artesanías Barro | Taller Artesano de Joyería | Enmarcaciones Marco | Filatelia Sello | Máquinas de Coser Puntada | Ciclos Pedal | Foto Estudio Luz | Tinta Papel o Tijera | Expendeduría 12 | Norma Comics | La Casa de las Carcasas | Compro Oro Sol | Duty Free | Erótica Venus | Bicis Ana | Novotec Electro
+otros: Asesoría Fiscal Norte | Láser Assessors | Rotulación Letra | Guardería Osito | Tanatorio Municipal | Kaymo | Gilca | Bellosta | Penélope | Innova
