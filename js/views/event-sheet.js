@@ -207,6 +207,7 @@ export function openEventForm({ event, date, draft, label, onSave, other } = {})
   const s = openSheet({
     title: event ? 'Editar evento' : 'Nuevo evento',
     body: [f.el, toPhone, !event && !Events.googleOn() ? h('p', { class: 'small faint', style: { margin: '4px 4px 8px' } }, 'Se guardará en Ritmo. Conecta Google Calendar en Ajustes para que vaya a tu calendario y te avise antes.') : null,
+      event && event.recurring ? h('p', { class: 'small faint', style: { margin: '4px 4px 8px' } }, 'Se repite. Lo que cambies se guarda solo en este día; con los avisos puedes elegir.') : null,
       event && event.source === 'local' ? h('p', { class: 'small faint', style: { margin: '10px 4px 8px' } }, 'Este evento solo está en Ritmo, que no puede mandarte avisos. Pásalo al calendario del teléfono para que te avise.') : null],
     foot,
   });
