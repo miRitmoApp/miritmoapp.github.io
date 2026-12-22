@@ -6,7 +6,8 @@ import { key, fromKey, isoDow, addDays, addMonths, monthName, dayMonth, relDay, 
 import * as Events from '../domain/events.js';
 import { subscribe } from '../core/store.js';
 import * as G from '../services/google.js';
-import { openEventForm, openDictation, offlineNote } from './event-sheet.js';
+import { openEventForm, offlineNote } from './event-sheet.js';
+import { openRit } from './rit.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { fill } from '../core/dom.js';
@@ -28,7 +29,7 @@ export default {
   onResume(ctx) { fetched.clear(); ctx.rerender(); },
   render(ctx) {
     ensure(month.getFullYear(), month.getMonth(), ctx.first);
-    ctx.setFab(fab('Evento', () => openEventForm({ date: selected })), fab(null, () => openDictation(), 'mic', 'fab-2 round'));
+    ctx.setFab(fab('Evento', () => openEventForm({ date: selected })), fab(null, () => openRit({ prefer: 'event' }), 'mic', 'fab-2 round'));
     const now = new Date();
     const onToday = key(selected) === key(now) && month.getMonth() === now.getMonth() && month.getFullYear() === now.getFullYear();
     const go = (delta) => { month = addMonths(month, delta); haptic(); ctx.rerender(); };

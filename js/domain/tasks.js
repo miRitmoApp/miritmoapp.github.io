@@ -91,6 +91,15 @@ export function repeatLabel(r) {
   return d.map((x) => names[x - 1]).join(' · ');
 }
 
+/** Lo mismo, con palabras: «Los lunes y jueves», «Cada día»… */
+export function repeatWords(r) {
+  const d = [...((r && r.days) || [])].sort();
+  if (!r || r.type !== 'custom' || !d.length || d.length === 7 || d.join() === '6,7') return repeatLabel(r);
+  const names = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
+  const w = d.map((x) => names[x - 1]);
+  return `Los ${w.length > 1 ? `${w.slice(0, -1).join(', ')} y ${w[w.length - 1]}` : w[0]}`;
+}
+
 /** Limpia marcas de días muy antiguos para que el almacenamiento no crezca sin fin. */
 export function prune() {
   const limit = key(addDays(new Date(), -400));

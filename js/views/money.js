@@ -7,7 +7,7 @@ import { segmented, empty, art, fab, pageHead, sectionTitle, switchEl } from '..
 import { swipeable } from '../ui/swipe.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
-import { todayKey, fromKey, relDay, monthYear, monthName, dayShortMonth, inDays, diffDays, addMonths, key } from '../core/dates.js';
+import { todayKey, fromKey, relDay, monthYear, monthName, midText, dayShortMonth, inDays, diffDays, addMonths, key } from '../core/dates.js';
 import { money, parseAmount } from '../core/format.js';
 import * as M from '../domain/money.js';
 import * as Events from '../domain/events.js';
@@ -47,7 +47,7 @@ function expenses(ctx) {
     h('button', { class: 'icon-btn', 'aria-label': 'Mes siguiente', disabled: isThisMonth, style: { opacity: isThisMonth ? .25 : 1 }, onclick: () => { if (isThisMonth) return; cursor = addMonths(cursor, 1); haptic(); ctx.rerender(); } }, icon('right')));
 
   const summary = h('div', { class: 'card money-hero' },
-    h('div', { class: 'small muted' }, isThisMonth ? 'Gastado este mes' : `Gastado en ${monthName(cursor).toLowerCase()}`),
+    h('div', { class: 'small muted' }, isThisMonth ? 'Gastado este mes' : `Gastado en ${midText(monthName(cursor))}`),
     h('div', { class: 'big-amount num' }, money(total)),
     prev > 0 ? h('div', { class: 'small muted' }, compareLine(total, prev, isThisMonth)) : null,
     budget > 0 ? budgetBar(total, budget, isThisMonth) : h('button', { class: 'link-btn', style: { marginTop: '6px', marginLeft: '-4px' }, onclick: () => openBudget() }, icon('plus'), 'Poner presupuesto mensual'),
@@ -110,9 +110,10 @@ function openBudget() {
   setTimeout(() => input.focus(), 420);
 }
 
-export function openExpenseForm(exp) {
-  const cats = get().categories;
-  const st = { amount: exp ? String(exp.amount).replace('.', ',') : '', categoryId: exp ? exp.categoryId : (cats[0] && cats[0].id), note: exp ? exp.note : '', date: exp ? exp.date : todayKey() };
+/** Apuntar o editar un gasto. draft: valores de partida de uno que aún no existe (lo que ha entendido Rit); onSave(datos): qué hacer con él. */
+export function openExpenseForm(exp, { draft, onSave } = {}) {
+  const cats = get().categories, from = exp || draft;
+  const st = { amount: from ? String(from.amount).replace('.', ',') : '', categoryId: from ? from.categoryId : (cats[0] && cats[0].id), note: from ? from.note : '', date: from ? from.date : todayKey() };
   const amount = h('input', { class: 'input input-amount num', inputmode: 'decimal', placeholder: '0,00', value: st.amount, oninput: (e) => { e.target.value = e.target.value.replace(/[^\d.,]/g, ''); st.amount = e.target.value; saveBtn.disabled = !(parseAmount(st.amount) > 0); } });
   const grid = h('div', { class: 'cat-grid' }, ...cats.map((c) => h('button', { class: 'cat', 'aria-pressed': String(c.id === st.categoryId), onclick: (e) => {
     st.categoryId = c.id; haptic(); grid.querySelectorAll('.cat').forEach((b) => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true');
@@ -121,6 +122,7 @@ export function openExpenseForm(exp) {
   const date = h('input', { class: 'input', type: 'date', value: st.date, max: todayKey(), onchange: (e) => (st.date = e.target.value || st.date) });
   const saveBtn = h('button', { class: 'btn btn-primary btn-block', disabled: !(parseAmount(st.amount) > 0), onclick: () => {
     const v = parseAmount(st.amount); if (!(v > 0)) return;
+    if (onSave) { onSave({ amount: v, categoryId: st.categoryId, note: st.note.trim(), date: st.date }); s.close(); return; }
     const recat = exp && exp.source === 'applepay' && exp.categoryId !== st.categoryId;
     M.saveExpense({ ...(exp ? { id: exp.id } : {}), amount: v, categoryId: st.categoryId, note: st.note.trim(), date: st.date, ...(recat ? { catByHand: true } : {}) });
     haptic(12); s.close();
@@ -137,7 +139,7 @@ export function openExpenseForm(exp) {
       h('div', { class: 'field-row', style: { marginTop: '16px' } }, h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Concepto'), note), h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Fecha'), date))],
     foot,
   });
-  if (!exp) setTimeout(() => amount.focus(), 420);
+  if (!from) setTimeout(() => amount.focus(), 420);
 }
 
 /* ---------------- Suscripciones ---------------- */

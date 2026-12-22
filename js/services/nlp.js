@@ -560,7 +560,7 @@ function one(original, now, base = {}) {
   else kind = r.until || (isDayEvent && date) ? 'event' : 'task';
 
   // El evento
-  const known = !!(start || date);
+  const known = !!(start || date), vague = !timed && r.part ? r.part : null;
   if (!timed && r.part && !every && (kind === 'event')) { const h = r.soft ?? PART_HOUR[r.part]; start = setTime(date || today, h, 0); if (!date && start <= now) start = addDays(start, 1); timed = true; }
   else if (!timed && r.part) { /* como evento, si se cambia con un toque */ start = setTime(date || today, r.soft ?? PART_HOUR[r.part], 0); if (!date && start <= now) start = addDays(start, 1); }
   const evTimed = timed || !!(start && r.part);
@@ -573,12 +573,14 @@ function one(original, now, base = {}) {
   const evT = toTitle(s, id, evTimed ? 'timed' : 'day');
   // Avisos dichos en la frase. «Recuérdame a las 5 llamar…» quiere el aviso a esa hora, no antes
   let reminders = [...r.reminders];
-  if (evStart && r.nightBefore) reminders.push(Math.round((evStart - setTime(addDays(startOfDay(evStart), -1), 21, 0)) / 60000));
-  if (evStart && r.remindAt && evTimed) { const h = pickHour(r.remindAt, r.remindAt.part || r.part, {}).h; const m = Math.round((evStart - setTime(evStart, h, r.remindAt.m)) / 60000); if (m > 0) reminders.push(m); }
+  const pinned = []; // los que son a una hora fija: no se mueven si luego se cambia la hora del evento
+  if (evStart && r.nightBefore) pinned.push(Math.round((evStart - setTime(addDays(startOfDay(evStart), -1), 21, 0)) / 60000));
+  if (evStart && r.remindAt && evTimed) { const h = pickHour(r.remindAt, r.remindAt.part || r.part, {}).h; const m = Math.round((evStart - setTime(evStart, h, r.remindAt.m)) / 60000); if (m > 0) pinned.push(m); }
+  reminders.push(...pinned);
   if (!reminders.length && evTimed && ((nudge && doing) || r.relative != null || word(W.ALARM, name))) reminders = [0];
   if (!evTimed) reminders = reminders.map((m) => (m % 1440 === 0 ? m - 540 : m)); // «un día antes» de algo de todo el día: a las 9
   if (!evTimed && r.moment) evT.detail = [moment, evT.detail].filter(Boolean).join('. ').replace(/([^.])$/, '$1.');
-  const event = { title: evT.title, detail: evT.detail, location: evT.location, start: evStart, end: evEnd, allDay: !evTimed, rrule, understood: known, alt: evTimed && alt && !r.part ? alt : null, reminders: reminders.length ? [...new Set(reminders)].filter((m) => m >= 0 && m <= 40320).sort((a, b) => b - a).slice(0, 2) : null };
+  const event = { title: evT.title, detail: evT.detail, location: evT.location, start: evStart, end: evEnd, allDay: !evTimed, rrule, understood: known, alt: evTimed && alt && !r.part ? alt : null, vague: evTimed ? vague : null, pinned, reminders: reminders.length ? [...new Set(reminders)].filter((m) => m >= 0 && m <= 40320).sort((a, b) => b - a).slice(0, 2) : null };
 
   // La tarea
   let repeat = 'none', days = [];
@@ -590,7 +592,13 @@ function one(original, now, base = {}) {
     date: repeat === 'none' && known ? startOfDay(date || start) : null,
     time: exact && !r.before && start ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : null,
     moment: r.limit ? t(`Antes del ${dayShortMonth(r.limit)}`) : r.before && start ? t(`Antes de las ${pad(start.getHours())}:${pad(start.getMinutes())}`) : exact ? null : moment };
-  return { kind, event, task, date: r.date, part: r.part };
+  return { kind, asked, event, task, date: r.date, part: r.part };
+}
+
+/** ¿Se ha quedado a medias? («apúntame que mañana a las 5 tengo…»). Sirve para no cortar el dictado antes de tiempo. */
+export function unfinished(text) {
+  const last = fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).pop();
+  return !!last && (W.HANGING.has(last) || !understand(text).task.title);
 }
 
 /** La frase, como evento del calendario. */

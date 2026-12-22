@@ -50,6 +50,9 @@ export function relDay(d, { withDate = false } = {}) {
   return `${weekdayName(d)}, ${dayShortMonth(d)}`;
 }
 
+/** Un día o un mes en mitad de una frase: en minúscula, menos en inglés y en alemán, que los escriben con mayúscula. */
+export const midText = (s) => (['en', 'de'].includes(lang()) && !['Hoy', 'Mañana', 'Ayer'].includes(s) ? s : s.toLowerCase());
+
 /** "en 3 días", "mañana", "hoy" */
 export function inDays(n) {
   if (n === 0) return 'hoy';

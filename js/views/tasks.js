@@ -6,10 +6,11 @@ import { segmented, ring, empty, art, fab, pageHead, sectionTitle } from '../ui/
 import { swipeable } from '../ui/swipe.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
-import { todayKey, key, fromKey, addDays, relDay, dayShortMonth, longDate, DOW_SHORT } from '../core/dates.js';
+import { todayKey, key, fromKey, addDays, relDay, midText, dayShortMonth, longDate, DOW_SHORT } from '../core/dates.js';
 import * as Tasks from '../domain/tasks.js';
 import { speechSupported, listen } from '../services/speech.js';
-import { parseTask } from '../services/nlp.js';
+import { parseTask, unfinished } from '../services/nlp.js';
+import { t as tr } from '../core/i18n.js';
 
 let tab = 'today';
 let showDone = true;
@@ -94,9 +95,13 @@ function deleteWithUndo(t) {
   toast('Tarea borrada', { action: 'Deshacer', onAction: undo });
 }
 
-/** Formulario de tarea: crear o editar. */
-export function openTaskForm({ task, preset, date, dictate } = {}) {
-  const t = task || {};
+/**
+ * Formulario de tarea: crear o editar.
+ * draft: valores de partida de una que aún no existe (lo que ha entendido Rit). Con él se pueden dar también:
+ *   label: el texto del botón · onSave(datos): qué hacer al guardar (devuelve false para no cerrar) · other: { label, onTap }, otra salida.
+ */
+export function openTaskForm({ task, preset, date, dictate, draft, label, onSave, other } = {}) {
+  const t = task || draft || {};
   const st = {
     title: t.title || '', note: t.note || '',
     when: t.date ? (t.date === todayKey() ? 'today' : t.date === key(addDays(new Date(), 1)) ? 'tomorrow' : 'date') : date ? 'date' : 'today',
@@ -112,7 +117,7 @@ export function openTaskForm({ task, preset, date, dictate } = {}) {
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); if (smart) understand(); save(); } } });
   const mic = h('button', { class: 'task-mic', type: 'button', 'aria-label': 'Dictar la tarea', onclick: () => toggleMic() }, icon('mic'));
   const heard = h('div', { class: 'task-heard', 'aria-live': 'polite' });
-  const titleRow = h('div', { class: 'task-title-row' }, title, task ? null : mic);
+  const titleRow = h('div', { class: 'task-title-row' }, title, task || draft ? null : mic);
   const note = h('textarea', { class: 'textarea', placeholder: 'Nota (opcional)', rows: 2, value: st.note, oninput: (e) => (st.note = e.target.value) });
 
   const whenBox = h('div');
@@ -135,8 +140,9 @@ export function openTaskForm({ task, preset, date, dictate } = {}) {
   };
   drawWhen(); drawRepeat();
 
-  const saveBtn = h('button', { class: 'btn btn-primary btn-block', disabled: !st.title.trim(), onclick: () => save() }, task ? 'Guardar' : 'Añadir tarea');
+  const saveBtn = h('button', { class: 'btn btn-primary btn-block', disabled: !st.title.trim(), onclick: () => save() }, label || (task ? 'Guardar' : 'Añadir tarea'));
   const foot = [saveBtn];
+  if (other) foot.push(h('button', { class: 'btn btn-block btn-ghost', onclick: () => { s.close(); other.onTap(read()); } }, other.label));
   if (task) foot.push(h('button', { class: 'btn btn-block btn-ghost', style: { color: 'var(--danger)' }, onclick: async () => {
     if (!(await confirmSheet({ title: '¿Borrar esta tarea?', message: Tasks.isRoutine(task) ? 'Se borrará la rutina y su historial.' : '' }))) return;
     s.close(); deleteWithUndo(task);
@@ -144,7 +150,7 @@ export function openTaskForm({ task, preset, date, dictate } = {}) {
 
   const s = openSheet({ title: task ? 'Editar tarea' : preset === 'routine' ? 'Nueva rutina' : 'Nueva tarea', body: [h('div', { style: { marginBottom: '20px' } }, titleRow, heard), whenBox, repeatBox, note], foot, onClose: () => rec && rec.abort() });
   if (dictate) setTimeout(() => toggleMic(), 450);
-  else if (!task) setTimeout(() => title.focus(), 420);
+  else if (!task && !draft) setTimeout(() => title.focus(), 420);
 
   function say(text, kind = '') { heard.className = `task-heard ${kind} ${text ? 'show' : ''}`; heard.textContent = text; }
 
@@ -155,18 +161,11 @@ export function openTaskForm({ task, preset, date, dictate } = {}) {
     haptic(10); title.blur();
     mic.classList.add('is-listening'); say('Te escucho…', 'live');
     rec = listen({
+      halfway: unfinished,
       onText: (t) => { title.value = t; st.title = t; saveBtn.disabled = !t.trim(); say('Te escucho…', 'live'); },
       onEnd: (t, aborted) => { rec = null; mic.classList.remove('is-listening'); if (aborted) { if (t) understand(); return; } if (t) understand(); else say('No te he oído. Toca el micrófono y prueba otra vez', 'warn'); },
       onError: (msg, code) => { rec = null; mic.classList.remove('is-listening'); say(msg, 'warn'); if (code === 'service-not-allowed' || code === 'start') title.focus(); },
     });
-  }
-
-  /** "Los lunes y jueves", "Cada día"… para confirmar lo que se ha entendido. */
-  function repeatWords(p) {
-    if (p.repeat !== 'custom' || p.days.join() === '6,7') return Tasks.repeatLabel({ type: p.repeat, days: p.days });
-    const n = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
-    const w = p.days.map((d) => n[d - 1]);
-    return `Los ${w.length > 1 ? `${w.slice(0, -1).join(', ')} y ${w[w.length - 1]}` : w[0]}`;
   }
 
   /** Lee lo dictado y rellena el día y la repetición. */
@@ -177,30 +176,36 @@ export function openTaskForm({ task, preset, date, dictate } = {}) {
     if (!p.title) return;
     title.value = p.title; st.title = p.title; saveBtn.disabled = false;
     const bits = [];
-    if (p.repeat !== 'none') { st.repeat = p.repeat; if (p.repeat === 'custom') st.days = p.days; bits.push(repeatWords(p)); }
+    if (p.repeat !== 'none') { st.repeat = p.repeat; if (p.repeat === 'custom') st.days = p.days; bits.push(Tasks.repeatWords({ type: p.repeat, days: p.days })); }
     else if (p.date) {
       const k = key(p.date);
       if (k === todayKey()) st.when = 'today'; else if (k === key(addDays(new Date(), 1))) st.when = 'tomorrow'; else { st.when = 'date'; st.date = k; }
       bits.push(relDay(p.date, { withDate: st.when === 'date' }));
     }
-    // Lo que se dijo de más (el porqué, los detalles) va a la nota, con la hora delante si la hay
-    const extra = [p.time ? `A las ${p.time}` : '', p.detail].filter(Boolean).join(' · ');
+    // Lo que se dijo de más (el porqué, los detalles) va a la nota, con la hora o el momento delante si los hay
+    const when = p.time ? tr(`A las ${p.time}`) : p.moment || '';
+    const extra = [when, p.detail].filter(Boolean).join(' · ');
     if (extra && !st.note.trim()) { st.note = extra; note.value = extra; }
-    if (p.time) bits.push(p.time);
+    if (when) bits.push(when);
     drawRepeat(); drawWhen();
     haptic(12);
     say(bits.length ? `Entendido: ${bits.join(' · ')}` : 'Entendido. Elige el día abajo si quieres', 'ok');
   }
 
-  function save() {
-    if (rec) { rec.abort(); rec = null; mic.classList.remove('is-listening'); if (smart) understand(); }
-    const name = st.title.trim(); if (!name) return;
-    if (st.repeat === 'custom' && !st.days.length) { toast('Elige al menos un día'); return; }
+  /** Lo que hay ahora mismo en el formulario. */
+  function read() {
     const d = st.when === 'today' ? todayKey() : st.when === 'tomorrow' ? key(addDays(new Date(), 1)) : st.date;
-    const data = { title: name, note: st.note.trim(), repeat: { type: st.repeat, days: st.repeat === 'custom' ? st.days : [] }, date: st.repeat === 'none' ? d : null };
+    return { title: st.title.trim(), note: st.note.trim(), repeat: { type: st.repeat, days: st.repeat === 'custom' ? st.days : [] }, date: st.repeat === 'none' ? d : null };
+  }
+
+  async function save() {
+    if (rec) { rec.abort(); rec = null; mic.classList.remove('is-listening'); if (smart) understand(); }
+    const data = read(); if (!data.title) return;
+    if (st.repeat === 'custom' && !st.days.length) { toast('Elige al menos un día'); return; }
+    if (onSave) { if ((await onSave(data)) !== false) s.close(); return; }
     if (task) data.id = task.id;
     Tasks.save(data);
     haptic(12); s.close();
-    toast(task ? 'Cambios guardados' : st.repeat !== 'none' ? 'Rutina creada' : d === todayKey() ? 'Tarea añadida' : `Tarea para ${relDay(fromKey(d)).toLowerCase()}`, { ico: 'check' });
+    toast(task ? 'Cambios guardados' : st.repeat !== 'none' ? 'Rutina creada' : data.date === todayKey() ? 'Tarea añadida' : `Tarea para ${midText(relDay(fromKey(data.date)))}`, { ico: 'check' });
   }
 }

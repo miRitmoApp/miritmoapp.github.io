@@ -156,6 +156,9 @@ button.row { width: 100%; text-align: left; }
 .input-amount:focus { background: transparent; border-color: transparent; }
 input[type="date"], input[type="time"] { min-width: 0; display: flex; align-items: center; }
 input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+/* Una aclaración justo debajo de un campo («Termina al día siguiente», «Se repite cada martes») */
+.field-note { margin: -4px 4px 12px; min-height: 20px; }
+.field-note .link-btn { margin: -10px 0 -10px auto; padding: 10px 0 10px 12px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
 .form-group { background: var(--surface); border-radius: var(--r-md); margin-bottom: var(--s3); }
 .form-group .row { background: transparent; min-height: 52px; }

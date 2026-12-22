@@ -4,11 +4,11 @@ import { h, haptic, fill } from '../core/dom.js';
 import { icon } from '../ui/icons.js';
 import { ring, empty, art } from '../ui/widgets.js';
 import { openSheet } from '../ui/sheet.js';
-import { monthYear, monthName, DOW_SHORT } from '../core/dates.js';
+import { monthYear, monthName, midText, DOW_SHORT } from '../core/dates.js';
 import { money } from '../core/format.js';
 import * as Month from '../domain/month.js';
 import { hm } from '../domain/sleep.js';
-import { lang, locale } from '../core/i18n.js';
+import { locale } from '../core/i18n.js';
 
 const PCT = new Intl.NumberFormat(locale(), { style: 'percent', maximumFractionDigits: 0 });
 const pct = (x) => PCT.format(x);
@@ -25,7 +25,7 @@ export function monthCard() {
   return h('button', { class: `card room-mini month-mini tappable ${f.closed ? 'is-closed' : ''}`, onclick: () => { haptic(); openMonth(f); } },
     ring(st.tasks.pct || 0, { size: 40, stroke: 4 }),
     h('div', { class: 'row-main' },
-      h('div', { class: 'card-title' }, f.closed ? `Ya está tu resumen de ${['en', 'de'].includes(lang()) ? monthName(d) : monthName(d).toLowerCase()}` : 'Tu mes'),
+      h('div', { class: 'card-title' }, f.closed ? `Ya está tu resumen de ${midText(monthName(d))}` : 'Tu mes'),
       h('div', { class: 'room-mini-next' }, bits.join(' · ') || monthName(d))),
     icon('right', 'hero-chev'));
 }

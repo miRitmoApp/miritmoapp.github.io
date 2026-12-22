@@ -1,73 +1,105 @@
-// Hojas para crear/editar eventos y para dictar un plan por voz.
-import { h, haptic, fill, clear } from '../core/dom.js';
-import { locale } from '../core/i18n.js';
+// La hoja para crear y editar eventos, y pasarlos al calendario del teléfono.
+import { h, haptic, fill } from '../core/dom.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { icon } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
 import { switchEl } from '../ui/widgets.js';
-import { key, fromKey, hhmm, relDay, dayMonth, ago } from '../core/dates.js';
-import { parseEvent } from '../services/nlp.js';
-import { speechSupported, listen } from '../services/speech.js';
+import { key, fromKey, addDays, diffDays, hhmm, relDay, dayMonth, ago } from '../core/dates.js';
 import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import * as Reminders from '../domain/reminders.js';
 import { reminderPicker } from '../ui/reminders.js';
 
 const pad = (n) => String(n).padStart(2, '0');
-const combine = (dk, t) => { const d = fromKey(dk); const [hh, mm] = (t || '00:00').split(':').map(Number); d.setHours(hh, mm, 0, 0); return d; };
+const DAY = 1440; // minutos
+const toMin = (t) => { const [hh, mm] = (t || '00:00').split(':').map(Number); return hh * 60 + mm; };
+const toTime = (min) => { const m = ((min % DAY) + DAY) % DAY; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
+const atMin = (dk, min) => { const d = fromKey(dk); d.setMinutes(min); return d; }; // con setMinutes no falla el día del cambio de hora
+/** Las descripciones de Google pueden traer etiquetas HTML: esas no se enseñan, pero se conservan. */
+const isHtml = (s) => /<\/?[a-z][^>]*>/i.test(s);
 
-/** Campos de evento reutilizables (título, todo el día, fecha, horas, avisos, lugar). Devuelve { el, read, setFrom } */
+/**
+ * Los campos de un evento: título, todo el día, fecha, horas, avisos, lugar y nota.
+ * init: valores de partida (un evento, lo que ha entendido Rit o solo el día). event: el que se edita, si ya existe.
+ */
 function eventFields(init, event = null) {
+  const first = init.start || new Date(), timed = !!init.start && !init.allDay;
   const st = {
-    title: init.title || '', allDay: !!init.allDay,
-    date: key(init.start || new Date()),
-    from: init.start && !init.allDay ? hhmm(init.start) : defaultHour(),
-    to: init.end && !init.allDay ? hhmm(init.end) : plusHour(init.start && !init.allDay ? hhmm(init.start) : defaultHour()),
+    title: init.title || '', allDay: !!init.allDay, date: key(first),
+    last: key(init.allDay && init.end ? addDays(init.end, -1) : first), // último día de los de todo el día
+    from: timed ? hhmm(init.start) : defaultHour(),
+    mins: timed && init.end > init.start ? Math.round((init.end - init.start) / 60000) : 60, // lo que dura
     location: init.location || '', note: init.note || '', rrule: init.rrule || null,
   };
+  const nights = timed && st.mins >= DAY ? diffDays(init.start, init.end) : 0; // con hora y de varios días
   const title = h('input', { class: 'input input-xl', placeholder: 'Título', value: st.title, enterkeyhint: 'done', oninput: (e) => (st.title = e.target.value) });
-  const date = h('input', { class: 'input', type: 'date', value: st.date, onchange: (e) => { st.date = e.target.value || st.date; rem && rem.refresh(); } });
-  const from = h('input', { class: 'input', type: 'time', value: st.from, onchange: (e) => { const old = st.from; st.from = e.target.value; if (st.to <= old || st.to <= st.from) { st.to = plusHour(st.from, durationMin(old, st.to)); to.value = st.to; } rem && rem.refresh(); } });
-  const to = h('input', { class: 'input', type: 'time', value: st.to, onchange: (e) => (st.to = e.target.value) });
-  const times = h('div', { class: 'field-row', style: { display: st.allDay ? 'none' : '' } },
+
+  // Con hora: «Fecha» y, debajo, a qué hora empieza y termina. De todo el día: del primer día al último.
+  const date = h('input', { class: 'input', type: 'date', value: st.date, onchange: () => {
+    const v = date.value || (date.value = st.date); // «Restablecer» en el iPhone lo deja vacío: vuelve al que había
+    st.last = key(addDays(fromKey(v), Math.max(0, diffDays(fromKey(st.date), fromKey(st.last))))); // al mover el primer día, dura lo mismo
+    st.date = v; draw(); rem && rem.refresh();
+  } });
+  const last = h('input', { class: 'input', type: 'date', value: st.last, onchange: () => { st.last = last.value || (last.value = st.last); } });
+  const from = h('input', { class: 'input', type: 'time', value: st.from, onchange: () => { st.from = from.value || (from.value = st.from); draw(); rem && rem.refresh(); } }); // dura lo mismo: el final se mueve con el principio
+  const to = h('input', { class: 'input', type: 'time', onchange: () => {
+    if (!to.value) { draw(); return; }
+    const m = toMin(to.value) - toMin(st.from) + nights * DAY;
+    st.mins = m < 0 ? m + DAY : m; // antes de la hora de empezar: es del día siguiente
+    ends();
+  } });
+  const dateLabel = h('span', { class: 'field-label' });
+  const lastField = h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Termina'), last);
+  const days = h('div', null, h('label', { class: 'field' }, dateLabel, date), lastField);
+  const times = h('div', { class: 'field-row' },
     h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Empieza'), from),
     h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Termina'), to));
-  const allDaySw = switchEl(st.allDay, (v) => { st.allDay = v; times.style.display = v ? 'none' : ''; rem && rem.setAllDay(v); });
-  const repeatNote = h('div', { class: 'row-sub', style: { margin: '-4px 4px 12px', display: st.rrule ? '' : 'none' } }, icon('repeat'), h('span', null, rruleLabel(st.rrule)));
-  const loc = h('input', { class: 'input', placeholder: 'Lugar (opcional)', value: st.location, oninput: (e) => (st.location = e.target.value) });
+  const endDay = h('div', { class: 'row-sub field-note' });
+  /** Si no acaba el mismo día, lo dice. */
+  function ends() {
+    const n = st.allDay ? 0 : Math.floor((toMin(st.from) + st.mins - 1) / DAY); // justo a las 00:00 aún es ese día
+    endDay.hidden = !n;
+    if (n) fill(endDay, icon('calendar'), h('span', null, n === 1 ? 'Termina al día siguiente' : `Termina el ${dayMonth(addDays(fromKey(st.date), n))}`));
+  }
+  function draw() {
+    dateLabel.textContent = st.allDay ? 'Empieza' : 'Fecha';
+    days.className = st.allDay ? 'field-row' : '';
+    lastField.hidden = !st.allDay; times.hidden = st.allDay;
+    if (st.last < st.date) st.last = st.date;
+    last.value = st.last; last.min = st.date;
+    to.value = toTime(toMin(st.from) + st.mins);
+    ends();
+  }
+  const allDaySw = switchEl(st.allDay, (v) => { st.allDay = v; draw(); rem && rem.setAllDay(v); });
 
-  const startsAt = () => (st.allDay ? fromKey(st.date) : combine(st.date, st.from));
-  const rem = eventReminders(event, st.allDay, startsAt, () => !!(st.rrule || (event && event.recurring)));
+  const repeat = st.rrule ? h('div', { class: 'row-sub field-note' }, icon('repeat'), h('span', null, rruleLabel(st.rrule)),
+    event ? null : h('button', { class: 'link-btn', type: 'button', onclick: () => { st.rrule = null; repeat.remove(); haptic(); rem && rem.refresh(); } }, 'Que no se repita')) : null;
+  const loc = h('input', { class: 'input', placeholder: 'Lugar (opcional)', value: st.location, enterkeyhint: 'done', oninput: (e) => (st.location = e.target.value) });
+  const note = isHtml(st.note) ? null : h('textarea', { class: 'textarea', rows: 2, placeholder: 'Nota (opcional)', value: st.note, oninput: (e) => (st.note = e.target.value) });
+
+  const startsAt = () => (st.allDay ? fromKey(st.date) : atMin(st.date, toMin(st.from)));
+  const rem = eventReminders(event, init.reminders, st.allDay, startsAt, () => !!(st.rrule || (event && event.recurring)));
   const wasAllDay = st.allDay;
-  const basics = () => JSON.stringify([st.title.trim(), st.allDay, st.date, st.from, st.to, st.location.trim()]);
+  const basics = () => JSON.stringify([st.title.trim(), st.allDay, st.date, st.allDay ? st.last : [st.from, st.mins], st.location.trim(), st.note.trim()]);
   const before = basics();
+  draw();
 
   const el = h('div', null,
     h('div', { style: { marginBottom: '16px' } }, title),
     h('div', { class: 'form-group' }, h('div', { class: 'row' }, h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Todo el día')), allDaySw)),
-    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Fecha'), date),
-    times, repeatNote, rem && rem.el,
-    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Lugar'), loc));
+    days, times, endDay, repeat, rem && rem.el,
+    h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Lugar'), loc),
+    note && h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Nota'), note));
 
   return {
     el, st,
     focusTitle: () => title.focus(),
-    setFrom(p) {
-      if (p.title != null) { st.title = p.title; title.value = p.title; }
-      if (p.detail != null) st.note = p.detail; // lo que se dijo de más, en la nota del evento
-      if (p.start) { st.date = key(p.start); date.value = st.date; }
-      st.allDay = !!p.allDay; allDaySw.querySelector('input').checked = st.allDay; times.style.display = st.allDay ? 'none' : '';
-      if (!p.allDay && p.start) { st.from = hhmm(p.start); st.to = hhmm(p.end); from.value = st.from; to.value = st.to; }
-      st.rrule = p.rrule || null; if (rem) { rem.setAllDay(st.allDay); rem.refresh(); }
-      repeatNote.style.display = st.rrule ? '' : 'none'; repeatNote.lastChild.textContent = rruleLabel(st.rrule);
-    },
     /** ¿Ha cambiado algo que no sean los avisos? */
     changed: () => basics() !== before,
     read() {
       const start = startsAt();
-      let end = st.allDay ? new Date(fromKey(st.date).getTime() + 86400000) : combine(st.date, st.to);
-      if (end <= start) end = new Date(start.getTime() + (st.allDay ? 86400000 : 3600000));
-      const data = { title: st.title.trim(), allDay: st.allDay, start, end, location: st.location.trim(), note: st.note, rrule: st.rrule };
+      const end = st.allDay ? addDays(fromKey(st.last < st.date ? st.date : st.last), 1) : atMin(st.date, toMin(st.from) + (st.mins || 60));
+      const data = { title: st.title.trim(), allDay: st.allDay, start, end, location: st.location.trim(), note: st.note.trim(), rrule: st.rrule };
       // Los avisos de un evento que ya existe solo se mandan si los has cambiado (o si pasa a ser de todo el día, o al revés)
       const list = rem && (!event || rem.touched() || st.allDay !== wasAllDay) ? rem.value() : null;
       if (list) data.reminders = list;
@@ -77,9 +109,9 @@ function eventFields(init, event = null) {
 }
 
 /** El selector de avisos del evento. Solo donde alguien pueda avisar: Google Calendar. */
-function eventReminders(event, allDay, start, repeats) {
+function eventReminders(event, said, allDay, start, repeats) {
   if (event ? event.source === 'local' : !Events.googleOn()) return null;
-  if (!event) return reminderPicker({ list: Reminders.forNew(allDay), allDay, start, repeats });
+  if (!event) return reminderPicker({ list: said || Reminders.forNew(allDay), allDay, start, repeats });
   const now = Reminders.of(event);
   const google = !allDay && now && now.auto && G.defaultReminders();
   const list = (now && now.list) || (google ? google.popup : null);
@@ -90,8 +122,6 @@ function eventReminders(event, allDay, start, repeats) {
 }
 
 function defaultHour() { const d = new Date(); d.setMinutes(0); d.setHours(Math.min(d.getHours() + 1, 23)); return hhmm(d); }
-function plusHour(t, mins = 60) { const [hh, mm] = t.split(':').map(Number); const m = Math.min(hh * 60 + mm + mins, 23 * 60 + 59); return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; }
-function durationMin(a, b) { const f = (t) => { const [x, y] = t.split(':').map(Number); return x * 60 + y; }; const d = f(b) - f(a); return d > 0 ? d : 60; }
 /** Pregunta sobre un evento que se repite: ¿a qué días afecta? options: [[id, título, detalle, en rojo]] */
 function askDays(text, options) {
   return new Promise((resolve) => {
@@ -109,7 +139,8 @@ const askScope = (ev) => askDays(`«${ev.title}». ¿Qué días quieres borrar? 
   ['all', 'Todos los días', 'Se borra entero, también los pasados', true]]);
 const askReminderScope = (ev) => askDays('¿En qué días quieres estos avisos?', [['all', 'Todos los días', 'Cada vez que se repita'], thisDay(ev)]);
 
-function rruleLabel(r) {
+/** «Se repite cada martes», «Se repite cada mes»… */
+export function rruleLabel(r) {
   if (!r) return '';
   if (r.includes('DAILY')) return /INTERVAL=(\d+)/.test(r) && RegExp.$1 !== '1' ? `Se repite cada ${RegExp.$1} días` : 'Se repite cada día';
   if (r.includes('YEARLY')) return 'Se repite cada año';
@@ -124,7 +155,6 @@ function rruleLabel(r) {
 const destination = () => (Events.googleOn() ? 'Google Calendar' : 'Ritmo');
 
 async function saveEvent(data, existing) {
-  if (!data.title) { toast('Ponle un título'); return false; }
   try {
     const r = existing ? await Events.edit(existing, data) : await Events.create(data);
     haptic(12);
@@ -133,15 +163,20 @@ async function saveEvent(data, existing) {
   } catch (e) { toast(e.message || 'No se pudo guardar'); return false; }
 }
 
-/** Crear o editar un evento a mano. */
-export function openEventForm({ event, date } = {}) {
-  const init = event || { start: date ? withHour(date) : null, allDay: false };
-  if (init.start && !event) init.end = new Date(init.start.getTime() + 3600000);
+/**
+ * Crear o editar un evento a mano.
+ * draft: valores de partida de uno que aún no existe (lo que ha entendido Rit). Con él se pueden dar también:
+ *   label: el texto del botón · onSave(datos): qué hacer al guardar (devuelve false para no cerrar) · other: { label, onTap }, otra salida.
+ */
+export function openEventForm({ event, date, draft, label, onSave, other } = {}) {
+  const init = event || draft || { start: date ? withHour(date) : null, allDay: false };
   const f = eventFields(init, event);
   const save = async () => {
     const data = f.read();
+    if (!data.title) { toast('Ponle un título'); f.focusTitle(); return false; }
+    if (onSave) return (await onSave(data)) !== false;
     // En un evento que se repite, los avisos nuevos pueden ser para ese día o para todos
-    if (event && event.recurring && event.seriesId && data.reminders && data.title) {
+    if (event && event.recurring && event.seriesId && data.reminders) {
       const scope = await askReminderScope(event);
       if (!scope) return false;
       if (scope === 'all') {
@@ -152,8 +187,9 @@ export function openEventForm({ event, date } = {}) {
     }
     return saveEvent(data, event);
   };
-  const saveBtn = h('button', { class: 'btn btn-primary btn-block', onclick: async () => { saveBtn.disabled = true; if (await save()) s.close(); else saveBtn.disabled = false; } }, event ? 'Guardar cambios' : 'Añadir evento');
+  const saveBtn = h('button', { class: 'btn btn-primary btn-block', onclick: async () => { saveBtn.disabled = true; if (await save()) s.close(); else saveBtn.disabled = false; } }, label || (event ? 'Guardar cambios' : 'Añadir evento'));
   const foot = [saveBtn];
+  if (other) foot.push(h('button', { class: 'btn btn-block btn-ghost', onclick: () => { s.close(); other.onTap(f.read()); } }, other.label));
   if (event) foot.push(h('button', { class: 'btn btn-block btn-ghost', style: { color: 'var(--danger)' }, onclick: async () => {
     if (event.recurring && event.seriesId) {
       const scope = await askScope(event);
@@ -172,79 +208,10 @@ export function openEventForm({ event, date } = {}) {
       event && event.source === 'local' ? h('p', { class: 'small faint', style: { margin: '10px 4px 8px' } }, 'Este evento solo está en Ritmo, que no puede mandarte avisos. Pásalo al calendario del teléfono para que te avise.') : null],
     foot,
   });
-  if (!event) setTimeout(() => f.focusTitle(), 420);
+  if (!event && !draft) setTimeout(() => f.focusTitle(), 420);
 }
 
 function withHour(d) { const x = new Date(d); const n = new Date(); x.setHours(Math.min(n.getHours() + 1, 23), 0, 0, 0); return x; }
-
-/** Dictar un plan: hablas, Ritmo lo entiende y lo añade a tu calendario. */
-export function openDictation() {
-  let parsed = null, rec = null;
-  const live = h('div', { class: 'dict-text', 'data-empty': 'true' }, 'Toca el micrófono y di tu plan');
-  const mic = h('button', { class: 'dict-mic', 'aria-label': 'Dictar', onclick: () => toggleMic() }, icon('mic'));
-  const input = h('textarea', { class: 'textarea dict-input', rows: 2, placeholder: 'O escríbelo aquí: «Cena con Laura el sábado a las 9»', oninput: (e) => interpret(e.target.value) });
-  const preview = h('div', { class: 'dict-preview' });
-  const f = eventFields({ start: null, allDay: false });
-  const editBox = h('div', { class: 'dict-edit', hidden: true }, f.el);
-  const saveBtn = h('button', { class: 'btn btn-primary btn-block', disabled: true, onclick: () => commit() }, icon(Events.googleOn() ? 'google' : 'check'), h('span', null, `Añadir a ${destination()}`));
-  const examples = h('div', { class: 'dict-examples' },
-    ...['El jueves a las 5, dentista', 'Cena con Laura el sábado a las 9 de la noche', 'Gimnasio todos los lunes a las 7 de la tarde'].map((t) =>
-      h('button', { class: 'chip', onclick: () => { input.value = t; interpret(t); } }, `«${t}»`)));
-
-  const s = openSheet({
-    title: 'Dicta un plan',
-    body: h('div', { class: 'dict' }, h('div', { class: 'dict-stage' }, mic, live), input, examples, preview, editBox),
-    foot: [saveBtn],
-    onClose: () => rec && rec.abort(),
-  });
-
-  if (!speechSupported()) {
-    mic.classList.add('is-off');
-    live.textContent = 'Toca el cuadro de texto y pulsa el micrófono del teclado para dictar';
-  } else setTimeout(() => toggleMic(), 450);
-
-  function toggleMic() {
-    if (!speechSupported()) { input.focus(); return; }
-    if (rec) { rec.stop(); return; }
-    haptic(10);
-    mic.classList.add('is-listening'); live.dataset.empty = 'true'; live.textContent = 'Te escucho…';
-    rec = listen({
-      onText: (t) => { live.dataset.empty = 'false'; live.textContent = t; input.value = t; interpret(t); },
-      onEnd: () => { rec = null; mic.classList.remove('is-listening'); if (!input.value) { live.dataset.empty = 'true'; live.textContent = 'Toca el micrófono y di tu plan'; } },
-      onError: (msg, code) => { rec = null; mic.classList.remove('is-listening'); live.dataset.empty = 'true'; live.textContent = msg; if (code === 'service-not-allowed' || code === 'start') input.focus(); },
-    });
-  }
-
-  function interpret(text) {
-    parsed = text.trim() ? parseEvent(text) : null;
-    examples.hidden = !!parsed;
-    if (!parsed) { clear(preview); editBox.hidden = true; saveBtn.disabled = true; return; }
-    if (!parsed.start) { const d = new Date(); parsed.start = new Date(d.getFullYear(), d.getMonth(), d.getDate()); parsed.end = new Date(parsed.start.getTime() + 86400000); parsed.allDay = true; }
-    f.setFrom(parsed);
-    fill(preview, summaryCard(parsed));
-    saveBtn.disabled = !parsed.title;
-  }
-
-  function summaryCard(p) {
-    const when = p.allDay ? `${relDay(p.start, { withDate: true })} · Todo el día` : `${relDay(p.start, { withDate: true })} · ${hhmm(p.start)} – ${hhmm(p.end)}`;
-    return h('div', { class: 'dict-card' },
-      h('div', { class: 'dict-card-date' }, h('span', null, p.start.toLocaleDateString(locale(), { month: 'short' }).replace('.', '')), h('b', null, p.start.getDate())),
-      h('div', { class: 'row-main' },
-        h('div', { class: 'row-title wrap' }, p.title || 'Sin título'),
-        h('div', { class: 'row-sub' }, icon(p.allDay ? 'calendar' : 'clock'), h('span', null, when)),
-        p.rrule ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, rruleLabel(p.rrule))) : null,
-        !p.understood ? h('div', { class: 'row-sub' }, h('span', null, 'No he oído fecha: lo pongo hoy')) : null,
-        p.detail ? h('div', { class: 'row-sub plan-note' }, icon('edit'), h('span', null, p.detail)) : null),
-      h('button', { class: 'icon-btn filled', 'aria-label': 'Corregir', onclick: () => { editBox.hidden = !editBox.hidden; } }, icon('edit')));
-  }
-
-  async function commit() {
-    const data = f.read();
-    if (!data.title) { toast('Falta el título'); return; }
-    saveBtn.disabled = true;
-    if (await saveEvent(data)) s.close(); else saveBtn.disabled = false;
-  }
-}
 
 export function eventTimeLabel(e) {
   if (e.allDay) return 'Todo el día';
@@ -272,7 +239,9 @@ export function addToPhoneCalendar(ev) {
     `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@ritmo`, `DTSTAMP:${utc(new Date())}`,
     ev.allDay ? `DTSTART;VALUE=DATE:${day(ev.start)}` : `DTSTART:${utc(ev.start)}`,
     ev.allDay ? `DTEND;VALUE=DATE:${day(ev.end)}` : `DTEND:${utc(ev.end)}`,
-    `SUMMARY:${esc(ev.title || 'Evento')}`, ev.location ? `LOCATION:${esc(ev.location)}` : null, ev.rrule ? ev.rrule : null,
+    `SUMMARY:${esc(ev.title || 'Evento')}`, ev.location ? `LOCATION:${esc(ev.location)}` : null, ev.rrule ? ev.rrule : null, ev.note && !isHtml(ev.note) ? `DESCRIPTION:${esc(ev.note)}` : null,
+    // Con los avisos de siempre, para que el teléfono avise aunque no haya Google Calendar
+    ...(ev.reminders || Reminders.forNew(ev.allDay)).flatMap((m) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(ev.title || 'Evento')}`, `TRIGGER:-PT${m}M`, 'END:VALARM']),
     'END:VEVENT', 'END:VCALENDAR'].filter(Boolean);
   const file = new File([lines.join('\r\n')], `${(ev.title || 'evento').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'evento'}.ics`, { type: 'text/calendar' });
   const url = URL.createObjectURL(file);

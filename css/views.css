@@ -125,28 +125,6 @@
 .buy-total { display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 20px; }
 .chip-count { font-size: 12px; opacity: .6; margin-left: 2px; }
 
-/* ---------- Dictado ---------- */
-.dict-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0 20px; }
-.dict-mic { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; transition: transform var(--t) var(--spring); }
-.dict-mic svg { width: 32px; height: 32px; }
-.dict-mic:active { transform: scale(.92); }
-.dict-mic.is-off { background: var(--surface); color: var(--text-3); }
-.dict-mic::before, .dict-mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ink); opacity: 0; }
-.dict-mic.is-listening::before { animation: pulse 1.6s var(--ease-out) infinite; }
-.dict-mic.is-listening::after { animation: pulse 1.6s var(--ease-out) infinite .8s; }
-@keyframes pulse { from { transform: scale(1); opacity: .5; } to { transform: scale(1.7); opacity: 0; } }
-.dict-text { font-size: 22px; font-weight: 600; letter-spacing: -.02em; text-align: center; min-height: 30px; max-width: 320px; line-height: 1.3; }
-.dict-text[data-empty="true"] { color: var(--text-3); font-size: 17px; font-weight: 500; }
-.dict-input { min-height: 64px; margin-bottom: 12px; }
-.dict-examples { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.dict-examples .chip { height: auto; min-height: 36px; padding: 8px 14px; white-space: normal; text-align: left; font-weight: 500; }
-.dict-card { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--r-lg); background: var(--surface); animation: rise var(--t) var(--ease) both; }
-.dict-card-date { width: 52px; height: 56px; border-radius: 14px; background: var(--ink); color: var(--on-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
-.dict-card-date span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .7; line-height: 1; }
-.dict-card-date b { font-size: 22px; line-height: 1.15; }
-.dict-card .row-sub { white-space: normal; }
-.dict-edit { margin-top: 16px; animation: rise var(--t) var(--ease) both; }
-
 /* ---------- Ajustes ---------- */
 .set-group { margin-bottom: 24px; }
 .set-group .list { background: var(--surface); }
@@ -259,6 +237,7 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .task-mic:active { transform: scale(.9); }
 .task-mic.is-listening { background: var(--ink); color: var(--on-ink); }
 .task-mic::before, .task-mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ink); opacity: 0; pointer-events: none; }
+@keyframes pulse { from { transform: scale(1); opacity: .5; } to { transform: scale(1.7); opacity: 0; } }
 .task-mic.is-listening::before { animation: pulse 1.6s var(--ease-out) infinite; }
 .task-mic.is-listening::after { animation: pulse 1.6s var(--ease-out) infinite .8s; }
 .task-heard { font-size: 14px; line-height: 1.4; color: var(--text-2); max-height: 0; opacity: 0; overflow: hidden; transition: opacity .2s, max-height .25s, margin .25s; }
@@ -371,15 +350,35 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .rit-card-mic { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; }
 .rit-card-mic svg { width: 20px; height: 20px; }
 .rit-sheet .sheet-head { min-height: 0; }
+.rit-stage .rit { transition: width var(--t) var(--ease), height var(--t) var(--ease); }
+/* Con algo que enseñar, Rit se aparta un poco para que quepa todo */
+.has-result .rit-stage { gap: 10px; padding-bottom: 10px; }
+.has-result .rit-stage .rit { width: 64px; height: 64px; }
+.has-result .rit-examples { display: none; }
 .rit-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 0 14px; }
-.rit-say { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-align: center; line-height: 1.3; padding: 0 12px; min-height: 26px; }
+.rit-say { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-align: center; text-wrap: balance; line-height: 1.3; padding: 0 12px; min-height: 26px; }
 .rit-say.pop { animation: ch-pop-rit .35s var(--spring); }
 @keyframes ch-pop-rit { from { transform: translateY(4px); opacity: .4; } to { transform: none; opacity: 1; } }
-.rit-heard { text-align: center; color: var(--text-2); font-size: 16px; line-height: 1.4; min-height: 22px; margin: 0 8px 14px; }
+.rit-heard { text-align: center; text-wrap: balance; color: var(--text-2); font-size: 16px; line-height: 1.4; min-height: 22px; margin: 0 8px 14px; }
 .rit-heard[data-empty="true"] { visibility: hidden; }
-.rit-plan { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 14px; border-radius: var(--r-lg); background: var(--surface); }
+.rit-plan { display: grid; grid-template-columns: 40px 1fr 44px; column-gap: 12px; align-items: center; padding: 14px 4px 14px 14px; border-radius: var(--r-lg); background: var(--surface); cursor: pointer; }
+.rit-plan:active { background: var(--surface-2); }
+.rit-plan:has(button:active) { background: var(--surface); }
 .rit-plan-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; }
 .rit-plan-ico svg { width: 20px; height: 20px; }
+.rit-plan .row-title { line-height: 1.3; }
+.rit-plan .row-sub { white-space: normal; align-items: flex-start; line-height: 1.35; }
+.rit-plan .row-sub svg { flex-shrink: 0; margin-top: 3px; }
+.rit-plan-act { align-self: start; margin-top: -4px; color: var(--text-3); }
+.rit-plan-act svg { width: 20px; height: 20px; }
+/* Varias cosas en una frase: una lista, cada una con su X */
+.rit-many { background: var(--surface); border-radius: var(--r-lg); overflow: hidden; }
+.rit-many .rit-plan { border-radius: 0; padding-block: 12px; align-items: start; }
+.rit-many .rit-plan + .rit-plan { border-top: .5px solid var(--line); }
+.rit-many .rit-cats { grid-column: 2 / -1; margin: 8px 0 0; padding: 2px 10px 2px 0; }
+.rit-many .rit-cat[aria-pressed="false"] { background: var(--surface-2); }
+.rit-many .rit-plan-act { margin-top: -10px; }
+.rit-tip { text-align: center; margin: 10px 8px 0; }
 .rit-rem { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 8px; padding: 8px 16px 8px 24px; border-radius: var(--r-lg); background: var(--surface); text-align: left; font-size: 15px; transition: background-color var(--t-fast) var(--ease); }
 .rit-rem:active { background: var(--surface-2); }
 .rit-rem svg { width: 18px; height: 18px; flex-shrink: 0; }

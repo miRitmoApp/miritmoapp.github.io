@@ -69,7 +69,7 @@ export function pageHead({ eyebrow, title, actions }) {
 }
 
 export function fab(label, onClick, ico = 'plus', extra = '') {
-  return h('button', { class: `fab ${label ? '' : 'round'} ${extra}`, 'aria-label': label || 'Añadir', onclick: (e) => { haptic(); onClick(e); } }, icon(ico), label ? h('span', null, label) : null);
+  return h('button', { class: `fab ${label ? '' : 'round'} ${extra}`, 'aria-label': label || (ico === 'mic' ? 'Dictar' : 'Añadir'), onclick: (e) => { haptic(); onClick(e); } }, icon(ico), label ? h('span', null, label) : null);
 }
 
 export function switchEl(checked, onChange) {
