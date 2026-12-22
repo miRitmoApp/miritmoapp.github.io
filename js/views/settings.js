@@ -20,8 +20,9 @@ import { relDay, hhmm, midText } from '../core/dates.js';
 import { openHomeEditor } from './home-edit.js';
 import * as Reminders from '../domain/reminders.js';
 import { openReminders } from '../ui/reminders.js';
+import { mailLinks, gmailLink } from '../ui/mail.js';
 
-export const VERSION = '2.8.0';
+export const VERSION = '2.8.1';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -410,20 +411,25 @@ async function openDeviceInfo() {
     warn.length ? h('div', { class: 'card info-warn' }, ...warn.map((w) => h('p', null, w))) : h('div', { class: 'nh-done', style: { marginBottom: '14px' } }, icon('check'), h('span', null, 'Todo bien: Ritmo puede guardar tus datos en este teléfono.')),
     h('div', { class: 'list' }, ...items.map(([k, v]) => h('div', { class: 'row' }, h('div', { class: 'row-main' }, h('div', { class: 'row-sub' }, k), h('div', { class: 'row-title wrap' }, v))))),
     h('button', { class: 'btn btn-secondary btn-block', style: { marginTop: '14px' }, onclick: async () => { try { await navigator.clipboard.writeText(text); toast('Copiado', { ico: 'check' }); } catch (e) { toast('Haz una captura de pantalla'); } } }, 'Copiar la información'),
-    ...helpContact(text),
+    ...helpContact(items),
   ] });
 }
 
-function helpContact(info) {
+function helpContact(items) {
   if (!HELP_EMAIL) return [];
-  const body = `${t('Hola, tengo un problema con Ritmo:')}\n\n${t('(cuéntalo aquí)')}\n\n${info}`;
+  const info = items.map(([k, v]) => `${k}: ${v}`).join(' · ');
+  const { gmail, other } = mailLinks({ to: HELP_EMAIL, subject: t('Ayuda con Ritmo'), text: [t('Hola, tengo un problema con Ritmo:'), t('(cuéntalo aquí)'), info].join('\n\n') });
   const copy = async () => { try { await navigator.clipboard.writeText(HELP_EMAIL); toast('Copiado', { ico: 'check' }); } catch (e) { toast('Haz una captura de pantalla'); } };
+  const link = (ico, title, sub, attrs) => h('a', { class: 'row tappable', style: { textDecoration: 'none', color: 'inherit' }, ...attrs },
+    h('div', { class: 'row-ico' }, icon(ico)), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, title), h('div', { class: 'row-sub' }, sub)), h('span', { class: 'row-end' }, icon('right')));
+  const another = gmail && link('external', 'Otra app de correo', 'Mail, Outlook o la que uses', { href: other });
+  const onStay = () => { another.querySelector('.row-sub').textContent = '¿No se ha abierto Gmail? Toca aquí'; };
   return [
     h('div', { class: 'section-title', style: { marginTop: '26px' } }, 'Escríbenos'),
     h('p', { class: 'small muted', style: { margin: '0 4px 10px' } }, 'Se abre tu correo con esta información ya escrita. Cuéntanos qué ha pasado y envíalo.'),
     h('div', { class: 'list' },
-      h('a', { class: 'row tappable', style: { textDecoration: 'none', color: 'inherit' }, href: `mailto:${HELP_EMAIL}?subject=${encodeURIComponent(t('Ayuda con Ritmo'))}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}` },
-        h('div', { class: 'row-ico' }, icon('mail')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Escribir un correo'), h('div', { class: 'row-sub' }, HELP_EMAIL)), h('span', { class: 'row-end' }, icon('right'))),
+      gmail ? link('mail', 'Escribir en Gmail', HELP_EMAIL, gmailLink(gmail, { onStay })) : link('mail', 'Escribir un correo', HELP_EMAIL, { href: other }),
+      another,
       h('button', { class: 'row tappable', onclick: copy },
         h('div', { class: 'row-ico' }, icon('copy')), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, 'Copiar la dirección'), h('div', { class: 'row-sub' }, 'Por si usas el correo en otro sitio')))),
   ];

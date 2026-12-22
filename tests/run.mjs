@@ -167,6 +167,18 @@ if (!PART) {
   check('sw.js guarda todos los archivos', code.filter((f) => !shell.includes(f)), []);
   check('sw.js no pide archivos que no existen', shell.filter((f) => !existsSync(new URL(f, ROOT))), []);
 
+  /* ---------- Correos ya escritos: en Gmail y en la app que haya ---------- */
+  const { mailLinks } = await imp('js/ui/mail.js');
+  const mail = { to: 'ayuda@ejemplo.com', subject: 'Ayuda & más', text: 'Hola:\n\n¿100 % bien?\nSí' };
+  const read = (url) => Object.fromEntries(url.slice(url.indexOf('?') + 1).split('&').map((x) => x.split('=').map(decodeURIComponent)));
+  const body = 'Hola: \r\n\r\n¿100 % bien? \r\nSí';
+  check('correo en el iPhone: abre la app de Gmail', mailLinks(mail, 'ios').gmail.split('?')[0], 'googlegmail:///co');
+  check('correo en el iPhone: llega entero', read(mailLinks(mail, 'ios').gmail), { to: mail.to, subject: mail.subject, body });
+  check('correo en el ordenador: abre gmail.com', mailLinks(mail, 'web').gmail.split('?')[0], 'https://mail.google.com/mail/');
+  check('correo en el ordenador: llega entero', read(mailLinks(mail, 'web').gmail), { view: 'cm', fs: '1', to: mail.to, su: mail.subject, body });
+  check('correo en Android: basta con «mailto»', mailLinks(mail, 'android').gmail, null);
+  check('correo en otra app: llega entero', [mailLinks(mail, 'ios').other.split('?')[0], read(mailLinks(mail, 'ios').other)], ['mailto:ayuda@ejemplo.com', { subject: mail.subject, body }]);
+
   // Lo que necesita la app en otro idioma va en otro proceso
   const inLang = (part, lang) => {
     const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, TZ: 'Europe/Madrid', RITMO_TEST_PART: part, RITMO_LANG: lang }, encoding: 'utf8' });
