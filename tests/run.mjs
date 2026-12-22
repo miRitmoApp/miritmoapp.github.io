@@ -229,6 +229,18 @@ if (!PART) {
   // boot.js trae main.js con la página ya cargada: si solo se espera a «load», la app nueva no abre sin conexión
   check('sw.js se registra aunque la página ya haya cargado', /readyState === 'complete'\) register\(\); else window\.addEventListener\('load', register\)/.test(readFileSync(new URL('js/main.js', ROOT), 'utf8')), true);
 
+  /* ---------- La página de presentación (conoce/) ---------- */
+  const web = readFileSync(new URL('conoce/index.html', ROOT), 'utf8'), webCss = readFileSync(new URL('conoce/web.css', ROOT), 'utf8'), webJs = readFileSync(new URL('conoce/web.js', ROOT), 'utf8'), viaje = readFileSync(new URL('conoce/viaje.js', ROOT), 'utf8');
+  const usa = [...web.matchAll(/(?:src|href|srcset)="([^"#]+)"/g)].map((m) => m[1]).filter((f) => !/^https?:/.test(f)), falta = usa.filter((f) => !existsSync(new URL(f.split('#')[0] || '.', new URL('conoce/', ROOT))));
+  check('presentación: todo lo que enlaza existe', [usa.length > 30, falta], [true, []]);
+  check('presentación: cada botón tiene la foto de su móvil', [...web.matchAll(/<button[^>]*data-foto="([^"]+)"/g)].map((m) => m[1]).filter((n) => !web.includes(`<img class="foto" data-foto="${n}"`)), []);
+  check('presentación: el recorrido mide lo mismo en web.css y en viaje.js', viaje.match(/ALTOS = ([\d.]+)/)[1], webCss.match(/\.viaje \{[^}]*100svh \* ([\d.]+)/)[1]);
+  const { RECORRIDO } = await imp('conoce/lago.js');
+  check('presentación: usa las fotos y la copia del paisaje de la app', [RECORRIDO.filter(({ key }) => ['f', 'w', 'a'].some((s) => !existsSync(new URL(`scene/${s}-${key}.webp`, ROOT)))), readFileSync(new URL('conoce/lago.js', ROOT), 'utf8').includes(`'${SCENE_CACHE}'`)], [[], true]);
+  // Lo que Google revisa en esta página: para qué se usa su cuenta, y los enlaces a la privacidad y a los términos
+  check('presentación: sigue diciendo lo que revisa Google', ['href="../privacy.html"', 'href="../terminos.html"', 'ver y crear eventos en tu Google Calendar', 'guardar una copia de seguridad en un espacio privado de tu Google Drive'].filter((t) => !web.includes(t)), []);
+  check('presentación: la lista de espera llega a su formulario', [/action: 'https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse'/.test(webJs), (webJs.match(/'entry\.\d+'/g) || []).length], [true, 3]);
+
   /* ---------- Correos ya escritos: en Gmail y en la app que haya ---------- */
   const { mailLinks } = await imp('js/ui/mail.js');
   const mail = { to: 'ayuda@ejemplo.com', subject: 'Ayuda & más', text: 'Hola:\n\n¿100 % bien?\nSí' };
