@@ -98,8 +98,21 @@ function render(first) {
 // Al cerrar la última hoja (por ejemplo, tras crear el perfil del niño) se mira si toca tutorial
 window.addEventListener('ritmo:sheets-closed', () => { if (current) { const id = current.id; scheduleTour(id, { delay: 500, isCurrent: () => current && current.id === id }); } });
 
-function onScroll() { topbar.classList.toggle('is-scrolled', window.scrollY > 44); }
+function onScroll() {
+  const sky = current && current.scene && current.scene(); // en Inicio, la barra espera a que haya pasado el paisaje
+  topbar.classList.toggle('is-scrolled', window.scrollY > (sky ? sky.until : 44)); paintBar(sky && window.scrollY < sky.until ? sky.color : '');
+}
 window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('ritmo:sky', onScroll);
+
+// La barra de estado del teléfono va del color de lo que tiene debajo: el cielo en Inicio y el fondo de siempre en lo demás
+let barColor = null;
+function paintBar(color = barColor || '', force) {
+  if (color === barColor && !force) return; barColor = color;
+  document.documentElement.style.backgroundColor = document.body.style.backgroundColor = color; viewEl.classList.toggle('on-sky', !!color);
+  const t = get().settings.theme || 'auto', dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', color || (dark ? '#000000' : '#FFFFFF')));
+}
 
 // Botón "atrás" (gesto de Android o del navegador): primero cierra hojas abiertas
 window.addEventListener('popstate', (e) => {
@@ -114,10 +127,8 @@ window.addEventListener('popstate', (e) => {
 
 // Tema
 function applyTheme() {
-  const t = get().settings.theme || 'auto';
-  document.documentElement.dataset.theme = t;
-  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#000000' : '#FFFFFF'));
+  document.documentElement.dataset.theme = get().settings.theme || 'auto';
+  paintBar(undefined, true);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
@@ -163,7 +174,7 @@ if (g && !g.ok && g.message) setTimeout(() => toast(g.message), 400);
 if (!g) autoRenew();
 ensureAccountHint();
 // Pide al navegador que no borre los datos de Ritmo cuando le falte espacio
-try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 
 buildTabs();
 applyTheme();

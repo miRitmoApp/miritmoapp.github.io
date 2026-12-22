@@ -1,7 +1,8 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-2.8.2';
+const VERSION = 'ritmo-2.9.0';
 const PLACES = 'ritmo-lugares'; // la lista de comercios (1,7 MB): la guarda js/domain/places.js y sirve para varias versiones
+const SCENE = 'ritmo-paisaje-1'; // las fotos del paisaje de Inicio: las guarda js/scene/scene.js (si cambian, sube el número en los dos)
 const SHELL = [
   './',
   './css/base.css',
@@ -9,6 +10,7 @@ const SHELL = [
   './css/tokens.css',
   './css/views.css',
   './css/kids.css',
+  './css/scene.css',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -42,6 +44,7 @@ const SHELL = [
   './js/views/calendar.js',
   './js/views/event-sheet.js',
   './js/views/home.js',
+  './js/views/home-scene.js', './js/scene/scene.js', './js/scene/still.js', './js/scene/shader.js', './js/scene/day.js', './js/scene/look.js', './js/scene/layout.js',
   './js/views/money.js',
   './js/views/room.js',
   './js/views/settings.js',
@@ -56,12 +59,12 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== PLACES).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => ![VERSION, PLACES, SCENE].includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || /\/(plans|conoce)\/|\.bin$/.test(url.pathname)) return; // Google, planes, la web de presentación y la lista de comercios: siempre por red
+  if (e.request.method !== 'GET' || url.origin !== location.origin || /\/(plans|conoce)\/|\/scene\/[^/]+\.(webp|json)$|\.bin$/.test(url.pathname)) return; // Google, planes, la web de presentación, las fotos del paisaje y la lista de comercios: siempre por red
   // Primero la copia guardada (rápido); en segundo plano se actualiza
   e.respondWith(caches.open(VERSION).then(async (cache) => {
     const hit = await cache.match(e.request, { ignoreSearch: true });

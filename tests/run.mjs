@@ -198,15 +198,34 @@ if (!PART) {
   const code = ['js/', 'css/'].flatMap((d) => readdirSync(new URL(d, ROOT), { recursive: true }).map((f) => `${d}${f.replaceAll('\\', '/')}`)).filter((f) => /\.(js|css)$/.test(f));
   check('sw.js guarda todos los archivos', code.filter((f) => !shell.includes(f)), []);
   check('sw.js no pide archivos que no existen', shell.filter((f) => !existsSync(new URL(f, ROOT))), []);
+  // El paisaje de Inicio (js/scene/): cada hora de cualquier día tiene sus fotos, y todo cabe en cualquier pantalla
+  const D = await imp('js/scene/day.js'), { sceneLayout, LAP } = await imp('js/scene/layout.js'), { LOOK } = await imp('js/scene/look.js'), { SCENE_CACHE } = await imp('js/scene/scene.js');
+  const long = (m, d, lat) => { const s = D.sunTimes(new Date(2026, m, d), lat); return Math.round(s.set - s.rise); };
+  check('paisaje: días cortos en invierno, largos en verano, y al revés en el sur', [long(11, 22, 40.4), long(5, 21, 40.4), long(11, 22, -34), long(5, 21, -34)], [9, 15, 14, 10]);
+  const photos = D.track(D.sunTimes()).map((x) => x.key), lights = JSON.parse(readFileSync(new URL('scene/escena.json', ROOT), 'utf8')).keys;
+  check('paisaje: están todas las fotos, sus medidas y sus colores', photos.filter((k) => !LOOK[k] || !lights[k] || ['f', 'w', 'a'].some((s) => !existsSync(new URL(`scene/${s}-${k}.webp`, ROOT)))), []);
+  const wrong = [];
+  for (let d = 0; d < 365; d += 5) { // en ningún día del año se salta una foto ni se cruza el orden de las horas
+    const list = D.track(D.sunTimes(new Date(2026, 0, 1 + d))), start = list.findIndex((x) => x.key === 'a3'), order = list.map((_, i) => list[(start + i) % list.length].key).join();
+    if (order !== 'a3,a2,a1,d000,d045,d100,d180,d300,d500,d700,d820,d900,d955,d1000,o1,o2,o3,n1,n2,n3') wrong.push([d, order]);
+    for (let t = -2; t < 26; t += .25) { const { a, b, f } = D.frameAt(list, t); if (!a || !b || a === b || !(f >= 0 && f <= 1)) wrong.push([d, t]); }
+  }
+  check('paisaje: las horas van seguidas todo el año', wrong.slice(0, 3), []);
+  const tight = [];
+  for (const [w, h, safe] of [[320, 568, 20], [360, 640, 24], [360, 800, 32], [375, 667, 20], [375, 812, 50], [393, 852, 59], [412, 915, 36], [430, 932, 59], [440, 956, 62], [768, 1024, 24], [820, 1180, 24], [1024, 1366, 24], [1440, 900, 0], [1920, 1080, 0]]) {
+    const x = sceneLayout(w, h, safe); // el anillo no toca los lados ni la cabecera, y siempre asoma la primera tarjeta por encima de los botones
+    if (x.r * 2 > w - 48 || x.base - x.r < safe + 140 || x.horizon >= x.base || x.height - LAP > h - 84 - 56) tight.push([w, h, x]);
+  }
+  check('paisaje: cabe en todos los teléfonos, tabletas y ordenadores', tight, []);
   // sw.js en marcha, con un navegador de mentira: qué archivos sirve él y qué copias borra al actualizar
-  const on = {}, kept = new Set(['ritmo-1.0.0', L.PLACES_CACHE]);
+  const on = {}, kept = new Set(['ritmo-1.0.0', L.PLACES_CACHE, 'ritmo-paisaje-0', SCENE_CACHE]);
   runInNewContext(readFileSync(new URL('sw.js', ROOT), 'utf8'), { URL, location: { origin: 'https://ritmo.app' }, self: { addEventListener: (type, f) => { on[type] = f; }, clients: { claim() {} } }, fetch: async () => ({ ok: false }),
     caches: { keys: async () => [...kept], delete: async (k) => kept.delete(k), open: async () => ({ match: async () => 'copia' }) } });
   const serves = (f) => { let yes = false; on.fetch({ request: { method: 'GET', url: `https://ritmo.app/${f}` }, respondWith() { yes = true; } }); return yes; };
   check('sin conexión, sw.js sirve todos los archivos de la app', shell.filter((f) => !serves(f)), []);
-  check('sw.js no toca la lista de comercios ni la web de presentación', [L.PLACES_FILE, 'conoce/index.html', 'plans/plan.json'].filter(serves), []);
+  check('sw.js no toca la lista de comercios, las fotos del paisaje ni la web de presentación', [L.PLACES_FILE, 'scene/f-d500.webp', 'scene/escena.json', 'conoce/index.html', 'plans/plan.json'].filter(serves), []);
   await new Promise((done) => on.activate({ waitUntil: (p) => p.then(done) }));
-  check('al actualizar, se borra la versión vieja y se queda la lista de comercios', [...kept], [L.PLACES_CACHE]);
+  check('al actualizar, se borra la versión vieja y se quedan la lista de comercios y el paisaje', [...kept], [L.PLACES_CACHE, SCENE_CACHE]);
   // boot.js trae main.js con la página ya cargada: si solo se espera a «load», la app nueva no abre sin conexión
   check('sw.js se registra aunque la página ya haya cargado', /readyState === 'complete'\) register\(\); else window\.addEventListener\('load', register\)/.test(readFileSync(new URL('js/main.js', ROOT), 'utf8')), true);
 
@@ -243,7 +262,7 @@ if (!PART) {
   const words = (x) => x.toLowerCase().match(/\p{L}{3,}/gu) || [], own = new Set(Object.values(dict).flatMap(words));
   const spanish = new Set(Object.keys(dict).flatMap(words).filter((w) => !own.has(w))); // las que solo salen en español
   const left = ['Mañana: 1 evento', 'Mañana: 2 tareas', 'Mañana: 1 evento y 2 tareas', 'Mañana: 2 eventos y 1 tarea · empiezas a las 11:00', '1 de 4 hechas · 3 pendientes',
-    'Lo siguiente: Zoo a las 21:00 · 1 tarea pendiente', 'Lo siguiente: Zoo a las 21:00 · 3 tareas pendientes', 'Es tarde. Mañana seguimos con la tarea que queda', 'Es tarde. Mañana seguimos con las 3 tareas',
+    'Ahora: Zoo, hasta las 21:00', 'Te quedan 3 tareas', 'Lo siguiente: Zoo a las 21:00 · 1 tarea pendiente', 'Lo siguiente: Zoo a las 21:00 · 3 tareas pendientes', 'Es tarde. Mañana seguimos con la tarea que queda', 'Es tarde. Mañana seguimos con las 3 tareas',
     'Última copia: hoy a las 20:10', 'Última copia: ayer a las 20:10', 'Hoy a las 20:10', 'Copia de hoy a las 20:10. Lo que tienes ahora en este teléfono se sustituirá.',
     '¡Tu racha de 1 día 🔥 te espera! Solo 1 misión más', '¡Tu racha de 3 días 🔥 te espera! Haz 2 misiones más', '¡Solo te faltan 4 estrellas para Zoo!', 'Te faltan 3 misiones para encenderla hoy', 'faltan 3',
     '1 semana guardada', '3 semanas guardadas', '3 fotos guardadas', 'Foto de después', '12,50 € apuntados', '2 por subir', 'iOS 18.6 o más nuevo', '30 min antes, a las 22:30', 'L: sin apuntar',
