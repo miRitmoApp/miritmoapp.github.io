@@ -4,7 +4,7 @@ import { get } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { ring, empty } from '../ui/widgets.js';
 import { longDate, mediumDate, greeting, hhmm, inDays, dayShortMonth } from '../core/dates.js';
-import { money } from '../core/format.js';
+import { money, percent } from '../core/format.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Money from '../domain/money.js';
 import * as Events from '../domain/events.js';
@@ -66,7 +66,7 @@ function homeCards(ctx, now, { done, total, pending }) {
   const make = {
     // Progreso del día: el anillo de Ritmo
     hero: () => h('button', { class: 'card hero tappable', onclick: () => ctx.go('tasks') },
-      ring(total ? done / total : 0, { size: 84, stroke: 8, label: h('span', { class: 'hero-pct num' }, total ? `${Math.round((done / total) * 100)}%` : '—') }),
+      ring(total ? done / total : 0, { size: 84, stroke: 8, label: h('span', { class: 'hero-pct num' }, total ? percent(done / total) : '—') }),
       h('div', { class: 'hero-text' },
         h('div', { class: 'h2 num' }, total ? `${done} de ${total}` : 'Sin tareas'),
         h('div', { class: 'muted caption' }, heroLine(done, total))),

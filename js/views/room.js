@@ -7,7 +7,7 @@ import { segmented, empty, art, fab, pageHead, sectionTitle, ring, switchEl } fr
 import { swipeable } from '../ui/swipe.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
-import { money, parseAmount } from '../core/format.js';
+import { money, parseAmount, percent } from '../core/format.js';
 import { dayShortMonth, todayKey, weekKey } from '../core/dates.js';
 import { compare, albumSection, weekRange } from '../ui/album.js';
 import * as DB from '../core/db.js';
@@ -231,7 +231,7 @@ function planHero() {
   const stepsDone = get().room.steps.filter((s) => { const l = counted(stepItems(s.id)); return l.length && l.every((x) => x.done); }).length;
   return h('div', { class: 'card hero room-hero' },
     h('div', { class: 'room-hero-top' },
-      ring(total ? done / total : 0, { size: 76, stroke: 7, label: h('span', { class: 'hero-pct num' }, total ? `${Math.round((done / total) * 100)}%` : '—') }),
+      ring(total ? done / total : 0, { size: 76, stroke: 7, label: h('span', { class: 'hero-pct num' }, total ? percent(done / total) : '—') }),
       h('div', { class: 'hero-text' },
         h('div', { class: 'h2 num' }, total ? `${done} de ${total}` : 'Sin tareas'),
         h('div', { class: 'muted caption clamp-2' }, !total ? 'Añade tareas a tus pasos' : next ? `Siguiente: ${next.title}` : 'Habitación terminada. Haz las fotos del después'))),

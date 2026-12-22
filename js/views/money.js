@@ -8,7 +8,7 @@ import { swipeable } from '../ui/swipe.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { todayKey, fromKey, relDay, monthYear, monthName, midText, dayShortMonth, inDays, diffDays, addMonths, key } from '../core/dates.js';
-import { money, parseAmount } from '../core/format.js';
+import { money, parseAmount, percent } from '../core/format.js';
 import * as M from '../domain/money.js';
 import * as Events from '../domain/events.js';
 import * as G from '../services/google.js';
@@ -73,8 +73,7 @@ function expenses(ctx) {
 function compareLine(total, prev, isThisMonth) {
   const diff = total - prev;
   if (Math.abs(diff) < 0.01) return 'Igual que el mes anterior';
-  const pct = Math.round((Math.abs(diff) / prev) * 100);
-  return `${money(Math.abs(diff))} ${diff > 0 ? 'más' : 'menos'} que el mes anterior${isThisMonth ? ' (por ahora)' : ''} · ${diff > 0 ? '+' : '−'}${pct}%`;
+  return `${money(Math.abs(diff))} ${diff > 0 ? 'más' : 'menos'} que el mes anterior${isThisMonth ? ' (por ahora)' : ''} · ${diff > 0 ? '+' : '−'}${percent(Math.abs(diff) / prev)}`;
 }
 
 function budgetBar(total, budget, isThisMonth) {
@@ -97,7 +96,7 @@ function breakdown(list, total) {
     h('div', { class: 'legend' }, ...items.map((x, i) => h('div', { class: 'legend-item' },
       h('i', { style: { background: shades[i] } }),
       h('span', { class: 'legend-name' }, x.cat.name),
-      h('span', { class: 'legend-val num' }, `${Math.round((x.total / total) * 100)}%`)))));
+      h('span', { class: 'legend-val num' }, percent(x.total / total))))));
 }
 
 function openBudget() {

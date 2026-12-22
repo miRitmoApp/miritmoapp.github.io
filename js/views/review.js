@@ -2,6 +2,7 @@
 // con un toque) y lo que te espera mañana. Al cerrarlo, la tarjeta desaparece hasta la noche siguiente.
 import { h, haptic, fill } from '../core/dom.js';
 import { get, update, subscribe } from '../core/store.js';
+import { percent } from '../core/format.js';
 import { icon } from '../ui/icons.js';
 import { ring } from '../ui/widgets.js';
 import { openSheet } from '../ui/sheet.js';
@@ -69,7 +70,7 @@ export function openReview() {
 
     fill(body,
       h('div', { class: 'review-hero' },
-        ring(p, { size: 92, stroke: 9, label: h('span', { class: 'hero-pct num' }, day.length ? `${Math.round(p * 100)}%` : '—') }),
+        ring(p, { size: 92, stroke: 9, label: h('span', { class: 'hero-pct num' }, day.length ? percent(p) : '—') }),
         h('div', { class: 'review-hero-text' },
           h('div', { class: 'eyebrow' }, 'Tu día'),
           h('div', { class: 'h2' }, !day.length ? 'Hoy no tenías tareas' : !pending.length ? '¡Día completado!' : `${done.length} de ${day.length} hechas`),

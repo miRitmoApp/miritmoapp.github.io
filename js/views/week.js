@@ -148,7 +148,7 @@ function openDay(k) {
     const done = l.filter((x) => x.done).length;
     fill(body,
       h('div', { class: 'wk-sheet-head' },
-        ring(l.length ? done / l.length : 0, { size: 64, stroke: 7, label: h('span', { class: 'num small' }, l.length ? `${Math.round((done / l.length) * 100)}%` : '—') }),
+        ring(l.length ? done / l.length : 0, { size: 64, stroke: 7, label: h('span', { class: 'num small' }, l.length ? percent(done / l.length) : '—') }),
         h('div', null, h('div', { class: 'h3 num' }, l.length ? `${done} de ${l.length} hechas` : 'Sin tareas'),
           h('div', { class: 'small muted' }, !l.length ? 'Ese día no tenías nada apuntado' : done === l.length ? 'Día completo' : k === todayKey() ? 'Aún estás a tiempo' : '¿Hiciste alguna y no la marcaste? Tócala'))),
       l.length ? h('div', { class: 'list' }, ...l.map(({ t, done: isDone }) => h('button', { class: `row tappable wk-task ${isDone ? 'is-done' : ''}`,

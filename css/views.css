@@ -129,6 +129,7 @@
 .set-group { margin-bottom: 24px; }
 .set-group .list { background: var(--surface); }
 .set-group .row-sub { white-space: normal; }
+.set-group .segmented { margin-bottom: 12px; }
 .inline-input { text-align: right; background: transparent; border: 0; outline: none; color: var(--text-2); width: 55%; height: 32px; }
 .howto { margin-bottom: 12px; font-size: 15px; }
 .howto summary { font-weight: 600; padding: 6px 0; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
@@ -455,7 +456,7 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .review-moon svg { width: 22px; height: 22px; }
 .review-title { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
 .review-sub { font-size: 14px; opacity: .78; margin-top: 2px; line-height: 1.35; }
-.review-sub.faint { opacity: .55; }
+.review-sub.faint { color: inherit; opacity: .6; }
 .review-sheet .sheet-head { min-height: 0; }
 .review-hero { display: flex; align-items: center; gap: 18px; padding: 0 4px 6px; }
 .review-hero-text { flex: 1; min-width: 0; }
@@ -624,7 +625,7 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .sleep-hero-k { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
 .sleep-hero-t { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 4px; }
 .sleep-hero-s { font-size: 14px; opacity: .72; line-height: 1.35; }
-.sleep-hero-s.faint { opacity: .5; margin-top: 4px; }
+.sleep-hero-s.faint { color: inherit; opacity: .6; margin-top: 4px; }
 .sleep-hero-main { position: relative; z-index: 1; min-width: 0; }
 
 .sleep-today { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-top: 12px; }
