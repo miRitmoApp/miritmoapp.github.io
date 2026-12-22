@@ -2,6 +2,15 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.9.0', date: '2026-12-22', title: 'Tu día, en un paisaje',
+    items: [
+      { emoji: '🏔️', title: 'Un Inicio nuevo', text: 'Un anillo gigante sobre un lago, entre montañas. La luz cambia con la hora de verdad: amanece, atardece y sale la luna.' },
+      { emoji: '👆', title: 'Desliza y pasan las horas', text: 'Mueve el dedo por el paisaje: el sol recorre el anillo y ves lo que tienes a cada hora. Al soltar, vuelve a ahora.' },
+      { emoji: '✨', title: 'El anillo se enciende contigo', text: 'Cada tarea hecha suma luz. Cuando las acabas todas, brilla entero.' },
+      { emoji: '🧩', title: '¿Prefieres el de antes?', text: 'Abajo del todo en Inicio, toca «Personalizar Inicio» y apaga «Paisaje».' },
+    ],
+  },
+  {
     version: '2.8.2', before: ['2.8.0', '2.8.1'], date: '2026-12-22', title: 'Tú eliges cuándo te avisa',
     items: [
       { emoji: '🔔', title: 'Avisos a tu medida', text: 'En cada evento, elige uno o dos avisos y cuándo llegan: un día antes, una hora antes, al empezar… Y en Ajustes, los que quieres siempre. Los manda Google Calendar.' },

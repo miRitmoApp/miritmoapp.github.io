@@ -22,12 +22,14 @@ import { toast } from '../ui/toast.js';
 import { ritCard } from './rit.js';
 import { nightCard } from './night-card.js';
 import { monthCard } from './month.js';
-import { homeLayout, openHomeEditor } from './home-edit.js';
+import { homeLayout, openHomeEditor, sceneOn } from './home-edit.js';
 import { isMobile, isInstalled, isInAppBrowser, isIOS, isAndroid } from '../core/device.js';
 import { openSheet } from '../ui/sheet.js';
+import { homeScene, sceneBar } from './home-scene.js';
 
 export default {
   id: 'home', label: 'Inicio', icon: 'home', title: 'Hoy',
+  scene: () => (sceneOn() ? sceneBar() : null), // el color del cielo y hasta dónde llega, para la barra de arriba
   onResume(ctx) { const n = new Date(); Events.refreshMonth(n.getFullYear(), n.getMonth()); ctx.rerender(); },
   render(ctx) {
     const now = new Date();
@@ -39,6 +41,10 @@ export default {
     const day = Tasks.forDay();
     const done = day.filter((x) => x.done).length, total = day.length;
     const pending = day.filter((x) => !x.done);
+
+    if (sceneOn()) return h('div', { class: 'home-live' }, homeScene(ctx, now, { done, total, line: heroLine(done, total) }),
+      h('div', { class: `sc-sheet ${ctx.first ? 'stagger' : ''}` }, ...homeCards(ctx, now, { day, done, total, pending }),
+        h('button', { class: 'link-btn home-edit-btn', onclick: () => { haptic(); openHomeEditor(); } }, icon('edit'), 'Personalizar Inicio')));
 
     // Con la racha al lado, «miércoles, 23 de diciembre» no cabe en una línea: entonces va con el mes abreviado
     const date = h('div', { class: 'eyebrow' }, longDate(now));
@@ -82,7 +88,7 @@ function homeCards(ctx, now, { done, total, pending }) {
     charges: () => chargesCard(ctx),
   };
   const { order, hidden } = homeLayout();
-  const visible = order.filter((id) => !hidden.has(id));
+  const visible = order.filter((id) => !hidden.has(id) && !(id === 'hero' && sceneOn())); // con el paisaje, el progreso va en el anillo
   const review = reviewCard();
   const notices = [review, visible.includes('week') ? weekReadyCard({ quiet: !!review }) : null, installCard(ctx), newsCard(ctx), backupCard(ctx)];
   const cards = visible.map((id) => { try { return make[id](); } catch (e) { console.error('Inicio', id, e); return null; } });

@@ -9,6 +9,7 @@ export const TOURS = {
   home: {
     steps: [
       { emoji: '👋', title: '¡Bienvenido a Ritmo!', text: 'Te enseño lo básico en un momento. Solo sale esta vez, y en cada sección te explico lo suyo la primera vez que entres.' },
+      { sel: '#view .sc-ring', emoji: '🌅', title: 'Tu día de un vistazo', text: 'El anillo se enciende según haces tus tareas. Desliza el dedo por el paisaje y verás lo que tienes a cada hora.', gesture: 'swipe-x', pad: 12 },
       { sel: '#view .card.hero', emoji: '🎯', title: 'Tu día de un vistazo', text: 'El anillo se llena según haces tus tareas de hoy. Tócalo para verlas.', gesture: 'tap' },
       { sel: '#view .rit-card', emoji: '🎙️', title: 'Este es Rit, tu asistente', text: 'Tócalo y dile, por ejemplo: «Dentista el jueves a las 5». Él lo apunta en el calendario o en tus tareas.', gesture: 'tap' },
       { sel: '#view .streak-pill', emoji: '🔥', title: 'Tu racha', text: 'Sube cada día que abres Ritmo. Tócala para ver tu récord, tus días perfectos y tus logros.', gesture: 'tap', pad: 6 },

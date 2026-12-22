@@ -12,9 +12,10 @@ Tu día, en orden. App personal (PWA) para iPhone: inicio, calendario con Google
 - `js/services` — Google Calendar, dictado y lo que entiende Rit: `nlp.js` (lee la frase), `nlp-words.js` (vocabulario), `nlp-alerts.js` (avisos), `nlp-langs.js` (los otros idiomas) e `intent.js` (gastos y preguntas)
 - `js/ui` — piezas reutilizables (hojas, avisos, iconos, gestos)
 - `js/views` — una pantalla por archivo
+- `js/scene` y `scene` — el paisaje de Inicio: el motor que lo pinta y sus fotos. Si cambian las fotos, sube el número de `ritmo-paisaje-1` en `js/scene/scene.js` y en `sw.js`
 - `js/i18n` — un diccionario por idioma; el código se escribe en español
 - `data` — la lista de comercios con la que se reconoce en qué se ha gastado cada pago; `data/LEEME.txt` explica de dónde sale
-- `tools` — lo que fabrica esa lista; no se carga en la app
+- `tools` — lo que fabrica esa lista y, en `tools/escena`, las fotos del paisaje (`LEEME.txt` dice cómo); no se carga en la app
 
 ## Pruebas
 `node tests/run.mjs`, sin instalar nada. Las frases de Rit están en `tests/frases/*.txt`, cada una con lo que tiene que entender. Si cambia a propósito, se vuelven a escribir con `ESCRIBE=es RITMO_TEST_PART=frases RITMO_LANG=es TZ=Europe/Madrid node tests/run.mjs` y se repasa la diferencia.

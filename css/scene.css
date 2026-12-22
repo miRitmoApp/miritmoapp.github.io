@@ -1,0 +1,36 @@
+/* La portada de Inicio (js/views/home-scene.js) */
+.sc { position: relative; margin: calc(-1 * (var(--safe-top) + 12px)) calc(-1 * var(--pad)) 0; overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; background: #1b2748; color: #fff; }
+.sc.is-moving { cursor: grabbing; }
+.sc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s var(--ease); }
+.sc.is-live .sc-canvas { opacity: 1; }
+.sc-ring { position: absolute; left: 50%; top: calc(var(--base) - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); transform: translateX(-50%); border-radius: 50%; pointer-events: none; }
+.sc-head { position: absolute; inset: calc(var(--safe-top) + 12px) var(--pad) auto; }
+.sc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0 -4px 22px 0; }
+.sc-top .eyebrow { flex: 1; min-width: 0; margin: 0; color: inherit; opacity: .86; white-space: nowrap; }
+.sc-top .home-actions { margin: 0; }
+.sc .sc-glass, .sc .streak-pill { background: rgba(255, 255, 255, .15); color: inherit; -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .28); }
+.sc .sc-glass:active, .sc .streak-pill:active { background: rgba(255, 255, 255, .28); }
+.sc[data-top="dark"] .sc-glass, .sc[data-top="dark"] .streak-pill { background: rgba(255, 255, 255, .42); }
+.sc-head, .sc-in, .sc-low { transition: color .35s var(--ease); }
+.sc[data-top="dark"] .sc-head, .sc[data-ring="dark"] .sc-in, .sc[data-low="dark"] .sc-low, .sc[data-foot="dark"] .sc-hint { color: #0A0A0A; }
+.sc-hello { font-size: 30px; line-height: 36px; letter-spacing: -.028em; white-space: nowrap; text-overflow: ellipsis; }
+.sc[data-top="light"] .sc-head { text-shadow: 0 1px 18px rgba(8, 12, 30, .28); }
+.sc-in { position: absolute; left: 50%; top: calc(var(--base) - var(--r) * .725); width: calc(var(--r) * 1.7); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+.sc-time { font-family: var(--font-num); font-size: calc(var(--r) * .36); line-height: 1; font-weight: 600; letter-spacing: -.045em; }
+.sc-next { pointer-events: auto; display: flex; align-items: baseline; justify-content: center; gap: 7px; max-width: 100%; margin-top: -8px; padding: 13px 4px; font-size: clamp(13px, calc(var(--r) * .1), 16px); line-height: 18px; font-weight: 500; }
+.sc-next b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-next span { flex: none; opacity: .9; }
+.sc[data-ring="light"] .sc-in { text-shadow: 0 0 14px rgba(10, 14, 34, .55), 0 1px 3px rgba(10, 14, 34, .3); }
+.sc[data-ring="dark"] .sc-in { text-shadow: 0 0 10px rgba(255, 255, 255, .65), 0 0 2px rgba(255, 255, 255, .4); }
+.sc-low { position: absolute; left: 50%; top: calc(var(--base) + var(--r) * .41 - 22px); width: calc(var(--r) * 1.6); transform: translateX(-50%); text-align: center; pointer-events: none; }
+.sc-tasks { pointer-events: auto; padding: 10px 14px; min-height: 44px; text-wrap: balance; font-size: clamp(13px, calc(var(--r) * .1), 16px); font-weight: 600; line-height: 1.3; }
+.sc[data-low="light"] .sc-low, .sc[data-foot="light"] .sc-hint { text-shadow: 0 0 14px rgba(10, 14, 34, .6); }
+.sc-tasks:active, .sc-next:not(:disabled):active { opacity: .6; }
+.sc-hint { position: absolute; left: 0; right: 0; bottom: 38px; text-align: center; font-size: 13px; line-height: 18px; font-weight: 500; opacity: .8; pointer-events: none; transition: opacity .4s var(--ease), color .35s var(--ease); }
+.sc-hint.is-gone { opacity: 0; }
+/* Sin fotos (recién instalada y sin conexión): el cielo de la hora y el anillo dibujado */
+.sc.is-flat .sc-ring { background: conic-gradient(from -90deg, #fff calc(var(--done, 0) * 180deg), #0b0c0f 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); }
+/* Las tarjetas suben sobre el agua como una hoja */
+.sc-sheet { position: relative; z-index: 1; margin: -28px calc(-1 * var(--pad)) 0; padding: 20px var(--pad) 0; border-radius: 28px 28px 0 0; background: var(--bg); }
+.view.on-sky { background: var(--bg); } /* el fondo de la página es el cielo: así la barra de estado va a juego */
+.home-edit-scene { margin-bottom: 18px; }

@@ -1,0 +1,36 @@
+La receta del paisaje de Inicio
+===============================
+
+Las fotos de scene/ no son de ningún sitio real: son una escena en 3D hecha con Blender (gratis). Un anillo de metal
+negro de 17 metros, medio hundido en un lago entre montañas nevadas, fotografiado en 20 momentos del día. El agua, el
+reflejo, la luz del anillo, el sol y las estrellas no van en las fotos: los pinta la app (js/scene/shader.js).
+Nada de esta carpeta se carga en la app. Hace falta solo para cambiar el paisaje.
+
+Qué hace falta
+  Python 3.13 con Blender dentro (pip install bpy==5.3.1 pillow), un compilador de C++ y Node con Playwright.
+
+Cómo se hace (con 4 núcleos, algo más de media hora, casi toda en las montañas)
+  export OBRA=/tmp/obra; mkdir -p $OBRA/montes $OBRA/cielo $OBRA/anillo; cd tools/escena; HORAS=$(python horas.py)
+  g++ -O3 -march=native -ffast-math -pthread terreno.cpp -o $OBRA/terreno
+  $OBRA/terreno 42 3000000 $OBRA/alturas.f32 $OBRA/cerca.f32 7000 3200 1.4 3400 1500
+  $OBRA/terreno 42 3000000 $OBRA/alturas.f32 $OBRA/lejos.f32 7000 3200 1.4 1500 700
+  python montes.py $OBRA/cerca.f32 $OBRA/montes 2758 500 96 pos $HORAS
+  CIELO=1 ESCALA=.25 python montes.py $OBRA/lejos.f32 $OBRA/cielo 690 304 64 $HORAS
+  python anillo.py $OBRA/lejos.f32 $OBRA/anillo 1290 96 $HORAS
+  python exportar.py ../../scene $(python -c "import horas; print(*horas.horas())")
+  (cd ../.. && python3 -m http.server 8131) y en otra ventana: node tonos.cjs
+
+Los últimos tres números de terreno y las muestras (96, 64) están puestos de memoria: el relieve sale casi igual al
+publicado, no idéntico.
+
+Al cambiar las fotos
+  Sube el número de 'ritmo-paisaje-1' en js/scene/scene.js y en sw.js, o los teléfonos seguirán con las viejas.
+
+Qué hace cada archivo
+  horas.py     los 20 momentos: dónde está el sol y por dónde llega la luz
+  terreno.cpp  inventa las montañas y las gasta con la lluvia
+  montes.py    las fotografía (y también el cielo solo)
+  anillo.py    fotografía el anillo, recortado
+  revelar.py   color, bruma y nubes de cada hora
+  exportar.py  guarda las fotos para la app
+  tonos.cjs    mide dónde la letra debe ser blanca o negra
