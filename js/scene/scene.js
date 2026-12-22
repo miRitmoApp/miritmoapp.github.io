@@ -12,11 +12,11 @@ const mix3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 
 /* ---------- Los archivos ---------- */
 
-const files = new Map();
+const files = new Map(), keep = async () => { try { return await caches.open(SCENE_CACHE); } catch (e) { return null; } }; // en navegación privada puede no haber copia
 /** Un archivo de la escena: de la copia del teléfono o, la primera vez, de la red. */
 export function file(name) {
   if (!files.has(name)) files.set(name, (async () => {
-    const url = BASE + name, store = 'caches' in globalThis ? await caches.open(SCENE_CACHE).catch(() => null) : null;
+    const url = BASE + name, store = await keep();
     let res = store && await store.match(url).catch(() => null);
     if (!res) { res = await fetch(url); if (!res.ok) throw new Error(`${name}: ${res.status}`); if (store) store.put(url, res.clone()).catch(() => {}); }
     return res.blob();

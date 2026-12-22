@@ -28,6 +28,8 @@
 .sc-tasks:active, .sc-next:not(:disabled):active { opacity: .6; }
 .sc-hint { position: absolute; left: 0; right: 0; bottom: 38px; text-align: center; font-size: 13px; line-height: 18px; font-weight: 500; opacity: .8; pointer-events: none; transition: opacity .4s var(--ease), color .35s var(--ease); }
 .sc-hint.is-gone { opacity: 0; }
+/* Sin fotos (recién instalada y sin conexión): el cielo de la hora y el anillo dibujado */
+.sc.is-flat .sc-ring { background: conic-gradient(from -90deg, #fff calc(var(--done, 0) * 180deg), #0b0c0f 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); }
 /* Las tarjetas suben sobre el agua como una hoja */
 .sc-sheet { position: relative; z-index: 1; margin: -28px calc(-1 * var(--pad)) 0; padding: 20px var(--pad) 0; border-radius: 28px 28px 0 0; background: var(--bg); }
 .view.on-sky { background: var(--bg); } /* el fondo de la página es el cielo: así la barra de estado va a juego */

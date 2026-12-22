@@ -65,8 +65,10 @@ function place() {
   const w = document.documentElement.clientWidth, typing = innerHeight < 500 && w < 500; // con el teclado abierto la ventana encoge: manda la pantalla
   L = sceneLayout(w, typing ? screen.height : innerHeight, safeTop());
   const st = el.style; st.setProperty('--r', `${L.r}px`); st.setProperty('--base', `${L.base}px`); st.height = `${L.height}px`;
-  if (!el.classList.contains('is-live')) st.background = `linear-gradient(${rgb(view.hour, 0)}, ${rgb(view.hour, 1)} ${Math.round(L.horizon / L.height * 100)}%, ${rgb(view.hour, 2)})`;
+  if (!el.classList.contains('is-live')) wash(view.hour);
 }
+/** El cielo de esa hora en un degradado: es lo que se ve mientras llegan las fotos, o si no hay. */
+function wash(hour) { el.style.background = `linear-gradient(${rgb(hour, 0)}, ${rgb(hour, 1)} ${Math.round(L.horizon / L.height * 100)}%, ${rgb(hour, 2)})`; el.style.setProperty('--done', goal()); }
 let probe = null;
 function safeTop() { if (!probe) { probe = h('div', { style: { position: 'fixed', top: '0', height: 'var(--safe-top)', width: '0', visibility: 'hidden' } }); document.body.append(probe); } return probe.offsetHeight; }
 
@@ -96,7 +98,7 @@ function paint() {
     parts.next.onclick = x ? () => { if (!moved) { haptic(); openEventForm({ event: x.e }); } } : null; parts.next.disabled = !x;
   }
   blend(hour, (k) => k.tone).forEach((t, i) => { const v = t > .5 ? 'dark' : 'light', n = ['top', 'ring', 'low', 'foot'][i]; if (el.dataset[n] !== v) el.dataset[n] = v; });
-  if (engine && engine.still) engine.draw(hour, goal());
+  if (engine && engine.still) engine.draw(hour, goal()); else if (!engine && el.classList.contains('is-flat')) wash(hour);
   const top = still ? rgb(hour, 0) : sky; if (top !== sky) { sky = top; dispatchEvent(new Event('ritmo:sky')); } // la barra de estado cambia con el cielo
 }
 /** El reloj del anillo cambia al empezar cada minuto, aunque no se toque nada. */
@@ -120,9 +122,9 @@ async function enter() {
   const S = engine.state, hour = hourOf(new Date()), before = hour - 2.2; await engine.ready(hour);
   const move = !calmMotion.matches && await Promise.race([engine.ready(before).then(() => true, () => false), new Promise((ok) => setTimeout(ok, 450, false))]);
   view.hour = hour; S.view = move ? before : hour; S.target = goal(); S.done = calmMotion.matches ? S.target : 0; S.light = calmMotion.matches ? 1 : 0; S.calm = calmMotion.matches ? .6 : 1;
-  engine.setStep(step); paint(); engine.draw(); engine.wake(); requestAnimationFrame(() => el.classList.add('is-live')); setTimeout(() => { if (live()) engine.fetchAll(); }, 1800);
+  engine.setStep(step); paint(); engine.draw(); engine.wake(); el.classList.remove('is-flat'); requestAnimationFrame(() => el.classList.add('is-live')); setTimeout(() => { if (live()) engine.fetchAll(); }, 1800);
 }
-async function fixed() { const c = canvas(); parts.canvas.replaceWith(c); parts.canvas = c; const { createStill } = await import('../scene/still.js'), s = await createStill(c, { layout: () => L }); await s.draw(hourOf(new Date()), goal()); engine = s; el.classList.add('is-live'); }
+async function fixed() { const c = canvas(); parts.canvas.replaceWith(c); parts.canvas = c; const { createStill } = await import('../scene/still.js'), s = await createStill(c, { layout: () => L }); await s.draw(hourOf(new Date()), goal()); engine = s; el.classList.remove('is-flat'); el.classList.add('is-live'); }
 // El iPhone puede quitarle los gráficos a una app en segundo plano: se prepara otro lienzo y se sigue
 function again() { engine = null; const c = canvas(); parts.canvas.replaceWith(c); parts.canvas = c; el.classList.remove('is-live'); place(); const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); setTimeout(start, 60); } }; if (document.hidden) document.addEventListener('visibilitychange', go); else go(); }
 
