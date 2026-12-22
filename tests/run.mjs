@@ -207,6 +207,8 @@ if (!PART) {
   check('sw.js no toca la lista de comercios ni la web de presentación', [L.PLACES_FILE, 'conoce/index.html', 'plans/plan.json'].filter(serves), []);
   await new Promise((done) => on.activate({ waitUntil: (p) => p.then(done) }));
   check('al actualizar, se borra la versión vieja y se queda la lista de comercios', [...kept], [L.PLACES_CACHE]);
+  // boot.js trae main.js con la página ya cargada: si solo se espera a «load», la app nueva no abre sin conexión
+  check('sw.js se registra aunque la página ya haya cargado', /readyState === 'complete'\) register\(\); else window\.addEventListener\('load', register\)/.test(readFileSync(new URL('js/main.js', ROOT), 'utf8')), true);
 
   /* ---------- Correos ya escritos: en Gmail y en la app que haya ---------- */
   const { mailLinks } = await imp('js/ui/mail.js');

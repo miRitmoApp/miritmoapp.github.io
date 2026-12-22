@@ -198,7 +198,9 @@ recoverIfLost().then((ok) => { if (ok) { toast('Hemos recuperado tus datos', { i
 (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => { ensureLoaded(room).catch(() => {}); ensureLoaded(kids).catch(() => {}); }, { timeout: 6000 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {}));
+  // boot.js carga este archivo cuando la página puede haber terminado ya: entonces «load» no vuelve a sonar
+  const register = () => navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {});
+  if (document.readyState === 'complete') register(); else window.addEventListener('load', register);
   // Cuando llega una versión nueva de la app, se recarga sola una vez para usarla
   let reloaded = false;
   const hadController = !!navigator.serviceWorker.controller;
