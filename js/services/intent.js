@@ -11,42 +11,50 @@ export const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replac
 // Palabras de relleno al empezar una pregunta («oye, ¿qué tengo hoy?»)
 const LEAD = "(?:(?:oye|rit|dime|a ver|y|hey|ok|okay|so|and|tell me|alors|dis|dis-moi|et|diz|diz-me|e|olha|dimmi|allora|senti|sag mal|sag|und|also|hallo)[,\\s]+)*";
 
+// agendaNoun y howNoun son nombres sueltos («agenda de mañana», «resumen de la semana»): solo son pregunta si detrás no
+// hay nada más que un día. «Agenda una cita con Ana» y «resumen del tema 4» son cosas que apuntar.
 const VOCAB = {
   es: {
     spend: "me he gastado|he gastado|me gaste|gaste|gastado|he pagado|pague|pagado|me ha costado|me costo|ha costado|costo|(?:registra|apunta|anota|anade|pon)(?:me)? (?:un )?gasto(?: de)?|nuevo gasto(?: de)?|gasto de",
     spent: "cuanto\\b.*(?:gastado|gaste|llevo)|(?:mis |los )?gastos (?:de|del|esta|este|hoy|de hoy)|en que (?:he gastado|me he gastado|gasto)",
-    agenda: "que (?:tengo|hay|me queda|me falta|toca|planes tengo)|tengo algo|(?:mis |las )?tareas pendientes|pendientes|(?:mi |la )?agenda|(?:mis )?planes",
-    how: "como (?:voy|llevo|ha ido|me ha ido|me va|va mi|va la)|(?:dame |hazme )?(?:un )?resumen",
+    agenda: "que (?:tengo(?! que )|hay(?! que )|me queda|me falta|toca|planes tengo)|que (?:tengo|hay) que hacer(?= (?:hoy|manana|esta|este|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|para (?:hoy|manana))(?![\\p{L}])|$)|tengo algo|(?:mis |las )?tareas pendientes",
+    agendaNoun: "pendientes|(?:mi |la )?agenda|(?:mis )?planes",
+    how: "como (?:voy|llevo|ha ido|me ha ido|me va|va mi|va la)", howNoun: "(?:dame |hazme )?(?:un |el )?resumen",
   },
   en: {
     spend: "i(?:'ve| have)? spent|spent|i paid|paid|it cost me|cost me|it cost|(?:add|log|note|record)(?: an?)? expense(?: of)?|new expense(?: of)?|expense of",
     spent: "how much\\b.*spen[dt]|(?:my )?(?:spending|expenses) (?:this|today|for)|what (?:did i|have i) spen[dt]",
-    agenda: "what(?:'s| is| s)? (?:on|left|pending|planned|next|due)|what (?:do i have|have i got|am i doing|is there)|whats (?:on|left)|do i have anything|anything (?:on|planned)|(?:my )?(?:agenda|schedule)|(?:my )?pending(?: tasks)?",
-    how: "how (?:am i doing|is my|was my|did my|has my|did i do)|(?:give me )?(?:a )?(?:summary|recap)",
+    agenda: "what(?:'s| is| s)? (?:on|left|pending|planned|next|due)|what (?:do i have|have i got|am i doing|is there)|whats (?:on|left)|do i have anything|anything (?:on|planned)",
+    agendaNoun: "(?:my )?(?:agenda|schedule|calendar)|(?:my )?pending(?: tasks)?",
+    how: "how (?:am i doing|is my|was my|did my|has my|did i do)", howNoun: "(?:give me )?(?:a )?(?:summary|recap)",
   },
   fr: {
     spend: "j'ai depense|depense|j'ai paye|paye|ca m'a coute|ca a coute|coute|(?:ajoute|note|enregistre)(?:-moi)? une depense(?: de)?|nouvelle depense(?: de)?|depense de",
     spent: "combien\\b.*depense|(?:mes )?depenses (?:de|du|ce|cette|d'aujourd'hui)",
-    agenda: "qu'?est-ce que j'ai|qu'?est ce que j'ai|qu'?ai-je|j'ai quoi|qu'?est-ce qu'il (?:me reste|y a)|qu'?est-ce qui (?:reste|m'attend)|que me reste|ce qu'il me reste|(?:mon )?(?:agenda|planning)|(?:mes )?taches en attente|j'ai quelque chose",
-    how: "comment (?:je m'en sors|ca se passe|s'est passee?|ca va (?:ma|mon|cette|ce)|va ma|va mon)|(?:fais(?:-moi)? )?(?:un )?(?:resume|bilan)",
+    agenda: "qu'?est-ce que j'ai|qu'?est ce que j'ai|qu'?ai-je|j'ai quoi|qu'?est-ce qu'il (?:me reste|y a)|qu'?est-ce qui (?:reste|m'attend)|que me reste|ce qu'il me reste|j'ai quelque chose",
+    agendaNoun: "(?:mon )?(?:agenda|planning)|(?:mes )?taches en attente",
+    how: "comment (?:je m'en sors|ca se passe|s'est passee?|ca va (?:ma|mon|cette|ce)|va ma|va mon)", howNoun: "(?:fais(?:-moi)? )?(?:un |le )?(?:resume|bilan)",
   },
   pt: {
     spend: "gastei|ja gastei|paguei|custou-me|custou|(?:regista|registra|anota|adiciona|aponta)(?:-me)? (?:um |uma )?(?:gasto|despesa)(?: de)?|nov[ao] (?:gasto|despesa)(?: de)?|(?:gasto|despesa) de",
     spent: "quanto\\b.*(?:gastei|gasto)|(?:os meus |minhas |as minhas )?(?:gastos|despesas) (?:de|do|da|deste|desta|hoje)",
-    agenda: "o que (?:tenho|ha|me falta|falta|tenho pendente)|que tenho|tenho algo|tenho alguma coisa|(?:a minha )?agenda|(?:minhas |as minhas )?tarefas pendentes|pendentes",
-    how: "como (?:estou a ir|estou indo|vou|correu|foi|esta a correr|vai a minha|vai o meu)|(?:faz-me |da-me )?(?:um )?resumo",
+    agenda: "o que (?:tenho|ha|me falta|falta|tenho pendente)|que tenho|tenho algo|tenho alguma coisa",
+    agendaNoun: "(?:a minha )?agenda|(?:minhas |as minhas )?tarefas pendentes|pendentes",
+    how: "como (?:estou a ir|estou indo|vou|correu|foi|esta a correr|vai a minha|vai o meu)", howNoun: "(?:faz-me |da-me )?(?:um |o )?resumo",
   },
   it: {
     spend: "ho speso|speso|ho pagato|pagato|mi e costato|e costato|costato|(?:aggiungi|registra|segna|annota)(?:mi)? (?:una )?spesa(?: di)?|nuova spesa(?: di)?|spesa di",
     spent: "quanto\\b.*(?:speso|spendo)|(?:le mie )?spese (?:del|di|della|questo|questa|di oggi|oggi)",
-    agenda: "(?:che cosa|cosa|che) (?:ho|c'e|mi resta|mi manca|devo fare)|ho qualcosa|(?:la mia )?agenda|(?:i miei )?impegni|(?:le )?attivita in sospeso|in sospeso",
-    how: "come (?:sto andando|vado|e andata|e andato|va la mia|va il mio)|(?:fammi )?(?:un )?(?:riepilogo|resoconto|riassunto)",
+    agenda: "(?:che cosa|cosa|che) (?:ho|c'e|mi resta|mi manca|devo fare)|ho qualcosa",
+    agendaNoun: "(?:la mia )?agenda|(?:i miei )?impegni|(?:le )?attivita in sospeso|in sospeso",
+    how: "come (?:sto andando|vado|e andata|e andato|va la mia|va il mio)", howNoun: "(?:fammi )?(?:un |il )?(?:riepilogo|resoconto|riassunto)",
   },
   de: {
     spend: "ich habe ausgegeben|ausgegeben|ich habe bezahlt|habe bezahlt|bezahlt|gezahlt|hat gekostet|gekostet|(?:neue |notiere (?:eine )?|trag (?:eine )?)?ausgabe(?: von| uber)?",
     spent: "wie ?viel\\b.*ausgegeben|(?:meine )?ausgaben (?:diese|dieser|diesen|heute|im|vom)",
-    agenda: "was (?:habe ich|hab ich|steht|ist (?:noch )?offen|muss ich|liegt|gibt es)|habe ich (?:etwas|was)|(?:mein )?(?:kalender|terminplan)|(?:meine )?termine|offene aufgaben",
-    how: "wie (?:laufe ich|lauft|laeuft|war|lief|steht es um)|(?:gib mir )?(?:eine )?(?:zusammenfassung|bilanz|ubersicht)",
+    agenda: "was (?:habe ich|hab ich|steht|ist (?:noch )?offen|muss ich|liegt|gibt es)|habe ich (?:etwas|was)",
+    agendaNoun: "(?:mein )?(?:kalender|terminplan)|(?:meine )?termine|offene aufgaben",
+    how: "wie (?:laufe ich|lauft|laeuft|war|lief|steht es um)", howNoun: "(?:gib mir )?(?:eine |die )?(?:zusammenfassung|bilanz|ubersicht)",
   },
 };
 
@@ -105,6 +113,10 @@ const toNumber = (n) => Math.round(parseFloat(String(n).replace(',', '.')) * 100
 const vocabs = (lang) => [...new Set([lang, 'es'])].map((l) => VOCAB[l]).filter(Boolean);
 const any = (lang, kind) => vocabs(lang).map((v) => v[kind]).join('|');
 
+/** ¿Lo que queda de la frase es solo un día o un periodo («de mañana», «this week»)? */
+const LINKS = "de|del|la|el|los|las|mi|mis|para|por|en|esta|este|tengo|hay|the|my|for|of|this|on|i have|du|des|le|les|ma|mon|mes|pour|cette|ce|da|do|das|dos|minha|meu|desta|deste|della|dello|mia|mio|questa|questo|di|per|von|fur|diese|dieser|diesen|meine|meiner|meines|der|die|am|por favor|please|gracias";
+const onlyWhen = (s) => !/[\p{L}\d]/u.test(strip(LINKS, strip([...Object.values(T), ...DAYNAMES].join('|'), ` ${s} `)));
+
 /** Qué categoría encaja con la frase. `strict`: si nada encaja, null (si no, 'otros'). */
 export function guessCategory(text, categories, { strict = false } = {}) {
   const f = fold(text);
@@ -160,11 +172,12 @@ export function readIntent(text, { lang = 'es', now = new Date(), categories = [
   if (!raw) return null;
   const f = fold(raw).replace(/[¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim();
   const start = (kind) => rx(`^${LEAD}(?:${any(lang, kind)})(?![\\p{L}])`).test(f);
+  const noun = (kind) => { const m = rx(`^${LEAD}(?:${any(lang, kind)})(?![\\p{L}])`).exec(f); return !!m && onlyWhen(f.slice(m[0].length)); };
 
   // Preguntas (siempre al principio de la frase, para no confundir «comprar los pendientes de Ana» con una pregunta)
   if (start('spent')) return { kind: 'spent', period: spentPeriod(f), categoryId: guessCategory(f, categories, { strict: true }) };
-  if (start('how')) return { kind: 'how', period: has(T.month, f) ? 'month' : 'week' };
-  if (start('agenda')) return { kind: 'agenda', ...agendaRange(f, now) };
+  if (start('how') || noun('howNoun')) return { kind: 'how', period: has(T.month, f) ? 'month' : 'week' };
+  if (start('agenda') || noun('agendaNoun')) return { kind: 'agenda', ...agendaRange(f, now) };
 
   // Gastos: un importe con un verbo de gastar, o una frase que empieza por el importe en euros
   const amountCur = rx(`${AMOUNT}\\s?${CUR}(?![\\p{L}])`).exec(f) || rx(`${CUR}\\s?${AMOUNT}(?![\\d])`).exec(f);

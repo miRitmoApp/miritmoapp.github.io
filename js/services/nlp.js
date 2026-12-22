@@ -150,14 +150,15 @@ function read(original, now) {
   take(`\\b(?:dentro de|en|de aqui a) ${N} (dias|dia|semanas|semana|meses|mes)\\b`, (m) => {
     const n = toNum(m[1]); if (!n) return false;
     if (m[2].startsWith('dia')) r.date = addDays(today, n);
-    else if (m[2].startsWith('semana')) r.date = addDays(today, n * 7);
+    else if (m[2].startsWith('semana')) { r.date = addDays(today, n * 7); r.inWeeks = true; }
     else { r.date = new Date(today); r.date.setMonth(r.date.getMonth() + n); }
     r.fixed = true;
   });
   let nextWeek = false, nextMonth = false;
   take(/\b(?:(?:de|en|para|durante) )?(?:la )?(?:semana que viene|proxima semana|semana proxima|semana siguiente)\b/, () => { nextWeek = true; });
   take(/\b(?:(?:para|en) el |del? |el )?(?:mes que viene|proximo mes|mes proximo|mes siguiente)\b/, () => { nextMonth = true; });
-  take(/\b(?:(este|el|proximo) )*(?:fin de semana|finde)( que viene| proximo)?\b/, (m) => { r.date = r.date || (isoDow(today) === 7 && !m[2] ? today : nextDow(today, 6, false)); });
+  take(/\b(?:el )?(?:fin de semana|finde) (?=del? (?:dia )?\d)/, () => { r.weekend = true; });
+  take(/\b(?:(este|el|proximo) )*(?:fin de semana|finde)( que viene| proximo)?\b/, (m) => { r.weekend = true; r.date = r.date || (isoDow(today) === 7 && !m[2] ? today : nextDow(today, 6, false)); });
   take(/\b(?:a )?(?:final(?:es)?|ultimos|fin) de(?:l)? mes\b/, () => { r.date = new Date(today.getFullYear(), today.getMonth() + 1, 0); r.fixed = true; });
 
   // --- Fechas concretas: «el 23 de enero», «23/12», «el día 5», «del 26 al 30»
@@ -170,6 +171,12 @@ function read(original, now) {
     const a = toNum(m[1]), b = toNum(m[3]); if (!a || !b || a > 31 || b > 31) return false;
     const mb = m[4] ? MONTHS.indexOf(m[4]) : null, ma = m[2] ? MONTHS.indexOf(m[2]) : mb != null ? (a <= b ? mb : (mb + 11) % 12) : null;
     r.date = dayIn(a, ma); r.until = new Date(r.date.getFullYear(), r.date.getMonth() + (b < a ? 1 : 0), b); r.fixed = true;
+  });
+  // «el 9 y el 10 de enero», «9, 10 y 11 de enero»: seguidos, son un solo evento de varios días
+  take(`\\b(?:el |los )?(?:dias? )?${N}((?:, ?(?:el )?${N})*) y (?:el )?(?:dia )?${N} de ${MON}\\b`, (m) => {
+    const all = m[0].match(/\d{1,2}/g) || [], days = all.length >= 2 ? all.map(Number) : [toNum(m[1]), toNum(m[4])], mo = MONTHS.indexOf(m[5]);
+    if (days.some((d) => !d || d > 31) || days.some((d, i) => i && d !== days[i - 1] + 1)) return false;
+    r.date = dayIn(days[0], mo); r.until = new Date(r.date.getFullYear(), mo, days[days.length - 1]); r.fixed = true;
   });
   take(`\\b(?:del?|desde el) ${DOW} (?:al?|hasta el) ${DOW}\\b`, (m) => { r.date = nextDow(today, DAYS.indexOf(m[1]) + 1, true); r.until = nextDow(r.date, DAYS.indexOf(m[2]) + 1, true); r.fixed = true; });
   take(`\\b(?:el )?(primer|primero|segundo|tercer|cuarto|ultimo) ${DOW} (?:de ${MON}|del? (?:proximo )?mes(?: que viene)?|del mes)\\b`, (m) => {
@@ -191,6 +198,7 @@ function read(original, now) {
   });
   take(`\\b(?:(el|este|el proximo|el siguiente|este proximo) )?${DOW}(?: (?:que viene|proximo|siguiente|de esta semana))?(?: (?:dia )?${N}(?! de la| y| menos|:|h\\b|\\.\\d))?\\b`, (m) => {
     const dow = DAYS.indexOf(m[2]) + 1, n = toNum(m[3]);
+    if (r.inWeeks) { r.date = addDays(r.date, dow - isoDow(r.date)); return; } // «el jueves de dentro de dos semanas»
     if (r.fixed) return; // «el viernes 8 de enero»: manda el día y el mes
     if (n && n <= 31) { r.date = dayIn(n); r.fixed = true; } // «el jueves 8»
     else r.date = nextWeek ? addDays(nextDow(today, 1, true), dow - 1) : nextDow(today, dow, m[1] !== 'este');
@@ -218,7 +226,8 @@ function read(original, now) {
   }
 
   // --- Horas
-  const hints = { night: word(W.EVENING, src), early: word(W.MORNING, src), office: word(W.OFFICE, src), maybeEarly: word(W.MAYBE_EARLY, src) };
+  const about = src.replace(W.PEOPLE, ' ');
+  const hints = { night: word(W.EVENING, src), early: word(W.MORNING, about), dawn: word(W.DAWN, about), office: word(W.OFFICE, src), maybeEarly: word(W.MAYBE_EARLY, src) };
   const guess = (h, dp) => pickHour(h, dp, hints);
   const NOT_HOURS = '(?! ?(?:anos|euros?|€|personas|minutos|min\\b|km|kilos|paginas|meses|dias|semanas|veces|%))';
   const L = '(?:las |la )?';
@@ -254,6 +263,7 @@ function read(original, now) {
       || take(/\b(?:durante )?media hora\b(?! de )/, () => { r.duration = 30; });
   }
 
+  if (r.weekend && r.date && !r.until && isoDow(r.date) === 6) r.sunday = addDays(r.date, 1);
   r.rest = leftover(original, spans);
   r.saidDate = !!r.date;
   return r;
@@ -272,14 +282,14 @@ const readTime = (hh, mm, plus, minus, part) => {
  * minutos no quieren decir que sea por la mañana; un cero delante («05:30») sí.
  * alt: la otra hora posible cuando no está claro, para poder cambiarla con un toque.
  */
-function pickHour(x, part, { night, early, office, maybeEarly }) {
+function pickHour(x, part, { night, early, dawn, office, maybeEarly }) {
   const h = x.h, sure = (v, plus = 0) => ({ h: v, plus, alt: null });
   if (x.exact) return sure(h);
   if (part === 'noche') return h === 12 ? sure(0, 1) : h <= 5 ? sure(h, 1) : sure(h + 12); // las 12 o la 1 de la noche ya son del día siguiente
   if (part === 'tarde') return sure(h < 12 ? h + 12 : 12);
   if (part === 'manana' || part === 'madrugada') return sure(h === 12 ? 0 : h);
   if (h === 12) return sure(12);
-  if (early && h >= 5) return sure(h);
+  if ((dawn && h >= 3) || (early && h >= 7)) return sure(h);
   if (night && h >= 7) return sure(h + 12);
   if (h <= 7) return { h: h + 12, plus: 0, alt: h >= 6 && maybeEarly ? h : null }; // «a las 5» casi siempre es por la tarde
   return { h, plus: 0, alt: h <= 10 && !office ? h + 12 : null };
@@ -287,9 +297,9 @@ function pickHour(x, part, { night, early, office, maybeEarly }) {
 
 /** Lo que queda de la frase al apartar fechas y horas, sin las preposiciones que las unían («para el jueves»). */
 function leftover(original, spans) {
-  const f = fold(original);
+  const f = fold(original), id = lang(), pre = new RegExp(`(?:^|\\s)(?:${W.LANG.es.pre}${id === 'es' ? '' : `|${W.LANG[id].pre}`}),?\\s*$`);
   const cut = spans.map(([a, b]) => {
-    for (let m; (m = /(?:^|\s)(?:para|de|del|en|el|a|al|desde|hacia|sobre|por|y|este),?\s*$/.exec(f.slice(0, a)));) a = m.index;
+    for (let m; (m = pre.exec(f.slice(0, a)));) a = m.index;
     return [a, b];
   }).sort((x, y) => x[0] - y[0]);
   let out = '', at = 0;
@@ -301,10 +311,11 @@ function leftover(original, spans) {
 
 /** Quita la forma de pedirlo («oye Rit, apúntame una tarea que sea…») y se queda con lo pedido. */
 function unwrap(text) {
+  const L = W.LANG[lang()] || W.LANG.es;
   let s = text, asked = null, nudge = false, shopping = false, ordered = false;
-  const eat = (src) => { const m = new RegExp(`^(?:${src})(?=$|[\\s,.:;!?])[\\s,.:;!?]*`).exec(fold(s)); if (!m) return false; s = s.slice(m[0].length); return true; };
+  const eat = (src) => { const m = new RegExp(`^(?:${src})(?:(?<=')|(?=$|[\\s,.:;!?]))[\\s,.:;!?]*`).exec(fold(s)); if (!m) return false; s = s.slice(m[0].length); return true; };
   for (let i = 0; i < 14 && s; i++) {
-    if (eat(W.REMIND)) { nudge = true; eat('de que|de|que'); continue; }
+    if (eat(W.REMIND)) { nudge = true; eat('de que|de|que') || eat(L.link); continue; }
     if (eat(W.CALLED) || eat(W.REQUEST) || eat(W.ORDER)) { ordered = true; continue; }
     if (eat(W.FILL)) continue;
     if (eat(W.A_TASK)) { asked = 'task'; eat(W.NAMED) || eat('para|de'); continue; }
@@ -313,6 +324,7 @@ function unwrap(text) {
     if (eat(W.TO_CALENDAR)) { asked = 'event'; eat('que|de'); continue; }
     if (eat(W.SHOPPING)) { asked = 'task'; shopping = true; continue; }
     if ((asked || ordered) && eat(W.NAMED)) continue;
+    if ((asked || nudge) && L !== W.LANG.es && eat(L.link)) continue;
     break;
   }
   // Al final: «…en el calendario», «…y eso», «…¿vale?»
@@ -325,11 +337,11 @@ function unwrap(text) {
   }
   s = s.replace(/^[¿¡\s,.;:]+|[\s,.;:?!]+$/g, '');
   { const m = lang() === 'es' && W.BEGINS.test(fold(s)) ? null : new RegExp(W.TRAILING).exec(fold(s)); if (m && fold(s).slice(0, m.index).includes(' ')) s = s.slice(0, m.index); else if (m && !/ e$/.test(fold(s))) s = s.slice(0, m.index); }
-  if (shopping && s && !/^comprar\b/.test(fold(s))) s = `comprar ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
+  if (shopping && s && !fold(s).includes(fold(L.buy.replace('{}', '').trim()))) s = L.buy.replace('{}', lang() === 'de' ? s : s.charAt(0).toLowerCase() + s.slice(1));
   return { s, asked, nudge };
 }
 
-const MAX_WORDS = 7;
+const ROOM = 52; // letras que caben bien en un título (dos líneas en el móvil); lo demás, a la nota
 const LOOSE = new Set('a al de del y e o u en con para por que el la los las un una unos unas mis tus sus sobre hacia desde the a an of for with and to at in on le les du des et avec pour os as um uma do da com il lo gli i di per der die das und mit fur zu'.split(' '));
 const PREPS = ['a', 'al', 'en', 'con', 'para', 'por', 'desde', 'hasta', 'sobre', 'que', 'antes', 'despues', 'cuando', 'donde', 'for', 'with', 'at', 'in', 'avec', 'pour', 'com', 'mit', 'fur', 'per'];
 
@@ -348,6 +360,8 @@ function toTitle(text, id, event) {
   if (!s) return { title: '', detail: '', location: '', duty: false };
   if (id === 'es') { const m = W.BEGINS.exec(fold(s)); if (m) { const what = s.slice(0, m[1].length), verb = s.slice(m[1].length + 1); s = event === 'timed' ? what : `${cap(verb)} ${what.charAt(0).toLowerCase()}${what.slice(1)}`; } }
   let duty = false;
+  // Alemán: «Brot zu kaufen» → «Brot kaufen», «Mama anzurufen» → «Mama anrufen»
+  if (id === 'de') s = s.replace(/ zu (?=\p{L}+(?:en|ern|eln)$)/u, ' ').replace(/(?<=\b(?:an|auf|ab|ein|aus|mit|vor|weg|her|hin|zurück|vorbei|nach|um))zu(?=\p{L}+(?:en|ern|eln)$)/u, '');
   { const m = id === 'es' && W.SELF.exec(fold(s)); if (m) { duty = true; s = `${m[2]}${m[1]}${s.slice(m[0].length)}`; } }
   // Sin «tengo que», «me gustaría», «es»…
   for (let pass = 0; pass < 5; pass++) {
@@ -362,6 +376,8 @@ function toTitle(text, id, event) {
   s = s.replace(/(?<=^|\s)([Cc]on|para) (?:el|la) (?=\p{Lu}\p{Ll})/gu, '$1 ')
     .replace(/(?<=^|\s)([Cc]umple(?:años)?|[Cc]asa|[Mm]adre|[Pp]adre|[Hh]erman[oa]|[Nn]ovi[oa]|[Rr]egalo) (?:de la|del) (?=\p{Lu}\p{Ll})/gu, '$1 de ')
     .replace(/^((?:[Ll]lamar|[Ee]scribir|[Aa]visar|[Pp]reguntar|[Ff]elicitar|[Aa]yudar|[Vv]er|[Vv]isitar|[Ii]nvitar|[Ee]sperar|[Rr]ecoger|[Aa]compañar|\p{L}+(?:ar|er|ir)le)(?= )[^,]*?) (?:al|a la) (?=\p{Lu}\p{Ll})/u, '$1 a ');
+  // «Mañana a las 5 con Naiara» → «Quedar con Naiara»
+  if (id === 'es' && /^con /.test(fold(s)) && event) s = `Quedar ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
   const full = s;
 
   // Una cita se llama por lo que es: «ir a la peluquería» → «Peluquería» (pero «ir al banco» se queda)
@@ -374,11 +390,11 @@ function toTitle(text, id, event) {
     const before = (i) => f.slice(1, i).split(' ').filter(Boolean).length;
     for (const c of W.CUTS) { const i = f.search(new RegExp(`[ ,]${c} `)); if (i > 0 && before(i) >= 2 && (at < 0 || i < at)) at = i; }
     // «mandar un correo al profesor para preguntarle…», «comprar harina para hacer un bizcocho»
-    { const m = / para (?=[a-zñ]+(?:ar|er|ir)(?:me|lo|la|le|los|las|les|se|nos)? )/.exec(f); if (m && before(m.index) >= 2 && (at < 0 || m.index < at)) at = m.index; }
+    { const m = s.length > ROOM && / para (?=[a-zñ]+(?:ar|er|ir)(?:me|lo|la|le|los|las|les|se|nos)? )/.exec(f); if (m && before(m.index) >= 2 && (at < 0 || m.index < at)) at = m.index; }
     if (at > 0) s = s.slice(0, at - 1).replace(/[\s,.;:]+$/, '');
     // Una coma separa una frase nueva, salvo que sea una lista: «comprar leche, huevos y pan»
     const parts = s.split(/,\s*/);
-    if (parts.length > 1) { let keep = 1; while (keep < parts.length && parts[keep].split(' ').length <= 3 && !W.LANG.es.inf.test(fold(parts[keep].split(' ')[0]))) keep++; s = parts.slice(0, keep).join(', '); if (keep === 1 && parts[0].split(' ').length < 2 && parts[1]) s = parts.slice(0, 2).join(', '); }
+    if (parts.length > 1) { let keep = 1; while (keep < parts.length && (/^\d/.test(parts[keep]) || parts[keep].split(' ').filter((w) => !LOOSE.has(fold(w))).length <= 3) && !W.WHY.test(fold(parts[keep])) && !W.LANG.es.inf.test(fold(parts[keep].split(' ')[0]))) keep++; s = parts.slice(0, keep).join(', '); if (keep === 1 && parts[0].split(' ').length < 2 && parts[1]) s = parts.slice(0, 2).join(', '); }
   }
   // El sitio de una cita va aparte: «cena en casa de Laura» → «Cena», en «Casa de Laura»
   let location = '';
@@ -395,23 +411,25 @@ function toTitle(text, id, event) {
     }
   }
   // Sin artículo delante: «la peluquería» → «Peluquería». Y si es largo, tampoco dentro: «entregar pedidos de Vinted»
-  { const m = new RegExp(`^(?:${L.art})\\s+(?=\\S)`).exec(fold(s)); if (m && !(id === 'it' && /^l'/.test(fold(s)))) s = s.slice(m[0].length); }
+  { const m = new RegExp(`^(?:(?:${L.art})\\s+|(?:l'|un')(?=[a-z]))(?=\\S)`).exec(fold(s)); if (m) s = s.slice(m[0].length); }
   let words = s.split(' ').filter(Boolean);
   const isArt = (w) => new RegExp(`^(?:${W.LANG.es.art})$`).test(fold(w || ''));
-  if (id === 'es' && words.length > MAX_WORDS && W.LANG.es.inf.test(fold(words[0])) && isArt(words[1])) words.splice(1, 1);
-  const list = /,/.test(s) || /\s(?:y|e|and|et|und)\s(?:\S+ ){0,3}\S+$/.test(fold(s));
-  const max = list || words.join(' ').length <= 52 ? MAX_WORDS + 2 : MAX_WORDS;
-  if (words.length > max) {
-    let cut = max;
-    for (let i = max; i >= 3; i--) if (PREPS.includes(fold(words[i] || ''))) { cut = i; break; }
+  const long = (n = words.length) => words.slice(0, n).join(' ').length > ROOM;
+  if (id === 'es' && long() && W.LANG.es.inf.test(fold(words[0])) && isArt(words[1])) words.splice(1, 1);
+  if (long()) {
+    // Se corta donde empieza otro trozo («…para la cena de Nochebuena»), no a media idea
+    let n = words.length; while (n > 1 && long(n)) n--;
+    let cut = n;
+    for (let i = n; i >= 3; i--) if (PREPS.includes(fold(words[i] || ''))) { cut = i; break; }
     words = words.slice(0, cut);
   }
   while (words.length > 1 && LOOSE.has(fold(words[words.length - 1]).replace(/[,.;:]/g, ''))) words.pop();
   while (words.length > 1 && ['de', 'del', 'para', 'que', 'y', 'con', 'en', 'al', 'a', 'por', 'to', 'for', 'and', 'on', 'at', 'di', 'pour', 'et', 'zu', 'und'].includes(fold(words[0]))) words.shift();
   const title = cap(words.map((w) => (W.BRANDS.includes(fold(w).replace(/[,.;:]/g, '')) ? cap(w) : w)).join(' ').replace(/[,.;:]+$/, '').trim()) || cap(full);
+  if (LOOSE.has(fold(title))) return { title: '', detail: '', location, duty, said };
 
   // La nota guarda la frase entera solo si el título (y el sitio) se han quedado cortos
-  const bare = (x) => fold(x).split(/[^\p{L}\p{N}]+/u).filter((w) => w && !new RegExp(`^(?:${L.art}|en|at|chez|em|no|na|bei|im)$`).test(w));
+  const bare = (x) => fold(x).split(/[^\p{L}\p{N}]+/u).filter((w) => w && !new RegExp(`^(?:${L.art}|${L.pre})$`).test(w) && !/^\p{L}$/u.test(w));
   const kept = new Set(bare(`${title} ${location}`)), whole = bare(event ? full.replace(new RegExp(`^(?:${L.go})\\s*`, 'iu'), '') : full);
   const detail = whole.every((w) => kept.has(w)) ? '' : cap(full).replace(/\s*[.!?]?$/, '.');
   return { title, detail, location, duty, said };
@@ -464,7 +482,8 @@ function split(text, now) {
 
   // Dónde se podría cortar: en las comas, en la «y» y, si se dicta sin comas, delante de otro verbo
   const cuts = [];
-  for (const m of f.matchAll(/[,.;]\s+(?:(?:y|e)\s+)?|\s+(?:y|e)\s+|\s+(?=(?:luego|tambien|ademas|despues(?! de))\s)/g)) cuts.push([m.index, m.index + m[0].length]);
+  const and = `(?:y|${(W.LANG[id] || W.LANG.es).and})`;
+  for (const m of f.matchAll(new RegExp(`[,.;]\\s+(?:${and}\\s+)?|\\s+${and}\\s+|\\s+(?=(?:luego|tambien|ademas|despues(?! de))\\s)`, 'g'))) cuts.push([m.index, m.index + m[0].length]);
   if (id === 'es' && noClock) for (const m of f.matchAll(/(?<=([a-zñ]+)\s[a-zñ]+)\s(?=([a-zñ]+)\s[a-zñ])/g)) {
     const prev = f.slice(0, m.index).split(/[\s,]+/).pop();
     if (W.LANG.es.inf.test(m[2]) && m[2] !== 'ser' && !LOOSE.has(prev) && !W.LANG.es.inf.test(prev) && !/^(?:que|voy|vamos|quiero|puedo|debo|toca|sin|tras|si|no|se|me|te|lo|la|mejor|poder|antes|despues|hoy|manana|recuerdame|apuntame|luego|tambien)$/.test(prev)) cuts.push([m.index, m.index + 1]);
@@ -513,7 +532,8 @@ function one(original, now, base = {}) {
   const first = toTitle(s, id, false);
   const name = fold(first.title);
   // «Quedar con Ana» o «ir al médico» son citas aunque empiecen por un verbo
-  const visit = word(W.MEET, name.split(' ')[0]) || (/^ir (?:al|a la) /.test(name) && word(W.VISIT, name));
+  const trip = /^Ir a \p{Lu}/u.test(first.title) && !W.BRANDS.includes(name.split(' ')[2]);
+  const visit = trip || word(W.MEET, name.split(' ')[0]) || (/^ir (?:al|a la) /.test(name) && word(W.VISIT, name)) || W.HAPPENS.test(name);
   const doing = !visit && (action || isAction(first.title, id));
   const isDayEvent = !doing && (visit || word(W.VISIT, name.split(' ')[0]) || word(W.DAY_EVENT, name.split(' ').slice(0, 4).join(' ')));
   const yearly = r.repeat === 'yearly' || (isDayEvent && !r.repeat && !!r.date && word(W.YEARLY, name) && !/fiesta|cena|comida|regalo|party|dinner|gift|fete|cadeau|festa|jantar|prenda|cena|regalo|feier|geschenk/.test(said));
@@ -537,7 +557,7 @@ function one(original, now, base = {}) {
   else if (timed) kind = every && !yearly ? (word(W.CLASS_EVENT, said) || every === 'every' || every === 'monthly' ? 'event' : 'task') : 'event';
   else if (every && !yearly) kind = every === 'every' || every === 'monthly' ? 'event' : 'task'; // las tareas no se repiten cada 3 días o cada mes; el calendario sí
   else if (moment && r.part) kind = doing ? 'task' : 'event';
-  else kind = isDayEvent && (date || r.until) ? 'event' : 'task';
+  else kind = r.until || (isDayEvent && date) ? 'event' : 'task';
 
   // El evento
   const known = !!(start || date);
@@ -546,7 +566,7 @@ function one(original, now, base = {}) {
   const evTimed = timed || !!(start && r.part);
   let evStart = start || (date ? new Date(date) : null), evEnd = null;
   if (evStart) {
-    if (!evTimed) evEnd = addDays(r.until || evStart, 1);
+    if (!evTimed) evEnd = addDays(r.until || r.sunday || evStart, 1);
     else if (r.endHour != null) { evEnd = setTime(evStart, r.endHour, r.endMinute); if (evEnd <= evStart) evEnd = addDays(evEnd, 1); if (evEnd - evStart > 16 * 3600000) evEnd = new Date(evStart.getTime() + 3600000); }
     else evEnd = new Date(evStart.getTime() + (r.duration || (nudge && doing ? 30 : 60)) * 60000);
   }
