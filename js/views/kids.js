@@ -14,6 +14,8 @@ import * as K from '../domain/kids.js';
 import { createChispa } from '../ui/chispa.js';
 import { scheduleTour } from '../ui/tours.js';
 import { pinPad, createPin, hashPin, newRecovery, hashRecovery, cleanRecovery, validEmail } from '../ui/pin.js';
+import { mailLinks, gmailLink } from '../ui/mail.js';
+import { isIOS } from '../core/device.js';
 
 let tab = 'room';
 let picker = null, pendingPhoto = null; // { kidId, stage }
@@ -68,7 +70,8 @@ async function guard(action, why) {
 }
 
 /* ---------- Recuperación por correo ---------- */
-const mailLink = (email, code) => `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(t('Ritmo · Código de recuperación del modo niños'))}&body=${encodeURIComponent([t('Tu código de recuperación es:'), code, t('Si olvidas el código de padres, pulsa «¿Lo has olvidado?» en el modo niños de Ritmo y escribe este código para poner uno nuevo.'), t('Guarda este correo y no se lo enseñes al niño.')].join('\n\n'))}`;
+const recoveryMail = (email, code) => mailLinks({ to: email, subject: t('Ritmo · Código de recuperación del modo niños'),
+  text: [t('Tu código de recuperación es:'), code, t('Si olvidas el código de padres, pulsa «¿Lo has olvidado?» en el modo niños de Ritmo y escribe este código para poner uno nuevo.'), t('Guarda este correo y no se lo enseñes al niño.')].join('\n\n') });
 const maskEmail = (e) => { const [u, d] = String(e).split('@'); return d ? `${u.slice(0, 2)}${'•'.repeat(Math.max(1, Math.min(6, u.length - 2)))}@${d}` : ''; };
 
 /** Pide el correo de los padres, crea un código de recuperación y lo manda a su correo. */
@@ -96,14 +99,19 @@ function openRecoverySetup({ first = false } = {}) {
 /** Enseña el código de recuperación y abre el correo para mandárselo. */
 function showRecovery(email, code) {
   return new Promise((resolve) => {
-    const send = h('a', { class: 'btn btn-primary btn-block', href: mailLink(email, code), onclick: () => { sent = true; setTimeout(() => { copy.textContent = 'Ya está'; }, 600); } }, icon('mail'), 'Mandármelo al correo');
     let sent = false;
+    const { gmail, other } = recoveryMail(email, code);
+    const inGmail = isIOS && /@(gmail|googlemail)\.com$/i.test(email); // en el ordenador no: el código quedaría en el historial del navegador
+    const onTap = () => { sent = true; setTimeout(() => { copy.textContent = 'Ya está'; }, 600); };
+    const send = h('a', { class: 'btn btn-primary btn-block', ...(inGmail ? gmailLink(gmail, { onTap }) : { href: other, onclick: onTap }) }, icon('mail'), 'Mandármelo al correo');
     const copy = h('button', { class: 'btn btn-block', onclick: async () => {
+      if (sent) { sh.close(); return; } // ya pone «Ya está»
       try { await navigator.clipboard.writeText(code); toast('Código copiado', { ico: 'check' }); } catch (e) { toast('No se pudo copiar'); }
     } }, 'Copiar código');
-    openSheet({ title: 'Código de recuperación', onClose: () => { if (!sent) toast('Puedes volver a crearlo en «Padres»'); resolve(sent); }, body: [
+    const sh = openSheet({ title: 'Código de recuperación', onClose: () => { if (!sent) toast('Puedes volver a crearlo en «Padres»'); resolve(sent); }, body: [
       h('div', { class: 'rec-code num', 'aria-label': code.split('').join(' ') }, code),
-      h('p', { class: 'pin-sub', style: { margin: '0 4px 4px' } }, `Mándatelo a ${email} y guarda el correo. Si olvidas el código de padres, con esto pones uno nuevo. No se lo enseñes al niño.`)], foot: [send, copy] });
+      h('p', { class: 'pin-sub', style: { margin: '0 4px 4px' } }, `Mándatelo a ${email} y guarda el correo. Si olvidas el código de padres, con esto pones uno nuevo. No se lo enseñes al niño.`)],
+    foot: inGmail ? [send, h('a', { class: 'btn btn-block', style: { color: 'inherit' }, href: other, onclick: onTap }, 'Otra app de correo'), copy] : [send, copy] });
   });
 }
 
