@@ -45,12 +45,18 @@ export function ritCard() {
     h('span', { class: 'rit-card-mic' }, icon('mic')));
 }
 
+const ASKS = { what: 'Vale, ¿y qué es?', hour: '¿A qué hora es?', day: '¿Qué día es?', alarm: '¿A qué hora te aviso?' };
+const CHAT = { hello: '¡Hola! ¿Qué te apunto?', thanks: '¡De nada! Aquí me tienes', cancel: 'Vale, no apunto nada', help: 'Apunto citas, tareas y gastos, y te digo qué tienes o cómo vas' };
+/** A «¿a qué hora es?» se puede contestar solo «5 y media»: así se dice entero en cada idioma. */
+const AT = { es: ['a las {}', 'las|la'], en: ['at {}', 'at'], fr: ['à {}h', 'a|les'], pt: ['às {}h', 'as'], it: ['alle {}', 'le|ore|le ore'], de: ['um {} Uhr', 'um'] };
+
 /** La conversación con Rit. prefer: 'event' cuando se abre desde el calendario (lo que digas va ahí si no pides otra cosa). */
 export function openRit({ prefer = null } = {}) {
   let rec = null;       // la escucha en marcha
   let plans = [];       // lo que se ha entendido y aún no se ha apuntado
   let said = '';        // la frase entera
-  let half = '';        // «mañana a las 5»: se sabe cuándo, falta qué
+  let gap = null;       // lo que Rit acaba de preguntar (una clave de ASKS)
+  let asked = new Set(); // lo que ya ha preguntado de esta frase, para no insistir
   let typed = false;    // hay texto escrito a mano sin enviar
   let turn = 0;         // cada frase nueva anula lo que quedara en marcha de la anterior
 
@@ -58,6 +64,7 @@ export function openRit({ prefer = null } = {}) {
   const bubble = h('div', { class: 'rit-say', 'aria-live': 'polite' });
   const heard = h('div', { class: 'rit-heard', 'data-empty': 'true' });
   const result = h('div', { class: 'rit-result' });
+  result.addEventListener('click', hold, true); // se toca algo de lo entendido: Rit deja de escuchar y de esperar respuesta
   const input = h('input', { class: 'input rit-input', placeholder: 'O escríbelo aquí…', enterkeyhint: 'go', autocomplete: 'off',
     oninput: () => { typed = !!input.value.trim(); drawMic(); },
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } } });
@@ -81,79 +88,112 @@ export function openRit({ prefer = null } = {}) {
 
   /* ---------- Escuchar ---------- */
 
+  const intentOf = (text) => readIntent(text, { lang: lang(), categories: get().categories });
   function stopMic() { if (rec) { const r = rec; rec = null; r.abort(); } drawMic(); }
+  function hold() { turn++; gap = null; stopMic(); }
 
   function send() { stopMic(); input.blur(); read(input.value, false); }
 
-  function toggleMic(prompt = 'Te escucho…') {
+  /** Empieza a escuchar. Si Rit acaba de preguntar algo, lo que había entendido se queda en pantalla. */
+  function toggleMic(prompt = gap ? ASKS[gap] : 'Te escucho…') {
     if (!speechSupported()) { say('Aquí no puedo oírte. Escríbemelo abajo'); input.focus(); return; }
     if (rec) { rec.stop(); return; }
-    haptic(10); turn++; plans = []; typed = false; show(); showHeard(''); rit.set('listen'); say(prompt);
+    haptic(10); turn++; typed = false; rit.set('listen'); say(prompt);
+    if (!gap) { plans = []; show(); showHeard(''); }
     rec = listen({
-      halfway: (t) => unfinished(t) && !readIntent(t, { lang: lang(), categories: get().categories }), // «¿qué tengo hoy?» ya está entera
+      // ¿Está a medias? «¿Qué tengo hoy?» ya está entera; detrás de «hola, Rit» suele venir algo más
+      halfway: (t) => { const i = intentOf(t); return i ? i.what === 'hello' : !gap && unfinished(t); },
       onText: showHeard,
       onEnd: (t, aborted) => {
         rec = null; drawMic();
         if (aborted) { rit.set('idle'); return; }
-        if (!t) { rit.set('idle'); say('No te he oído. Toca el micro y habla cerca'); return; }
+        if (!t) { rit.set('idle'); if (plans.length) { gap = null; draw(); } else say('No te he oído. Toca el micro y habla cerca'); return; }
         input.value = t; read(t, true);
       },
       onError: (msg) => { rec = null; drawMic(); rit.set('idle'); say(msg); },
     });
     drawMic();
   }
+  /** Tras hablar Rit, vuelve a escuchar solo: así se contesta sin tocar nada. */
+  function listenNext(spoken, prompt) { if (!spoken) return; const mine = turn; setTimeout(() => { if (mine === turn && !rec) toggleMic(prompt); }, 900); }
 
   /* ---------- Entender ---------- */
 
   function read(text, spoken) {
     text = String(text || '').trim(); if (!text) return;
-    if (half) { text = complete(half, text); half = ''; }
-    said = text; typed = false; drawMic(); showHeard(text); rit.set('think');
+    typed = false; drawMic(); showHeard(text); rit.set('think');
     const mine = ++turn;
     setTimeout(async () => {
       if (mine !== turn) return;
-      const intent = readIntent(text, { lang: lang(), categories: get().categories });
       rit.set('idle');
-      if (intent && intent.kind !== 'expense') {
-        plans = []; input.value = '';
-        try { await answer(intent, { say, mood: rit.set, show, again, close: () => sh.close() }); } catch (e) { say('No he podido mirarlo. Prueba otra vez'); }
-        return;
-      }
+      const missing = gap; gap = null;
+      let intent = intentOf(text);
+      if (missing && (!intent || intent.kind === 'chat')) {
+        const whole = intent ? null : complete(missing, text);
+        if (whole == null) return unanswered(missing, intent);
+        if (whole !== text) { text = whole; intent = null; } else asked.clear();
+      } else asked.clear();
+      if (intent && intent.kind !== 'expense') return reply(intent, text, spoken);
       if (intent) {
         // Un comercio que Ritmo ya conoce (de Apple Pay) manda sobre las palabras sueltas
         if (intent.categoryId === 'otros' && intent.note) intent.categoryId = merchantCategory(intent.note);
         plans = [expensePlan(text, intent, { prefer })];
       } else plans = plansFrom(text, { prefer });
-      if (plans.some((p) => p.kind !== 'expense' && !titleOf(p))) return ask(plans[0], spoken);
-      draw();
+      propose(text, spoken);
     }, 450);
   }
 
-  /** «Mañana a las 5» + «dentista». Si la segunda vez se ha dicho la frase entera, vale la segunda. */
-  function complete(before, now) {
-    const x = understand(now);
-    return x.task.title && x.event.understood ? now : `${before}, ${now}`;
+  /** Lo que no es para apuntar: una pregunta o un poco de charla. */
+  async function reply(intent, text, spoken) {
+    plans = []; input.value = '';
+    if (intent.kind === 'chat') {
+      show(); say(CHAT[intent.what]); rit.set(['hello', 'thanks'].includes(intent.what) ? 'happy' : 'idle');
+      if (intent.what === 'hello') listenNext(spoken, CHAT.hello);
+    } else if (intent.kind === 'unknown') {
+      say('Eso todavía no lo sé contestar');
+      show(h('div', { class: 'rit-actions' }, h('button', { class: 'btn btn-secondary btn-block', onclick: () => { haptic(); plans = plansFrom(text, { prefer }); propose(text, false); } }, 'Apuntarlo de todas formas')));
+    } else {
+      try { await answer(intent, { say, mood: rit.set, show, again, close: () => sh.close() }); } catch (e) { say('No he podido mirarlo. Prueba otra vez'); }
+    }
   }
 
-  /** Falta saber qué es. Si se ha oído cuándo, no hay que repetirlo: Rit pregunta solo lo que falta y vuelve a escuchar. */
-  function ask(p, spoken) {
-    plans = []; show(); input.value = '';
-    if (!p.dated) { say('No he pillado qué es. ¿Me lo repites?'); return; }
-    half = said;
-    const question = 'Vale, ¿y qué es?';
-    say(question);
-    if (!spoken) return;
-    const mine = turn; setTimeout(() => { if (mine === turn && !rec) { const keep = said; toggleMic(question); showHeard(keep); } }, 900);
+  /** Enseña lo entendido y, si falta algo importante, lo pregunta una sola vez. */
+  function propose(text, spoken) {
+    said = text; showHeard(text); input.value = text; // se queda escrita por si hay que cambiar una palabra
+    const [p] = plans;
+    if (plans.some((x) => x.kind !== 'expense' && !titleOf(x))) {
+      plans = []; show();
+      return p.dated ? question('what', spoken) : say('No he pillado qué es. ¿Me lo repites?');
+    }
+    draw();
+    if (plans.length === 1 && p.needs && !asked.has(p.needs)) question(p.needs, spoken);
+  }
+  function question(what, spoken) { gap = what; asked.add(what); input.value = ''; say(ASKS[what]); listenNext(spoken); }
+
+  /** La frase de antes con lo que le faltaba. Si se ha dicho otra cosa entera, vale lo nuevo; si no contesta, null. */
+  function complete(missing, text) {
+    const x = understand(text), knows = (y) => y.event.understood || !!y.part;
+    if (x.task.title && x.event.understood) return text;
+    if (missing === 'what') return x.task.title ? `${said}, ${text}` : null;
+    if (knows(x)) return `${text} ${said}`;
+    const [at, lead] = AT[lang()], hour = at.replace('{}', text.replace(new RegExp(`^(?:${lead})\\s+`, 'i'), '').replace(/[.\s]+$/, ''));
+    return /\d/.test(text) && knows(understand(hour)) ? `${hour} ${said}` : null;
+  }
+  function unanswered(missing, intent) {
+    if (plans.length) { showHeard(said); input.value = said; draw(); if (!intent) say('No lo he pillado. Lo dejo así:'); return; }
+    input.value = '';
+    if (intent && intent.what === 'cancel') { showHeard(''); say(CHAT.cancel); return; }
+    gap = missing; say('No he pillado qué es. ¿Me lo repites?');
   }
 
   /* ---------- Enseñar lo entendido, antes de apuntarlo ---------- */
 
   function draw() {
-    if (!plans.length) { show(); say('Vale, no apunto nada'); return; }
+    if (!plans.length) { show(); say(CHAT.cancel); return; }
     if (plans.length > 1) return drawMany();
     const [p] = plans;
     say(headline(p));
-    show(planCard(p, { onEdit: () => edit(p), onChange: draw }), ...planOptions(p, draw), h('div', { class: 'rit-actions' },
+    show(planCard(p, { onEdit: () => edit(p), onChange: draw }), ...planOptions(p, { onChange: draw, onHour: () => { question('alarm', false); if (speechSupported()) toggleMic(); else input.focus(); } }), h('div', { class: 'rit-actions' },
       h('button', { class: 'btn btn-primary btn-block', onclick: (e) => save(e.currentTarget) }, icon('check'), 'Apúntalo'),
       h('button', { class: 'btn btn-ghost btn-block', onclick: () => { haptic(); switchKind(p); draw(); } }, switchLabel(p))));
   }

@@ -1,14 +1,16 @@
-// Las preguntas que Rit sabe contestar con tus datos («¿qué tengo mañana?», «¿cuánto he gastado este mes?»,
-// «¿cómo voy esta semana?»), sin inventar nada. Qué se ha preguntado lo decide services/intent.js.
+// Las preguntas que Rit sabe contestar con tus datos («¿qué tengo mañana?», «¿cuándo es la peluquería?», «¿cuánto he
+// gastado este mes?», «¿cómo voy esta semana?»), sin inventar nada. Qué se ha preguntado lo decide services/intent.js.
 import { h } from '../core/dom.js';
 import { get } from '../core/store.js';
 import { icon } from '../ui/icons.js';
-import { key, todayKey, addDays, relDay, hhmm, fromKey, weekKey } from '../core/dates.js';
+import { key, todayKey, addDays, relDay, midText, hhmm, fromKey, weekKey } from '../core/dates.js';
 import { money } from '../core/format.js';
 import * as Money from '../domain/money.js';
 import * as Streak from '../domain/streak.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Events from '../domain/events.js';
+import * as G from '../services/google.js';
+import { fold } from '../services/intent.js';
 
 /**
  * Contesta una pregunta. ui es la conversación:
@@ -16,6 +18,7 @@ import * as Events from '../domain/events.js';
  */
 export function answer(q, ui) {
   if (q.kind === 'agenda') return answerAgenda(q, ui);
+  if (q.kind === 'when') return answerWhen(q, ui);
   if (q.kind === 'spent') return answerSpent(q, ui);
   return answerHow(q, ui);
 }
@@ -49,6 +52,29 @@ async function answerAgenda({ from, days, label }, ui) {
       ...rows.slice(0, MAX),
       rows.length > MAX ? h('div', { class: 'rit-ans-more small muted' }, `y ${rows.length - MAX} más`) : null);
   })), ui.again('Preguntar otra cosa'));
+}
+
+/** «¿Cuándo es la peluquería?»: lo próximo que tenga esas palabras, en el calendario o en las tareas. */
+async function answerWhen({ words, text }, ui) {
+  const now = new Date(), events = new Map(Events.allKnown().map((e) => [e.id, e]));
+  if (Events.googleOn() && navigator.onLine && G.hasToken()) {
+    try { for (const e of await G.listEvents(now, addDays(now, 365), { q: text })) events.set(e.id, e); } catch (e) { /* se queda con lo guardado */ }
+  }
+  const all = [
+    ...[...events.values()].filter((e) => e.end > now).map((e) => ({ at: e.start, title: e.title, where: `${e.title} ${e.location || ''}`, time: e.allDay ? null : hhmm(e.start) })),
+    ...get().tasks.map((x) => ({ day: Tasks.nextDay(x), title: x.title, where: x.title, task: true })).filter((x) => x.day).map((x) => ({ ...x, at: fromKey(x.day) })),
+  ].sort((a, b) => a.at - b.at);
+  // Sin la última letra, para que «dentistas» encuentre «dentista»
+  const having = (l) => all.filter((x) => { const f = fold(x.where); return l.every((w) => f.includes(w.length > 4 ? w.slice(0, -1) : w)); });
+  let found = having(words);
+  if (!found.length && words.length > 1) found = having([[...words].sort((a, b) => b.length - a.length)[0]]);
+  if (!found.length) { ui.say('No lo encuentro en tu calendario ni en tus tareas'); ui.show(ui.again('Preguntar otra cosa')); return; }
+  const [first] = found, day = midText(relDay(first.at < now ? now : first.at, { withDate: true })); // si ya ha empezado, es hoy
+  ui.say(first.time ? `Es ${day} a las ${first.time}` : `Es ${day}`);
+  ui.show(h('div', { class: 'rit-answer' }, h('div', { class: 'rit-ans-day' }, ...found.slice(0, 4).map((x) => h('div', { class: 'rit-ans-row' },
+    h('span', { class: 'rit-ans-time' }, icon(x.task ? 'tasks' : 'calendar')),
+    h('span', { class: 'rit-ans-title' }, x.title),
+    found.length > 1 ? h('span', { class: 'rit-ans-when small muted' }, `${relDay(x.at)}${x.time ? ` · ${x.time}` : ''}`) : null)))), ui.again('Preguntar otra cosa'));
 }
 
 function answerSpent({ period, categoryId }, ui) {

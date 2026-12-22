@@ -9,6 +9,7 @@ import { money } from '../core/format.js';
 import { icon } from '../ui/icons.js';
 import { openReminders } from '../ui/reminders.js';
 import { understand, understandAll } from '../services/nlp.js';
+import { fold } from '../services/intent.js';
 import * as Money from '../domain/money.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Events from '../domain/events.js';
@@ -29,15 +30,18 @@ export const plansFrom = (text, { prefer = null, whole = false } = {}) => (whole
 /** Un gasto («15 € en transporte»). También se puede apuntar como tarea. */
 export const expensePlan = (text, exp, opts) => ({ ...plansFrom(text, { ...opts, whole: true })[0], kind: 'expense', exp: { amount: exp.amount, categoryId: exp.categoryId, note: exp.note || '', date: key(exp.date) } });
 
-function toPlan({ kind, asked, event: e, task: k }, prefer) {
-  const today = startOfDay(new Date());
+function toPlan({ kind, asked, forAlert, nudge, event: e, task: k }, prefer) {
+  const today = startOfDay(new Date()), google = Events.googleOn();
   const ev = { title: e.title, start: e.start || today, end: e.end || addDays(today, 1), allDay: e.allDay || !e.start, location: e.location, note: e.detail, rrule: e.rrule };
   const routine = k.repeat !== 'none';
   if (!asked) {
     if (prefer) kind = prefer;
-    if (kind === 'event' && routine && !Events.googleOn()) kind = 'task'; // sin Google los eventos no se repiten; las rutinas, sí
+    else if (forAlert && !google) kind = 'task'; // iba al calendario solo por el aviso, y sin Google no hay quien avise
+    if (kind === 'event' && routine && !google) kind = 'task'; // sin Google los eventos no se repiten; las rutinas, sí
   }
   return { kind, ev, hours: otherHours(e), pinned: e.pinned, reminders: e.reminders, dated: e.understood || routine,
+    needs: google && kind === 'event' ? e.needs : null, // ha pedido un aviso y falta saber el día o la hora
+    nudge: google && nudge,                             // «recuérdame…»
     task: { title: k.title, date: key(k.date || today), repeat: { type: k.repeat, days: k.days }, when: k.time ? t(`A las ${k.time}`) : k.moment || '', note: k.detail } };
 }
 
@@ -52,14 +56,8 @@ function otherHours({ start, alt, vague }) {
 
 export const titleOf = (p) => (p.kind === 'task' ? p.task.title : p.ev.title);
 
-/** Los avisos con los que se va a apuntar: los que se han dicho o elegido; si no, los de siempre que aún lleguen a tiempo. */
-function remindersOf(p) {
-  if (p.reminders) return p.reminders;
-  const { start, allDay, rrule } = p.ev, usual = Reminders.forNew(allDay);
-  if (rrule || !usual.length) return usual;
-  const left = usual.filter((m) => Reminders.at(start, m) > new Date());
-  return left.length || allDay || start < new Date() ? left : [0]; // si ya es tarde para los de siempre, al empezar
-}
+/** Los avisos con los que se va a apuntar: los que se han dicho o elegido; si no, los de siempre. */
+const remindersOf = (p) => p.reminders || Reminders.inTime(p.ev.start, p.ev.allDay, !!p.ev.rrule);
 
 /* ---------- Cómo se enseña ---------- */
 
@@ -80,6 +78,10 @@ function eventWhen({ start, end, allDay }) {
 }
 const taskWhen = ({ repeat, date, when }) => [repeat.type !== 'none' ? Tasks.repeatWords(repeat) : relDay(fromKey(date), { withDate: true }), when].filter(Boolean).join(' · ');
 
+const norm = (s) => fold(s).trim();
+/** Otra cosa que ya hay a esa hora. */
+const clash = ({ start, end, allDay }) => (allDay ? null : Events.on(start).find((e) => !e.allDay && e.start < end && e.end > start));
+
 function content(p, many) {
   const note = (text) => (text ? line('edit', `Nota: ${text}`, 'plan-note') : null);
   if (p.kind === 'expense') {
@@ -87,9 +89,10 @@ function content(p, many) {
     return { ico: cat.icon, title: money(p.exp.amount), lines: [line(null, `${cat.name} · ${relDay(fromKey(p.exp.date))}`), note(p.exp.note)] };
   }
   if (p.kind === 'task') return { ico: p.task.repeat.type !== 'none' ? 'repeat' : 'tasks', title: p.task.title, lines: [line(null, taskWhen(p.task)), note(p.task.note)] };
-  const { ev } = p, google = Events.googleOn();
+  const { ev } = p, google = Events.googleOn(), other = clash(ev);
   return { ico: 'calendar', title: ev.title, lines: [
     line(null, eventWhen(ev)),
+    other ? line('clock', norm(other.title) === norm(ev.title) && +other.start === +ev.start ? 'Ya lo tienes apuntado a esa hora' : `Coincide con ${other.title} (${hhmm(other.start)})`) : null,
     ev.location ? line('pin', ev.location) : null,
     ev.rrule ? line('repeat', rruleLabel(ev.rrule)) : null,
     ev.rrule && !google ? line(null, 'Sin Google Calendar solo se apunta el primer día', 'plan-note') : null,
@@ -112,10 +115,11 @@ export function planCard(p, { onEdit, onRemove = null, onChange }) {
 }
 
 /** Lo que va debajo de la tarjeta cuando solo hay un plan: elegir la hora si hay duda, los avisos o la categoría. */
-export function planOptions(p, onChange) {
+export function planOptions(p, { onChange, onHour }) {
   if (p.kind === 'expense') return [categoryChips(p, onChange)];
   if (p.kind === 'event') return [hourChips(p, onChange), reminderLine(p, onChange)];
-  return [];
+  // «Recuérdame comprar pan»: una tarea no puede avisar; con hora, sí, porque va al calendario
+  return p.nudge ? [bellLine('Las tareas no avisan', 'Poner hora', onHour)] : [];
 }
 
 const chips = (label, list) => h('div', { class: 'rit-cats', role: 'group', 'aria-label': label, onclick: (e) => e.stopPropagation() },
@@ -132,15 +136,22 @@ function categoryChips(p, onChange) {
   return el;
 }
 
-const remindersText = (p) => (p.ev.allDay ? Reminders.summaryDay(remindersOf(p)) : Reminders.summary(remindersOf(p)));
+/** Los avisos, dichos en corto. Los que son a una hora fija («la noche de antes») se dicen con su hora. */
+function remindersText(p) {
+  const { start, allDay, rrule } = p.ev, list = remindersOf(p);
+  if (allDay) return Reminders.summaryDay(list);
+  return list.map((m) => {
+    const d = Reminders.at(start, m), text = p.pinned.includes(m) && !rrule ? `${relDay(d, { withDate: true })}, ${hhmm(d)}` : Reminders.label(m);
+    return !rrule && d < new Date() && start > new Date() ? `${text} (ya ha pasado)` : text;
+  }).join(' · ') || 'Sin aviso';
+}
+
+const bellLine = (text, action, onTap) => h('button', { class: 'rit-rem', onclick: () => { haptic(); onTap(); } }, icon('bell'), h('span', { class: 'rit-rem-t' }, text), h('span', { class: 'rit-rem-go' }, action));
 
 /** Con qué avisos se va a apuntar. Se toca para cambiarlos. */
 function reminderLine(p, onChange) {
   if (!Events.googleOn()) return null;
-  return h('button', { class: 'rit-rem', onclick: () => {
-    haptic();
-    openReminders({ list: remindersOf(p), allDay: p.ev.allDay, start: () => p.ev.start, repeats: () => !!p.ev.rrule, onDone: (l) => { p.reminders = l; onChange(); } });
-  } }, icon('bell'), h('span', { class: 'rit-rem-t' }, remindersText(p)), h('span', { class: 'rit-rem-go' }, 'Cambiar'));
+  return bellLine(remindersText(p), 'Cambiar', () => openReminders({ list: remindersOf(p), allDay: p.ev.allDay, start: () => p.ev.start, repeats: () => !!p.ev.rrule, onDone: (l) => { p.reminders = l; onChange(); } }));
 }
 
 /* ---------- Cómo se corrige ---------- */

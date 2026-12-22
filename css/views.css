@@ -821,6 +821,7 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .rit-ans-time { flex: none; min-width: 48px; font-size: 15px; color: var(--text-2); display: inline-flex; align-items: center; }
 .rit-ans-time svg { width: 18px; height: 18px; }
 .rit-ans-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rit-ans-when { flex: none; }
 .rit-ans-amt { flex: none; font-size: 16px; font-weight: 600; }
 .rit-ans-bar { flex: 0 0 56px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .rit-ans-bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }

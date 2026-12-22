@@ -436,8 +436,9 @@ export function understandAll(text, now = new Date()) {
   // «Mañana comprar pan y llamar a la abuela»: el día se dice una vez y vale para todo
   let base = {};
   const out = parts.map((p) => { const x = one(p, now, base); if (x.date) base = { date: x.date, part: x.part }; else if (x.part) base = { ...base, part: x.part }; return x; });
+  // «Comprar pan y llamar a la abuela mañana»: también, si se dice al final (no en «comprar pan y mañana dentista a las 5»)
   const last = out[out.length - 1];
-  const list = last.date && out.slice(0, -1).every((x) => !x.date) ? parts.map((p) => one(p, now, { date: last.date, part: last.part })) : out;
+  const list = last.date && !WHEN_FIRST.test(fold(parts[parts.length - 1])) && out.slice(0, -1).every((x) => !x.date) ? parts.map((p) => one(p, now, { date: last.date, part: last.part })) : out;
   return list.map((x) => own(x, back));
 }
 
@@ -455,6 +456,9 @@ function own(x, back) {
 /** Cuántas palabras dicen qué hay que hacer, sin contar cuándo, cómo se pide ni las que unen. */
 const content = (x, now) => unwrap(read(x, now, true).rest).s.split(' ').filter((w) => w && !LOOSE.has(fold(w))).length;
 
+/** Empieza por cuándo: «el viernes…», «mañana…», «a las 5…». */
+const WHEN_FIRST = new RegExp(`^(?:(?:tambien|luego|despues) )?(?:a (?:las|la) |el |este |manana|pasado manana|hoy|por la (?:tarde|noche|manana)|esta (?:tarde|noche)|${DAYS.join('|')})`);
+
 /** Corta la frase en las cosas que contiene. Ante la duda, no corta: mejor una de más que partir una por la mitad. */
 function split(text, now) {
   const id = lang(), f = fold(text);
@@ -468,7 +472,6 @@ function split(text, now) {
   const dated = new RegExp(`\\b(?:hoy|manana|${DAYS.join('|')}|esta (?:tarde|noche)|\\d{1,2} de (?:${MONTHS.join('|')})|(?:el|dia) \\d{1,2})\\b`);
   const starts = new RegExp(`^(?:(?:tambien|luego|despues|ademas) )?(?:(?:tengo|tenemos|hay) que |que |a )?([a-zñ]+)`);
   const isDo = (x) => { const m = starts.exec(fold(x)); return !!m && isAction(id === 'de' ? x : m[1], id) && x.trim().split(' ').length >= 2; };
-  const whenFirst = new RegExp(`^(?:(?:tambien|luego|despues) )?(?:a (?:las|la) |el |este |manana|pasado manana|hoy|por la (?:tarde|noche|manana)|esta (?:tarde|noche)|${DAYS.join('|')})`);
   const alerts = read(text, now).alerts.spans.filter((x) => x[2]), noClock = !clock.test(f);
   // «…y recuérdame comprar pan»: otra orden es otra cosa
   const order = new RegExp(`^(?:(?:tambien|luego|despues|ademas) )?(?:${W.REMIND}|${W.REQUEST}|${W.ORDER})(?![a-zñ])`);
@@ -489,8 +492,8 @@ function split(text, now) {
     if (alerts.some(([x, y]) => a >= x && a < y) || new RegExp(`^(?:media|cuarto|pico|\\d|(?:${NUMW})\\b)`).test(fr)) continue; // no se parte un aviso ni una hora
     if (new RegExp(`\\b(?:${DAYS.join('|')})s?$`).test(fl) && new RegExp(`^(?:los )?(?:${DAYS.join('|')})`).test(fr)) continue; // «los lunes y miércoles»
     const next = cuts.find((c) => c[0] > b), piece = next ? right.slice(0, next[0] - b) : right;
-    const tasks = noClock && isDo(piece) && isDo(unwrap(read(left, now).rest).s);
-    const dates = (clock.test(fl) && clock.test(fold(right))) || (whenFirst.test(fr) && (clock.test(fl) || dated.test(fl)));
+    const doing = isDo(unwrap(read(left, now).rest).s), tasks = noClock && isDo(piece) && doing;
+    const dates = (clock.test(fl) && clock.test(fr)) || (WHEN_FIRST.test(fr) && (clock.test(fl) || dated.test(fl) || (doing && (clock.test(fr) || word(W.DAY_EVENT, fr) || word(W.VISIT, fr)))));
     if ((tasks || dates || order.test(fr)) && content(left, now) && content(right, now)) { out.push(left); from = b; }
   }
   out.push(text.slice(from));

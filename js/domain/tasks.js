@@ -34,6 +34,14 @@ export function forDay(k = todayKey()) {
   return out.sort((a, b) => (a.done - b.done) || (b.overdue - a.overdue) || ((a.t.order ?? 0) - (b.t.order ?? 0)) || a.t.createdAt.localeCompare(b.t.createdAt));
 }
 
+/** El próximo día que toca y aún no está hecha (las atrasadas, hoy). null si no queda ninguno. */
+export function nextDay(t) {
+  const today = todayKey();
+  if (!isRoutine(t)) return t.done ? null : t.date > today ? t.date : today;
+  for (let i = 0; i < 8; i++) { const k = key(addDays(fromKey(today), i)); if (appliesOn(t, k) && !isDone(t, k)) return k; }
+  return null;
+}
+
 export function upcoming() {
   const today = todayKey();
   return get().tasks.filter((t) => !isRoutine(t) && t.date && t.date > today && !t.done).sort((a, b) => a.date.localeCompare(b.date));

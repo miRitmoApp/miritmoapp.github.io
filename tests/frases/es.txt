@@ -882,3 +882,53 @@ reunión el jueves a las 4 con aviso la noche anterior
   EVENTO «Reunión» jue 24/12 16:00–17:00 avisos [1140]
 reunión el jueves a las 4 sin que me avises
   EVENTO «Reunión» jue 24/12 16:00–17:00 avisos []
+Mañana peluquería a las 11 y media, el jueves a las 5 dentista en la clínica dental de la calle Mayor, comprar los regalos de Navidad que faltan y el viernes cena con Laura a las 9
+  EVENTO «Peluquería» mié 23/12 11:30–12:30
+  EVENTO «Dentista» en Clínica dental de la calle Mayor jue 24/12 17:00–18:00
+  TAREA «Comprar los regalos de Navidad que faltan» jue 24/12
+  EVENTO «Cena con Laura» vie 25/12 21:00–22:00
+comprar pan y mañana dentista a las 5
+  TAREA «Comprar pan» sin día
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+comprar pan y llamar a la abuela mañana
+  TAREA «Comprar pan» mié 23/12
+  TAREA «Llamar a la abuela» mié 23/12
+sacar la basura, el jueves a las 6 fútbol y el viernes cine a las 9
+  TAREA «Sacar la basura» sin día
+  EVENTO «Fútbol» jue 24/12 18:00–19:00
+  EVENTO «Cine» vie 25/12 21:00–22:00
+estudiar mates y el viernes examen de mates
+  TAREA «Estudiar mates» sin día
+  EVENTO «Examen de mates» vie 25/12 todo el día
+preparar la mochila y el jueves excursión
+  TAREA «Preparar la mochila» sin día
+  EVENTO «Excursión» jue 24/12 todo el día
+llevar el justificante y mañana médico
+  TAREA «Llevar el justificante» sin día
+  EVENTO «Médico» mié 23/12 todo el día
+Mañana partido a las 9
+  EVENTO «Partido» mié 23/12 21:00–22:00 ¿o 09:00?
+partido el sábado a las 9
+  EVENTO «Partido» sáb 26/12 09:00–10:00
+entreno el jueves a las 8
+  EVENTO «Entrenar» jue 24/12 20:00–21:00 ¿o 08:00?
+cada 3 días regar las plantas
+  EVENTO «Regar las plantas» mar 22/12 todo el día DAILY;INTERVAL=3
+pagar el alquiler cada mes
+  EVENTO «Pagar el alquiler» mar 22/12 todo el día MONTHLY
+revisar el coche cada año
+  EVENTO «Revisar el coche» mar 22/12 todo el día YEARLY
+cada mes tengo que cambiar las sábanas
+  EVENTO «Cambiar las sábanas» mar 22/12 todo el día MONTHLY
+a las 7 recuérdame comprar pan
+  EVENTO «Comprar pan» mar 22/12 19:00–19:30 avisos [0]
+a las 7 recuérdame comprar pan mañana
+  EVENTO «Comprar pan» mié 23/12 19:00–19:30 avisos [0]
+en una hora recuérdame comprar pan
+  EVENTO «Comprar pan» mar 22/12 01:40–02:10 avisos [0]
+a las 5 mañana examen de mates, avísame una hora antes
+  EVENTO «Examen de mates» mié 23/12 17:00–18:00 avisos [60]
+por la tarde mañana examen de mates, avísame una hora antes
+  EVENTO «Examen de mates» mié 23/12 17:00–18:00 (tarde) avisos [60]
+a las 5 el jueves llamar al dentista, avísame una hora antes
+  EVENTO «Llamar al dentista» jue 24/12 17:00–17:30 avisos [60]

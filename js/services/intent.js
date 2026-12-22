@@ -1,6 +1,7 @@
 // Qué quiere decir una frase dicha a Rit, más allá de «apunta esto»:
 //  · un gasto («15 euros en transporte», «he gastado 12 en la cena»)
-//  · una pregunta («¿qué tengo mañana?», «¿cuánto he gastado este mes?», «¿cómo voy esta semana?»)
+//  · una pregunta («¿qué tengo mañana?», «¿cuándo es la peluquería?», «¿cuánto he gastado este mes?», «¿cómo voy?»)
+//  · charla («hola», «gracias», «nada, déjalo»)
 // Si no es nada de eso, devuelve null y Rit sigue como siempre (evento o tarea, con nlp.js).
 // Funciona sin internet y sin IA: son reglas para los 6 idiomas de la app. La parte de cada idioma está en VOCAB.
 // No toca datos: solo lee la frase. Quien la usa (views/rit.js) decide qué hacer con el resultado.
@@ -9,7 +10,7 @@
 export const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`´]/g, "'");
 
 // Palabras de relleno al empezar una pregunta («oye, ¿qué tengo hoy?»)
-const LEAD = "(?:(?:oye|rit|dime|a ver|y|hey|ok|okay|so|and|tell me|alors|dis|dis-moi|et|diz|diz-me|e|olha|dimmi|allora|senti|sag mal|sag|und|also|hallo)[,\\s]+)*";
+const LEAD = "(?:(?:oye|hola|buenas|rit|dime|a ver|y|hey|hi|hello|ok|okay|so|and|tell me|salut|alors|dis|dis-moi|et|ola|oi|diz|diz-me|e|olha|ciao|dimmi|allora|senti|sag mal|sag|und|also|hallo)[,\\s]+)*";
 
 // agendaNoun y howNoun son nombres sueltos («agenda de mañana», «resumen de la semana»): solo son pregunta si detrás no
 // hay nada más que un día. «Agenda una cita con Ana» y «resumen del tema 4» son cosas que apuntar.
@@ -20,6 +21,9 @@ const VOCAB = {
     agenda: "que (?:tengo(?! que )|hay(?! que )|me queda|me falta|toca|planes tengo)|que (?:tengo|hay) que hacer(?= (?:hoy|manana|esta|este|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)|para (?:hoy|manana))(?![\\p{L}])|$)|tengo algo|(?:mis |las )?tareas pendientes",
     agendaNoun: "pendientes|(?:mi |la )?agenda|(?:mis )?planes",
     how: "como (?:voy|llevo|ha ido|me ha ido|me va|va mi|va la)", howNoun: "(?:dame |hazme )?(?:un |el )?resumen",
+    when: "(?:a que hora|(?:en )?que dia|cuando) (?:es|son|sera|tengo|tenemos|toca|me toca|hay|empiezan?|sale|he quedado|hemos quedado|cae|entro|salgo|voy)",
+    ask: "qué|quién|quiénes|cuándo|cómo|dónde|cuál|cuáles|cuánto|cuánta|cuántos|cuántas|por qué", askMark: "que|quien|cuando|como|donde|cual|cuanto|por que|sabes|hay",
+    hello: "hola|buenas(?: tardes| noches)?|buenos dias|(?:hola )?que tal(?: estas)?", thanks: "(?:muchas |vale |ok |perfecto |genial )?gracias|perfecto|genial", help: "ayuda|(?:que|en que) (?:puedes|sabes|me puedes) (?:hacer|ayudar)|para que sirves|como funcionas?", cancel: "nada(?: nada)?|(?:nada )?(?:dejalo|olvidalo|olvidate)(?: estar)?|cancela(?:lo|r)?|no importa|da igual|es igual|mejor no|no apuntes nada|no(?: no)?|eso es todo",
   },
   en: {
     spend: "i(?:'ve| have)? spent|spent|i paid|paid|it cost me|cost me|it cost|(?:add|log|note|record)(?: an?)? expense(?: of)?|new expense(?: of)?|expense of",
@@ -27,6 +31,9 @@ const VOCAB = {
     agenda: "what(?:'s| is| s)? (?:on|left|pending|planned|next|due)|what (?:do i have|have i got|am i doing|is there)|whats (?:on|left)|do i have anything|anything (?:on|planned)",
     agendaNoun: "(?:my )?(?:agenda|schedule|calendar)|(?:my )?pending(?: tasks)?",
     how: "how (?:am i doing|is my|was my|did my|has my|did i do)", howNoun: "(?:give me )?(?:a )?(?:summary|recap)",
+    when: "when(?: is|'?s| are| do i have| am i)|(?:what|which) (?:day|time) (?:is|'?s|are|do i have|does)",
+    ask: "what|who|where|why|how|which", askMark: "when|is|are|do|does|did|will",
+    hello: "hi|hello|hey|good (?:morning|afternoon|evening)|how are you", thanks: "thanks(?: a lot)?|thank you(?: very much| so much)?|perfect|great(?: thanks)?", help: "help|what can you do|what do you do|how do you work", cancel: "nothing|never ?mind|forget (?:it|about it)|cancel(?: that| it)?|no|nope|leave it|that's all",
   },
   fr: {
     spend: "j'ai depense|depense|j'ai paye|paye|ca m'a coute|ca a coute|coute|(?:ajoute|note|enregistre)(?:-moi)? une depense(?: de)?|nouvelle depense(?: de)?|depense de",
@@ -34,6 +41,9 @@ const VOCAB = {
     agenda: "qu'?est-ce que j'ai|qu'?est ce que j'ai|qu'?ai-je|j'ai quoi|qu'?est-ce qu'il (?:me reste|y a)|qu'?est-ce qui (?:reste|m'attend)|que me reste|ce qu'il me reste|j'ai quelque chose",
     agendaNoun: "(?:mon )?(?:agenda|planning)|(?:mes )?taches en attente",
     how: "comment (?:je m'en sors|ca se passe|s'est passee?|ca va (?:ma|mon|cette|ce)|va ma|va mon)", howNoun: "(?:fais(?:-moi)? )?(?:un |le )?(?:resume|bilan)",
+    when: "(?:c'est )?quand (?:est-ce que j'ai|est|sont|ai-je|j'ai|a lieu)|(?:a )?quelle heure (?:est-ce que j'ai|est|j'ai|ai-je|commence)|quel jour (?:est|j'ai|ai-je)|c'est quand",
+    ask: "qui|où|comment|pourquoi|combien|quel|quelle|quels|quelles|qu'est-ce que|qu'est-ce qui|est-ce que", askMark: "quand|que|tu",
+    hello: "salut|bonjour|bonsoir|coucou|(?:salut )?ca va", thanks: "merci(?: beaucoup| bien)?|parfait|super(?: merci)?", help: "aide(?:-moi)?|que (?:sais|peux)-tu faire|qu'est-ce que tu (?:sais|peux) faire|tu (?:sais|peux) faire quoi|comment tu marches", cancel: "rien(?: du tout)?|laisse(?: tomber)?|oublie(?: ca)?|annule(?:r)?|non|c'est tout|tant pis",
   },
   pt: {
     spend: "gastei|ja gastei|paguei|custou-me|custou|(?:regista|registra|anota|adiciona|aponta)(?:-me)? (?:um |uma )?(?:gasto|despesa)(?: de)?|nov[ao] (?:gasto|despesa)(?: de)?|(?:gasto|despesa) de",
@@ -41,6 +51,9 @@ const VOCAB = {
     agenda: "o que (?:tenho|ha|me falta|falta|tenho pendente)|que tenho|tenho algo|tenho alguma coisa",
     agendaNoun: "(?:a minha )?agenda|(?:minhas |as minhas )?tarefas pendentes|pendentes",
     how: "como (?:estou a ir|estou indo|vou|correu|foi|esta a correr|vai a minha|vai o meu)", howNoun: "(?:faz-me |da-me )?(?:um |o )?resumo",
+    when: "quando (?:e|sao|tenho|temos|sera|comeca)|a que horas? (?:e|sao|tenho|temos|comeca)|(?:em )?que dia (?:e|tenho|temos)",
+    ask: "quem|onde|porque é que|por que|porquê|quanto|quanta|quantos|quantas|qual|quais|o que", askMark: "quando|como|que",
+    hello: "ola|oi|bom dia|boa (?:tarde|noite)|(?:ola )?tudo bem", thanks: "(?:muito )?obrigad[oa]|perfeito|otimo", help: "ajuda|(?:o )?que (?:sabes|podes|consegues) fazer|como funcionas", cancel: "nada|deixa(?: estar| la| pra la| para la)?|esquece(?: isso)?|cancela(?:r)?|nao|nao importa|tanto faz|e tudo",
   },
   it: {
     spend: "ho speso|speso|ho pagato|pagato|mi e costato|e costato|costato|(?:aggiungi|registra|segna|annota)(?:mi)? (?:una )?spesa(?: di)?|nuova spesa(?: di)?|spesa di",
@@ -48,6 +61,9 @@ const VOCAB = {
     agenda: "(?:che cosa|cosa|che) (?:ho|c'e|mi resta|mi manca|devo fare)|ho qualcosa",
     agendaNoun: "(?:la mia )?agenda|(?:i miei )?impegni|(?:le )?attivita in sospeso|in sospeso",
     how: "come (?:sto andando|vado|e andata|e andato|va la mia|va il mio)", howNoun: "(?:fammi )?(?:un |il )?(?:riepilogo|resoconto|riassunto)",
+    when: "quando (?:e|c'e|ho|abbiamo|sono|sara|comincia|inizia)|quand'e|a che ora (?:e|c'e|ho|abbiamo|comincia|inizia)|che giorno (?:e|c'e|ho|abbiamo)",
+    ask: "chi|dove|perché|quanto|quanta|quanti|quante|quale|quali|che cosa|cosa", askMark: "quando|come|che",
+    hello: "ciao|buongiorno|buonasera|salve|(?:ciao )?come (?:stai|va)", thanks: "(?:molte )?grazie(?: mille)?|perfetto|ottimo", help: "aiuto|(?:che |che cosa |cosa )?(?:sai|puoi) fare|come funzioni", cancel: "niente|lascia (?:perdere|stare)|annulla|dimentica(?:lo)?|no|non importa|fa niente|e tutto",
   },
   de: {
     spend: "ich habe ausgegeben|ausgegeben|ich habe bezahlt|habe bezahlt|bezahlt|gezahlt|hat gekostet|gekostet|(?:neue |notiere (?:eine )?|trag (?:eine )?)?ausgabe(?: von| uber)?",
@@ -55,6 +71,9 @@ const VOCAB = {
     agenda: "was (?:habe ich|hab ich|steht|ist (?:noch )?offen|muss ich|liegt|gibt es)|habe ich (?:etwas|was)",
     agendaNoun: "(?:mein )?(?:kalender|terminplan)|(?:meine )?termine|offene aufgaben",
     how: "wie (?:laufe ich|lauft|laeuft|war|lief|steht es um)", howNoun: "(?:gib mir )?(?:eine |die )?(?:zusammenfassung|bilanz|ubersicht)",
+    when: "wann (?:ist|sind|habe ich|hab ich|beginnt|fangt|muss ich)|um wie ?viel uhr (?:ist|habe ich|beginnt)|an welchem tag (?:ist|habe ich)",
+    ask: "wer|wo|wie|warum|wieso|welche|welcher|welches|was|wohin", askMark: "wann|ist|sind|kannst du mir sagen",
+    hello: "hallo|hi|guten (?:morgen|tag|abend)|servus|moin|wie geht(?:'?s| es dir)", thanks: "danke(?: schon| sehr)?|vielen dank|perfekt|super(?: danke)?", help: "hilfe|was kannst du(?: alles)?(?: machen)?|wie funktionierst du", cancel: "nichts|vergiss es|egal|abbrechen|nein|lass (?:es|mal|gut sein)|schon gut|das ist alles",
   },
 };
 
@@ -117,6 +136,15 @@ const any = (lang, kind) => vocabs(lang).map((v) => v[kind]).join('|');
 const LINKS = "de|del|la|el|los|las|mi|mis|para|por|en|esta|este|tengo|hay|the|my|for|of|this|on|i have|du|des|le|les|ma|mon|mes|pour|cette|ce|da|do|das|dos|minha|meu|desta|deste|della|dello|mia|mio|questa|questo|di|per|von|fur|diese|dieser|diesen|meine|meiner|meines|der|die|am|por favor|please|gracias";
 const onlyWhen = (s) => !/[\p{L}\d]/u.test(strip(LINKS, strip([...Object.values(T), ...DAYNAMES].join('|'), ` ${s} `)));
 
+/** Lo que sobra al buscar algo: «¿cuándo es la cita con el dentista?» → dentista. */
+const LOOKUP = `${LINKS}|el|un|una|unos|unas|que|con|al|a|y|cita|proximo|proxima|siguiente|a|an|with|next|to|appointment|un|une|avec|l|d|prochain|prochaine|rdv|rendez-vous|o|os|as|um|uma|com|proximo|il|lo|gli|uno|con|prossimo|prossima|appuntamento|ein|eine|einen|mein|meinen|mit|nachste|nachster|nachsten|termin|beim|zum`;
+
+/** ¿Es una pregunta? Con las tildes puestas («cuándo», no «cuando») o con su signo de interrogación. */
+function isQuestion(raw, lang) {
+  const s = raw.toLowerCase().replace(/[’`´]/g, "'").replace(/^[¿\s]+/, ''), v = VOCAB[lang] || VOCAB.es, lead = '(?:(?:oye|y|e|et|and|und|hey|rit)[,\\s]+)*¿?';
+  return rx(`^${lead}(?:${v.ask})(?![\\p{L}])`).test(s) || (/[¿?]/.test(raw) && rx(`^${lead}(?:${v.askMark})(?![\\p{L}])`).test(fold(s)));
+}
+
 /** Qué categoría encaja con la frase. `strict`: si nada encaja, null (si no, 'otros'). */
 export function guessCategory(text, categories, { strict = false } = {}) {
   const f = fold(text);
@@ -165,6 +193,9 @@ function spentPeriod(f) {
  *   { kind: 'agenda', from, days, label }
  *   { kind: 'spent', period, categoryId|null }
  *   { kind: 'how', period: 'week'|'month' }
+ *   { kind: 'when', words, text }              «¿cuándo es la peluquería?»: words, lo que hay que buscar
+ *   { kind: 'chat', what: 'hello'|'thanks'|'help'|'cancel' }
+ *   { kind: 'unknown' }                        una pregunta que no sabe contestar
  *   null  → no es ninguna de estas (Rit lo trata como evento o tarea)
  */
 export function readIntent(text, { lang = 'es', now = new Date(), categories = [] } = {}) {
@@ -174,17 +205,26 @@ export function readIntent(text, { lang = 'es', now = new Date(), categories = [
   const start = (kind) => rx(`^${LEAD}(?:${any(lang, kind)})(?![\\p{L}])`).test(f);
   const noun = (kind) => { const m = rx(`^${LEAD}(?:${any(lang, kind)})(?![\\p{L}])`).exec(f); return !!m && onlyWhen(f.slice(m[0].length)); };
 
+  // Charla: solo si es la frase entera
+  const talk = ['cancel', 'thanks', 'help', 'hello'].find((k) => rx(`^${LEAD}(?:${any(lang, k)})(?: rit| ritmo)?$`).test(f.replace(/[.,]/g, '')));
+  if (talk) return { kind: 'chat', what: talk };
+
   // Preguntas (siempre al principio de la frase, para no confundir «comprar los pendientes de Ana» con una pregunta)
   if (start('spent')) return { kind: 'spent', period: spentPeriod(f), categoryId: guessCategory(f, categories, { strict: true }) };
   if (start('how') || noun('howNoun')) return { kind: 'how', period: has(T.month, f) ? 'month' : 'week' };
   if (start('agenda') || noun('agendaNoun')) return { kind: 'agenda', ...agendaRange(f, now) };
+  const when = rx(`^${LEAD}(?:${any(lang, 'when')})(?![\\p{L}])`).exec(f);
+  if (when) {
+    const words = strip(LOOKUP, f.slice(when[0].length)).split(/[^\p{L}\d]+/u).filter((w) => w.length > 1);
+    return words.length ? { kind: 'when', words, text: raw.split(/[^\p{L}\d]+/u).filter((w) => words.includes(fold(w))).join(' ') } : null; // a medias: «¿cuándo es…»
+  }
 
   // Gastos: un importe con un verbo de gastar, o una frase que empieza por el importe en euros
   const amountCur = rx(`${AMOUNT}\\s?${CUR}(?![\\p{L}])`).exec(f) || rx(`${CUR}\\s?${AMOUNT}(?![\\d])`).exec(f);
   const amountAny = amountCur || rx(`(?<![\\d:])${AMOUNT}(?![\\d:]|\\s?(?:h|am|pm|horas?|hours?|heures?|ore|uhr|min))`).exec(f);
   const verb = has(any(lang, 'spend'), f);
   const leadsWithAmount = amountCur && rx(`^${LEAD}(?:${CUR}\\s?)?\\d`).test(f);
-  if (!(amountAny && verb) && !leadsWithAmount) return null;
+  if (!(amountAny && verb) && !leadsWithAmount) return isQuestion(raw, lang) ? { kind: 'unknown' } : null;
   const m = amountCur || amountAny;
   const amount = toNumber(m[1]);
   if (!(amount > 0)) return null;

@@ -67,6 +67,14 @@ export function defaults() {
 export const setDefaults = (list) => update((s) => { s.settings.eventReminders = clean(list); }, { silent: true });
 export const forNew = (allDay) => (allDay ? DAY_PAIR.slice(0, defaults().length) : defaults());
 
+/** Los de siempre que aún llegan a tiempo. Si ya es tarde para todos: al empezar o, si es de todo el día, la tarde de antes. */
+export function inTime(start, allDay, repeats) {
+  const usual = forNew(allDay), soon = (m) => at(start, m) > new Date();
+  if (repeats || !usual.length) return usual;
+  const left = usual.filter(soon);
+  return left.length ? left : (allDay ? DAY_PAIR : [0]).filter(soon).slice(-1);
+}
+
 /** El aviso que se propone al pasar de uno a dos: el que mejor acompaña al que ya hay. */
 export function partner(min, allDay) {
   if (allDay) return min > DAY_PAIR[1] ? DAY_PAIR[1] : DAY_PAIR[0];
