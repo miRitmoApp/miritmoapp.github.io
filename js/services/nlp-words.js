@@ -167,9 +167,11 @@ export const PEOPLE = /\b(?:los|las|gente|amig[oa]s?|companer[oa]s?|alguien|cena
 /** De día seguro: el dentista «a las 9» no son las 21:00. */
 export const OFFICE = any(
   'peluqueria|barberia|dentista|medico|medica|doctor|doctora|pediatra|ortodoncista|oculista|fisio|fisioterapeuta|hospital|clinica|banco|ayuntamiento|dni|examen|examenes|clase|clases|cole|reunion|tutoria|cita|correos|misa|revision|entrevista|notario|gestoria|taller|itv|veterinario|excursion|analisis|juicio|oficina|biblioteca|psicologo',
-  'dentist|orthodontist|optician|physio|therapist|check-up|checkup|doctor|haircut|hairdresser|barber|exam|class|lesson|meeting|appointment|bank|office|interview|hospital|clinic|vet', 'dentiste|medecin|docteur|coiffeur|examen|cours|reunion|rendez-vous|banque|entretien|hopital',
-  'dentista|medico|cabeleireiro|exame|aula|reuniao|consulta|banco|entrevista|hospital', 'dentista|medico|dottore|parrucchiere|esame|lezione|riunione|appuntamento|banca|colloquio|ospedale',
-  'zahnarzt|arzt|friseur|prufung|unterricht|besprechung|termin|bank|krankenhaus|vorstellungsgesprach',
+  'dentist|orthodontist|optician|physio|therapist|check-up|checkup|doctor|haircut|hairdresser|barber|exam|exams|test|class|lesson|meeting|appointment|bank|office|interview|hospital|clinic|vet|library',
+  'dentiste|medecin|docteur|coiffeur|orthodontiste|kine|ophtalmo|veterinaire|examen|controle|interro|cours|reunion|rendez-vous|banque|mairie|entretien|hopital|garage|bibliotheque',
+  'dentista|medico|cabeleireiro|barbeiro|ortodontista|fisioterapeuta|veterinario|exame|teste|aula|reuniao|consulta|banco|entrevista|hospital|oficina|biblioteca',
+  'dentista|medico|dottore|parrucchiere|barbiere|ortodontista|fisioterapista|veterinario|esame|verifica|interrogazione|lezione|riunione|appuntamento|banca|comune|colloquio|ospedale|officina|biblioteca',
+  'zahnarzt|arzt|hausarzt|augenarzt|tierarzt|kieferorthopade|friseur|physio|[a-z]*prufung|[a-z]*klausur|klassenarbeit|mathearbeit|schularbeit|unterricht|besprechung|[a-z]*termin|bank|krankenhaus|vorstellungsgesprach|werkstatt|bibliothek',
 );
 /** Partidos y entrenos: entre semana «a las 9» son más bien las 21:00; el fin de semana, las 9:00. */
 export const MATCH = 'partido|entreno|entrenamiento|match|game|training|entrainement|jogo|treino|partita|allenamento|spiel|training';
@@ -194,10 +196,10 @@ export const LUNCH = 'comer|comida|como|comemos|almorzar|almuerzo|lunch|dejeuner
 export const DAY_EVENT = any(
   'examen|examenes|parcial|selectividad|ebau|cumpleanos|cumple|aniversario|boda|bautizo|comunion|viaje|vacaciones|excursion|concierto|festival|partido|torneo|graduacion|entierro|funeral|puente|festivo|fiestas|vuelo|mudanza|cita|entrevista|revision|operacion|campamento|fiesta|obra de teatro|carrera popular|recital|reunion|tutoria|clase|clases|empiezan? las? clases?|entreno|entrenamiento|quedar con|quedada|cena|comida (?:con|de|en|familiar)|barbacoa|visita|cabalgata|nochebuena|nochevieja|reyes magos',
   'exam|exams|test|birthday|anniversary|wedding|trip|holidays?|vacation|concert|festival|match|tournament|graduation|funeral|flight|appointment|interview|party|meeting|dinner|camp',
-  'examen|controle|anniversaire|mariage|voyage|vacances|concert|festival|match|tournoi|remise des diplomes|enterrement|vol|rendez-vous|entretien|fete|reunion|sortie scolaire|bapteme',
+  'examen|controle|interro|anniversaire|mariage|voyage|vacances|concert|festival|match|tournoi|remise des diplomes|enterrement|vol|rendez-vous|entretien|fete|reunion|sortie scolaire|bapteme',
   'exame|teste|aniversario|casamento|viagem|ferias|concerto|festival|jogo|torneio|formatura|funeral|voo|consulta|entrevista|festa|reuniao|visita de estudo|batizado',
   'esame|verifica|compleanno|anniversario|matrimonio|viaggio|vacanze|vacanza|concerto|festival|partita|torneo|laurea|funerale|volo|appuntamento|colloquio|festa|riunione|gita|battesimo',
-  '[a-z]*prufung|[a-z]*klausur|klassenarbeit|[a-z]*geburtstag|jahrestag|hochzeit|[a-z]*reise|urlaub|[a-z]*ferien|[a-z]*konzert|festival|[a-z]*spiel|[a-z]*turnier|beerdigung|flug|[a-z]*termin|vorstellungsgesprach|[a-z]*party|[a-z]*feier|[a-z]*treffen|ausflug|taufe|besprechung|abendessen mit|mittagessen mit',
+  '[a-z]*prufung|[a-z]*klausur|klassenarbeit|mathearbeit|schularbeit|[a-z]*geburtstag|jahrestag|hochzeit|[a-z]*reise|urlaub|[a-z]*ferien|[a-z]*konzert|festival|[a-z]*spiel|[a-z]*turnier|beerdigung|flug|[a-z]*termin|vorstellungsgesprach|[a-z]*party|[a-z]*feier|[a-z]*treffen|ausflug|taufe|besprechung|abendessen mit|mittagessen mit',
 );
 /** Algo que pasa, no algo que haces: «me quitan los brackets», «llega el paquete», «no hay cole». */
 export const HAPPENS = /^(?:(?:me|nos|te|le|les) [a-zñ]+n|vienen?|llegan?|empiezan?|acaban?|terminan?|abren?|cierran?|salen?|juegan?|estrenan?|cumplen?|no hay|no tengo|no tenemos|es fiesta|hacen?)(?= |$)/;

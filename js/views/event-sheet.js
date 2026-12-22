@@ -4,7 +4,7 @@ import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { icon } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
 import { switchEl } from '../ui/widgets.js';
-import { key, fromKey, addDays, diffDays, hhmm, relDay, dayMonth, ago } from '../core/dates.js';
+import { key, fromKey, addDays, diffDays, hhmm, relDay, dayMonth, ago, DOW_SHORT, DOW_NAMES } from '../core/dates.js';
 import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
 import * as Reminders from '../domain/reminders.js';
@@ -148,9 +148,9 @@ export function rruleLabel(r) {
   if (r.includes('YEARLY')) return 'Se repite cada año';
   if (r.includes('MONTHLY')) return 'Se repite cada mes';
   if (/BYDAY=MO,TU,WE,TH,FR(;|$)/.test(r)) return 'Se repite entre semana';
-  if (/BYDAY=\w\w,/.test(r)) { const n = { MO: 'L', TU: 'M', WE: 'X', TH: 'J', FR: 'V', SA: 'S', SU: 'D' }; return `Se repite ${/BYDAY=([\w,]+)/.exec(r)[1].split(',').map((d) => n[d] || d).join(' · ')}`; }
-  const m = /BYDAY=(\w\w)/.exec(r);
-  if (m) return `Se repite cada ${({ MO: 'lunes', TU: 'martes', WE: 'miércoles', TH: 'jueves', FR: 'viernes', SA: 'sábado', SU: 'domingo' })[m[1]]}`;
+  const days = ((/BYDAY=([\w,]+)/.exec(r) || [])[1] || '').split(',').map((d) => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].indexOf(d)).filter((i) => i >= 0);
+  if (days.length > 1) return `Se repite ${days.map((i) => DOW_SHORT[i]).join(' · ')}`;
+  if (days.length) return `Se repite cada ${DOW_NAMES[days[0]]}`;
   return 'Se repite cada semana';
 }
 

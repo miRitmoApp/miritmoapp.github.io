@@ -44,8 +44,8 @@ async function answerAgenda({ from, days, label }, ui) {
   const MAX = days === 1 ? 8 : 4;
   ui.show(h('div', { class: 'rit-answer' }, ...byDay.filter((x) => x.n).map((x) => {
     const rows = [
-      ...x.evs.map((e) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time num' }, e.allDay ? 'Todo el día' : hhmm(e.start)), h('span', { class: 'rit-ans-title' }, e.title))),
-      ...x.tasks.map(({ t, overdue }) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time' }, icon(Tasks.isRoutine(t) ? 'repeat' : 'tasks')), h('span', { class: 'rit-ans-title' }, t.title), overdue ? h('span', { class: 'badge' }, 'Atrasada') : null)),
+      ...x.evs.map((e) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time num' }, e.allDay ? 'Todo el día' : hhmm(e.start)), h('span', { class: 'rit-ans-title', 'data-no-i18n': true }, e.title))),
+      ...x.tasks.map(({ t, overdue }) => h('div', { class: 'rit-ans-row' }, h('span', { class: 'rit-ans-time' }, icon(Tasks.isRoutine(t) ? 'repeat' : 'tasks')), h('span', { class: 'rit-ans-title', 'data-no-i18n': true }, t.title), overdue ? h('span', { class: 'badge' }, 'Atrasada') : null)),
     ];
     return h('div', { class: 'rit-ans-day' },
       days > 1 ? h('div', { class: 'rit-ans-head' }, relDay(x.d, { withDate: true })) : null,
@@ -73,7 +73,7 @@ async function answerWhen({ words, text }, ui) {
   ui.say(first.time ? `${day}, a las ${first.time}` : day);
   ui.show(h('div', { class: 'rit-answer' }, h('div', { class: 'rit-ans-day' }, ...found.slice(0, 4).map((x) => h('div', { class: 'rit-ans-row' },
     h('span', { class: 'rit-ans-time' }, icon(x.task ? 'tasks' : 'calendar')),
-    h('span', { class: 'rit-ans-title' }, x.title),
+    h('span', { class: 'rit-ans-title', 'data-no-i18n': true }, x.title),
     found.length > 1 ? h('span', { class: 'rit-ans-when small muted' }, `${relDay(x.at)}${x.time ? ` · ${x.time}` : ''}`) : null)))), ui.again('Preguntar otra cosa'));
 }
 

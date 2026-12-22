@@ -62,7 +62,7 @@ function routines() {
     const st = Tasks.streak(t);
     const row = h('div', { class: 'row tappable', onclick: () => !row.dataset.swiped && openTaskForm({ task: t }) },
       h('div', { class: 'row-ico' }, icon('repeat')),
-      h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, t.title), h('div', { class: 'row-sub' }, Tasks.repeatLabel(t.repeat))),
+      h('div', { class: 'row-main' }, h('div', { class: 'row-title', 'data-no-i18n': true }, t.title), h('div', { class: 'row-sub' }, Tasks.repeatLabel(t.repeat))),
       h('div', { class: 'row-end' }, st > 1 ? h('span', { class: 'badge' }, `${st} días seguidos`) : null, icon('right')));
     return swipeable(row, () => deleteWithUndo(t));
   })), h('p', { class: 'small faint', style: { margin: '12px 4px' } }, 'Desliza a la izquierda para borrar. Toca para editar.')];
@@ -83,7 +83,7 @@ export function taskRow({ t, done, overdue }, { compact = false, showCheck = tru
   const row = h('div', { class: `row ${compact ? 'compact' : ''} ${done ? 'is-done' : ''} ${showCheck ? '' : 'no-check'}`, onclick: () => !row.dataset.swiped && openTaskForm({ task: t }) },
     showCheck ? check : h('div', { class: 'row-ico' }, icon('calendar')),
     h('div', { class: 'row-main' },
-      h('div', { class: 'row-title task-title' }, h('span', null, t.title), h('span', { class: 'strike' })),
+      h('div', { class: 'row-title task-title' }, h('span', { 'data-no-i18n': true }, t.title), h('span', { class: 'strike' })),
       sub ? h('div', { class: `row-sub ${overdue ? 'overdue' : ''}` }, routine && !overdue ? icon('repeat') : null, h('span', null, sub)) : null));
   return row;
 }

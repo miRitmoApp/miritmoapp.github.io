@@ -80,7 +80,7 @@ function group(title, children, attrs = {}) {
 function row({ ico, title, sub, end, onClick }) {
   return h(onClick ? 'button' : 'div', { class: `row ${onClick ? 'tappable' : ''}`, style: { width: '100%', textAlign: 'left' }, onclick: onClick },
     ico ? h('div', { class: 'row-ico' }, icon(ico)) : null,
-    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, title), sub ? h('div', { class: 'row-sub' }, sub) : null),
+    h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, title), sub ? h('div', { class: 'row-sub' }, sub) : null),
     end || (onClick ? h('span', { class: 'row-end' }, icon('right')) : null));
 }
 

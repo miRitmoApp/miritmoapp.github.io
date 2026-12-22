@@ -140,7 +140,7 @@ button.row { width: 100%; text-align: left; }
 .switch input:checked + span::after { transform: translateX(20px); background: var(--on-ink); }
 
 /* ---------- Formularios ---------- */
-.field { display: block; margin-bottom: var(--s3); }
+.field { display: block; min-width: 0; margin-bottom: var(--s3); }
 .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 4px 6px; }
 .input, .textarea, .select {
   width: 100%; height: 52px; padding: 0 var(--s4); border-radius: var(--r-md);
@@ -156,10 +156,12 @@ button.row { width: 100%; text-align: left; }
 .input-amount:focus { background: transparent; border-color: transparent; }
 input[type="date"], input[type="time"] { min-width: 0; display: flex; align-items: center; }
 input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+/* En el ordenador, el icono del calendario va pegado a la fecha: así caben dos fechas una al lado de la otra */
+.field-row input::-webkit-calendar-picker-indicator { margin-inline-start: 8px; }
 /* Una aclaración justo debajo de un campo («Termina al día siguiente», «Se repite cada martes») */
 .field-note { margin: -4px 4px 12px; min-height: 20px; }
 .field-note .link-btn { margin: -10px 0 -10px auto; padding: 10px 0 10px 12px; }
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
 .form-group { background: var(--surface); border-radius: var(--r-md); margin-bottom: var(--s3); }
 .form-group .row { background: transparent; min-height: 52px; }
 

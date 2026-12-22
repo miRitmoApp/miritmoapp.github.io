@@ -1,6 +1,6 @@
 // Reglas de las tareas: cuáles tocan cada día, cuáles están hechas, rachas…
 import { get, update } from '../core/store.js';
-import { key, fromKey, isoDow, addDays, todayKey } from '../core/dates.js';
+import { key, fromKey, isoDow, addDays, todayKey, DOW_SHORT, onDays } from '../core/dates.js';
 import { uid } from '../core/dom.js';
 
 export const isRoutine = (t) => !!t.repeat && t.repeat.type !== 'none';
@@ -92,20 +92,17 @@ export function repeatLabel(r) {
   if (!r || r.type === 'none') return '';
   if (r.type === 'daily') return 'Cada día';
   if (r.type === 'weekdays') return 'Entre semana';
-  const names = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const d = [...(r.days || [])].sort();
   if (d.length === 7) return 'Cada día';
   if (d.join() === '6,7') return 'Fines de semana';
-  return d.map((x) => names[x - 1]).join(' · ');
+  return d.map((x) => DOW_SHORT[x - 1]).join(' · ');
 }
 
 /** Lo mismo, con palabras: «Los lunes y jueves», «Cada día»… */
 export function repeatWords(r) {
   const d = [...((r && r.days) || [])].sort();
   if (!r || r.type !== 'custom' || !d.length || d.length === 7 || d.join() === '6,7') return repeatLabel(r);
-  const names = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
-  const w = d.map((x) => names[x - 1]);
-  return `Los ${w.length > 1 ? `${w.slice(0, -1).join(', ')} y ${w[w.length - 1]}` : w[0]}`;
+  return onDays(d);
 }
 
 /** Limpia marcas de días muy antiguos para que el almacenamiento no crezca sin fin. */

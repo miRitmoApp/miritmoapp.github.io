@@ -62,7 +62,7 @@ export function openRit({ prefer = null } = {}) {
 
   const rit = createRit({ size: 96 });
   const bubble = h('div', { class: 'rit-say', 'aria-live': 'polite' });
-  const heard = h('div', { class: 'rit-heard', 'data-empty': 'true' });
+  const heard = h('div', { class: 'rit-heard', 'data-empty': 'true', 'data-no-i18n': true });
   const result = h('div', { class: 'rit-result' });
   result.addEventListener('click', hold, true); // se toca algo de lo entendido: Rit deja de escuchar y de esperar respuesta
   const input = h('input', { class: 'input rit-input', placeholder: 'O escríbelo aquí…', enterkeyhint: 'go', autocomplete: 'off',

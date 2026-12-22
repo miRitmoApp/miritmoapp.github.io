@@ -4,7 +4,7 @@
 // están completos (la regla de Ritmo: todo lo nuevo, traducido a todos los idiomas).
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const ROOT = new URL('../', import.meta.url);
 const PART = process.env.RITMO_TEST_PART;
@@ -156,6 +156,12 @@ if (!PART) {
     check(`[${l}] sin traducciones vacías`, empty.slice(0, 5), []);
   }
 
+  /* ---------- Sin conexión: el iPhone guarda todos los archivos de la app ---------- */
+  const shell = [...readFileSync(new URL('sw.js', ROOT), 'utf8').split('const SHELL')[1].split('];')[0].matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
+  const code = ['js/', 'css/'].flatMap((d) => readdirSync(new URL(d, ROOT), { recursive: true }).map((f) => `${d}${f.replaceAll('\\', '/')}`)).filter((f) => /\.(js|css)$/.test(f));
+  check('sw.js guarda todos los archivos', code.filter((f) => !shell.includes(f)), []);
+  check('sw.js no pide archivos que no existen', shell.filter((f) => !existsSync(new URL(f, ROOT))), []);
+
   // Lo que necesita la app en otro idioma va en otro proceso
   const inLang = (part, lang) => {
     const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, TZ: 'Europe/Madrid', RITMO_TEST_PART: part, RITMO_LANG: lang }, encoding: 'utf8' });
@@ -185,6 +191,9 @@ if (!PART) {
   else {
     const { readIntent } = await imp('js/services/intent.js');
     for (const [f, want] of blocks) check(`[${lang}] «${f}»`, understandAll(f, now).map(show), want);
+    const { onDays } = await imp('js/core/dates.js');
+    check(`[${lang}] los días que se repite`, [onDays([1, 4]), onDays([6])], { es: ['Los lunes y jueves', 'Los sábados'], en: ['Every Monday and Thursday', 'Every Saturday'], fr: ['Tous les lundis et jeudis', 'Tous les samedis'],
+      pt: ['Todas as segundas e quintas', 'Todos os sábados'], it: ['Ogni lunedì e giovedì', 'Ogni sabato'], de: ['Jeden Montag und Donnerstag', 'Jeden Samstag'] }[lang]);
     check(`[${lang}] ninguna se toma por una pregunta o un gasto`, blocks.map(([f]) => f).filter((f) => readIntent(f, { lang, now })), []);
   }
   console.log(`fin:${passes}:${fails}`);

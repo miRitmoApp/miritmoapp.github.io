@@ -94,7 +94,7 @@ function dayAgenda() {
       ? h('div', { class: 'list' }, ...evs.map((e) => h('div', { class: 'row tappable event-row', onclick: () => openEventForm({ event: e }) },
           h('div', { class: 'ev-time num' }, e.allDay ? h('span', null, 'Todo', h('br'), 'el día') : [h('b', null, hhmm(e.start)), h('span', null, hhmm(e.end))]),
           h('div', { class: 'ev-bar' }),
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, e.title),
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, e.title),
             e.location ? h('div', { class: 'row-sub' }, icon('pin'), h('span', null, e.location)) : null,
             e.source === 'local' && Events.googleOn() ? h('div', { class: 'row-sub' }, h('span', null, 'Solo en Ritmo')) : null,
             e.source === 'pending' ? h('div', { class: 'row-sub' }, icon('sync'), h('span', null, 'Se subirá a Google al volver la conexión')) : null))))
@@ -158,7 +158,7 @@ function openBulkDelete() {
         h('div', { class: 'list' }, ...evs.map((e) => h('button', { class: `row tappable bulk-ev ${skip.has(e.id) ? 'off' : ''}`, 'aria-pressed': String(!skip.has(e.id)),
           onclick: () => { skip.has(e.id) ? skip.delete(e.id) : skip.add(e.id); haptic(); draw(); } },
           h('span', { class: 'bulk-check' }, icon('check')),
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, e.title), h('div', { class: 'row-sub' }, h('span', null, e.allDay ? 'Todo el día' : `${hhmm(e.start)} – ${hhmm(e.end)}`), e.recurring ? h('span', null, ' · se repite') : null))))))));
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, e.title), h('div', { class: 'row-sub' }, h('span', null, e.allDay ? 'Todo el día' : `${hhmm(e.start)} – ${hhmm(e.end)}`), e.recurring ? h('span', null, ' · se repite') : null))))))));
     sh.body.scrollTop = y;
   }
 

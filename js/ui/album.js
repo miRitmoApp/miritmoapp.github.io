@@ -3,16 +3,11 @@
 import { h, haptic } from '../core/dom.js';
 import { icon } from './icons.js';
 import { openSheet } from './sheet.js';
-import { fromKey, addDays, weekKey, diffDays } from '../core/dates.js';
+import { fromKey, addDays, weekKey, diffDays, dayRange } from '../core/dates.js';
 import * as DB from '../core/db.js';
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
-
-/** "14 – 20 dic", "28 dic – 3 ene" */
-export function weekRange(w) {
-  const a = fromKey(w), b = addDays(a, 6);
-  return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.getDate()} ${MONTHS[b.getMonth()]}` : `${a.getDate()} ${MONTHS[a.getMonth()]} – ${b.getDate()} ${MONTHS[b.getMonth()]}`;
-}
+/** Los siete días de esa semana: «14–20 dic» */
+export const weekRange = (w) => dayRange(fromKey(w), addDays(fromKey(w), 6));
 
 /** "Esta semana", "La semana pasada", "Hace 3 semanas", "Hace 2 meses" */
 export function weekAgo(w) {

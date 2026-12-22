@@ -3,7 +3,7 @@ import { h, haptic } from '../core/dom.js';
 import { get } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { ring, empty } from '../ui/widgets.js';
-import { longDate, greeting, hhmm, inDays, dayShortMonth } from '../core/dates.js';
+import { longDate, mediumDate, greeting, hhmm, inDays, dayShortMonth } from '../core/dates.js';
 import { money } from '../core/format.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Money from '../domain/money.js';
@@ -40,11 +40,15 @@ export default {
     const done = day.filter((x) => x.done).length, total = day.length;
     const pending = day.filter((x) => !x.done);
 
+    // Con la racha al lado, «miércoles, 23 de diciembre» no cabe en una línea: entonces va con el mes abreviado
+    const date = h('div', { class: 'eyebrow' }, longDate(now));
+    requestAnimationFrame(() => { if (date.offsetHeight > 28) date.textContent = mediumDate(now); });
+
     return h('div', { class: ctx.first ? 'stagger' : '' },
       // Cabecera
       h('div', { class: 'home-head' },
         h('div', { class: 'home-top' },
-          h('div', { class: 'eyebrow' }, longDate(now)),
+          date,
           h('div', { class: 'home-actions' },
             streakPill(),
             h('button', { class: 'icon-btn filled', 'aria-label': 'Buscar', onclick: () => { haptic(); openSearch({ go: ctx.go }); } }, icon('search')),
@@ -135,7 +139,7 @@ function agendaCard(ctx, now) {
       ? h('div', { class: 'agenda' }, ...upcoming.slice(0, 4).map((e) => h('button', { class: 'agenda-item', onclick: () => openEventForm({ event: e }) },
           h('div', { class: 'agenda-time num' }, e.allDay ? 'Todo el día' : hhmm(e.start)),
           h('div', { class: 'agenda-bar', 'data-now': String(!e.allDay && e.start <= now && e.end > now) }),
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.title), h('div', { class: 'row-sub' }, e.location || eventTimeLabel(e))))),
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title', 'data-no-i18n': true }, e.title), h('div', { class: 'row-sub' }, e.location || eventTimeLabel(e))))),
           upcoming.length > 4 ? h('div', { class: 'small muted', style: { paddingTop: '8px' } }, `y ${upcoming.length - 4} más`) : null)
       : h('p', { class: 'muted caption card-empty' }, evs.length ? 'No te queda nada más hoy' : 'Nada en la agenda hoy');
   return h('section', { class: 'card' },

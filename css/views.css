@@ -369,6 +369,7 @@ a.item-shop { text-decoration: none; color: var(--text); }
 .rit-plan .row-title { line-height: 1.3; }
 .rit-plan .row-sub { white-space: normal; align-items: flex-start; line-height: 1.35; }
 .rit-plan .row-sub svg { flex-shrink: 0; margin-top: 3px; }
+.piece { display: inline-block; }
 .rit-plan-act { align-self: start; margin-top: -4px; color: var(--text-3); }
 .rit-plan-act svg { width: 20px; height: 20px; }
 /* Varias cosas en una frase: una lista, cada una con su X */

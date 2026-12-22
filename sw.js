@@ -45,6 +45,8 @@ const SHELL = [
   './js/views/room.js',
   './js/views/settings.js',
   './js/views/tasks.js',
+  './js/domain/reminders.js', './js/domain/week.js', './js/ui/reminders.js', './js/views/pay-steps.js',
+  './js/services/nlp-base.js', './js/services/nlp-words.js', './js/services/nlp-alerts.js', './js/views/rit-plan.js', './js/views/rit-answers.js',
   './manifest.webmanifest',
 ];
 

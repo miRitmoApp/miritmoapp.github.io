@@ -71,6 +71,8 @@ export function headline(p) {
 }
 
 const line = (ico, text, cls = '') => h('div', { class: `row-sub ${cls}` }, ico ? icon(ico) : null, h('span', null, text));
+/** «Mañana · 17:00 – 18:00»: si no cabe en una línea, se parte después del punto y nunca por en medio de una fecha o de una hora. */
+const pieces = (text) => text.split(' · ').flatMap((x, i, all) => (i < all.length - 1 ? [h('span', { class: 'piece' }, x, h('span', null, ' ·')), ' '] : [h('span', { class: 'piece' }, x)]));
 
 function eventWhen({ start, end, allDay }) {
   if (!allDay) return `${relDay(start, { withDate: true })} · ${hhmm(start)} – ${hhmm(end)}`;
@@ -87,19 +89,19 @@ function content(p, many) {
   const note = (text) => (text ? line('edit', `Nota: ${text}`, 'plan-note') : null);
   if (p.kind === 'expense') {
     const cat = Money.category(p.exp.categoryId);
-    return { ico: cat.icon, title: money(p.exp.amount), lines: [line(null, `${cat.name} · ${relDay(fromKey(p.exp.date))}`), note(p.exp.note)] };
+    return { ico: cat.icon, title: money(p.exp.amount), lines: [line(null, pieces(`${cat.name} · ${relDay(fromKey(p.exp.date))}`)), note(p.exp.note)] };
   }
   const mute = p.mute ? line('bell', 'Sin Google Calendar no puedo avisarte', 'plan-note') : null;
-  if (p.kind === 'task') return { ico: p.task.repeat.type !== 'none' ? 'repeat' : 'tasks', title: p.task.title, lines: [line(null, taskWhen(p.task)), mute, note(p.task.note)] };
+  if (p.kind === 'task') return { ico: p.task.repeat.type !== 'none' ? 'repeat' : 'tasks', title: p.task.title, lines: [line(null, pieces(taskWhen(p.task))), mute, note(p.task.note)] };
   const { ev } = p, google = Events.googleOn(), other = clash(ev);
   return { ico: 'calendar', title: ev.title, lines: [
-    line(null, eventWhen(ev)),
+    line(null, pieces(eventWhen(ev))),
     other ? line('clock', norm(other.title) === norm(ev.title) && +other.start === +ev.start ? 'Ya lo tienes apuntado a esa hora' : `Coincide con ${other.title} (${hhmm(other.start)})`) : null,
     ev.location ? line('pin', ev.location) : null,
     ev.rrule ? line('repeat', rruleLabel(ev.rrule)) : null,
     ev.rrule && !google ? line(null, 'Sin Google Calendar solo se apunta el primer día', 'plan-note') : null,
     mute,
-    many && google ? line('bell', remindersText(p)) : null,
+    many && google ? line('bell', pieces(remindersText(p))) : null,
     note(ev.note)] };
 }
 
@@ -112,7 +114,7 @@ export function planCard(p, { onEdit, onRemove = null, onChange }) {
   const act = (name, label, fn) => h('button', { class: 'icon-btn rit-plan-act', 'aria-label': label, onclick: (e) => { e.stopPropagation(); fn(); } }, icon(name));
   return h('div', { class: 'rit-plan tappable', onclick: onEdit },
     h('div', { class: 'rit-plan-ico' }, icon(ico)),
-    h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, title), ...lines),
+    h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, title), ...lines),
     onRemove ? act('close', 'Quitar', onRemove) : act('edit', 'Corregir', onEdit),
     onRemove ? hourChips(p, onChange) : null);
 }
@@ -154,7 +156,7 @@ const bellLine = (text, action, onTap) => h('button', { class: 'rit-rem', onclic
 /** Con qué avisos se va a apuntar. Se toca para cambiarlos. */
 function reminderLine(p, onChange) {
   if (!Events.googleOn()) return null;
-  return bellLine(remindersText(p), 'Cambiar', () => openReminders({ list: remindersOf(p), allDay: p.ev.allDay, start: () => p.ev.start, repeats: () => !!p.ev.rrule, onDone: (l) => { p.reminders = l; onChange(); } }));
+  return bellLine(pieces(remindersText(p)), 'Cambiar', () => openReminders({ list: remindersOf(p), allDay: p.ev.allDay, start: () => p.ev.start, repeats: () => !!p.ev.rrule, onDone: (l) => { p.reminders = l; onChange(); } }));
 }
 
 /* ---------- Cómo se corrige ---------- */

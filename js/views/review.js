@@ -79,18 +79,18 @@ export function openReview() {
         h('div', { class: 'section-title' }, h('span', null, 'Para otro día'),
           movable.length > 1 ? h('button', { class: 'link-btn', style: { padding: 0 }, onclick: () => move(movable.map((x) => x.t.id)) }, 'Todo a mañana') : null),
         h('div', { class: 'list' }, ...movable.map(({ t: task, overdue }) => h('div', { class: 'row review-row' },
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, task.title), overdue ? h('div', { class: 'row-sub' }, 'Atrasada') : null),
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, task.title), overdue ? h('div', { class: 'row-sub' }, 'Atrasada') : null),
           h('button', { class: 'chip review-move', onclick: () => move([task.id]) }, icon('right'), 'Mañana'))))) : null,
 
       routinesLeft.length ? h('section', { class: 'review-block' },
         h('div', { class: 'section-title' }, h('span', null, '¿Las hiciste y no las marcaste?')),
         h('div', { class: 'list' }, ...routinesLeft.map(({ t: task }) => h('button', { class: 'row tappable wk-task', onclick: () => { haptic(12); Tasks.toggle(task.id); } },
           h('span', { class: 'wk-check' }, icon('check')),
-          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, task.title), h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, Tasks.repeatLabel(task.repeat)))))))) : null,
+          h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, task.title), h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, Tasks.repeatLabel(task.repeat)))))))) : null,
 
       done.length ? h('section', { class: 'review-block' },
         h('div', { class: 'section-title' }, h('span', null, `Hechas · ${done.length}`)),
-        h('div', { class: 'review-done' }, ...done.slice(0, 8).map((x) => h('span', { class: 'review-done-item' }, icon('check'), x.t.title)),
+        h('div', { class: 'review-done' }, ...done.slice(0, 8).map((x) => h('span', { class: 'review-done-item', 'data-no-i18n': true }, icon('check'), x.t.title)),
           done.length > 8 ? h('span', { class: 'review-done-item faint' }, `y ${done.length - 8} más`) : null)) : null,
 
       h('section', { class: 'review-block' },
@@ -100,7 +100,7 @@ export function openReview() {
           tm.evs.length ? h('div', { class: 'agenda' }, ...tm.evs.slice(0, 5).map((e) => h('div', { class: 'agenda-item' },
             h('div', { class: 'agenda-time num' }, e.allDay ? 'Todo el día' : hhmm(e.start)),
             h('div', { class: 'agenda-bar' }),
-            h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.title), e.location ? h('div', { class: 'row-sub' }, e.location) : null))),
+            h('div', { class: 'row-main' }, h('div', { class: 'row-title', 'data-no-i18n': true }, e.title), e.location ? h('div', { class: 'row-sub' }, e.location) : null))),
             tm.evs.length > 5 ? h('div', { class: 'small muted', style: { paddingTop: '6px' } }, `y ${tm.evs.length - 5} más`) : null) : null,
           tm.tasks.length ? h('div', { class: 'review-tasks small' }, icon('tasks'), h('span', null, `${tm.tasks.length} ${tm.tasks.length === 1 ? 'tarea' : 'tareas'}: `, tm.tasks.slice(0, 4).map((x) => x.t.title).join(', '), tm.tasks.length > 4 ? '…' : '')) : null)));
     sh.body.scrollTop = y;

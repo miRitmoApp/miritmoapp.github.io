@@ -179,8 +179,6 @@ async function deleteSub(s) {
   if (snap.gEventId && Events.googleOn()) setTimeout(() => { if (!restored) G.deleteEvent(snap.gEventId).catch(() => {}); }, 5000);
 }
 
-const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-
 export function openSubForm(sub) {
   const st = { name: sub ? sub.name : '', price: sub ? String(sub.price).replace('.', ',') : '', cycle: sub ? sub.cycle : 'monthly', day: sub ? sub.day : new Date().getDate(), month: sub ? sub.month : new Date().getMonth(), note: sub ? sub.note : '', toCal: get().settings.subsToCalendar };
   const valid = () => st.name.trim() && parseAmount(st.price) > 0 && st.day >= 1 && st.day <= 31;
@@ -188,7 +186,7 @@ export function openSubForm(sub) {
   const name = h('input', { class: 'input input-xl', placeholder: 'Nombre (Netflix, Spotify…)', value: st.name, oninput: (e) => { st.name = e.target.value; check(); } });
   const price = h('input', { class: 'input num', inputmode: 'decimal', placeholder: '0,00 €', value: st.price, oninput: (e) => { st.price = e.target.value; check(); } });
   const day = h('input', { class: 'input num', inputmode: 'numeric', type: 'number', min: 1, max: 31, value: st.day, oninput: (e) => { st.day = parseInt(e.target.value, 10) || 0; check(); } });
-  const monthSel = h('select', { class: 'select', onchange: (e) => (st.month = +e.target.value) }, ...MONTHS.map((m, i) => h('option', { value: i, selected: i === st.month }, m.charAt(0).toUpperCase() + m.slice(1))));
+  const monthSel = h('select', { class: 'select', onchange: (e) => (st.month = +e.target.value) }, ...[...Array(12)].map((_, i) => h('option', { value: i, selected: i === st.month }, monthName(new Date(2024, i, 1)))));
   const monthField = h('label', { class: 'field', hidden: st.cycle !== 'yearly' }, h('span', { class: 'field-label' }, 'Mes del cobro'), monthSel);
   const cycle = segmented([{ value: 'monthly', label: 'Mensual' }, { value: 'yearly', label: 'Anual' }], st.cycle, (v) => { st.cycle = v; monthField.hidden = v !== 'yearly'; });
   const note = h('input', { class: 'input', placeholder: 'Nota (opcional): cuenta, tarjeta…', value: st.note, oninput: (e) => (st.note = e.target.value) });

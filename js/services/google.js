@@ -1,5 +1,6 @@
 // Conexión con Google Calendar directamente desde el iPhone (sin servidor propio).
 // Usa el inicio de sesión oficial de Google; el permiso dura 1 hora y se renueva solo al usar la app.
+import { t as translate } from '../core/i18n.js';
 import { get, update } from '../core/store.js';
 
 // Lo mínimo: ver y editar eventos, y la lista de calendarios para elegir dónde se apuntan las cosas.
@@ -268,7 +269,7 @@ function toGoogle(ev, patch = false) {
 function fromGoogle(g) {
   const allDay = !!(g.start && g.start.date);
   const parse = (x) => (x.date ? new Date(x.date + 'T00:00:00') : new Date(x.dateTime));
-  return { id: g.id, title: g.summary || '(Sin título)', start: parse(g.start), end: parse(g.end), allDay, location: g.location || '', note: g.description || '', link: g.htmlLink, recurring: !!g.recurringEventId, seriesId: g.recurringEventId || null, rem: remindersFrom(g.reminders), source: 'google' };
+  return { id: g.id, title: g.summary || translate('(Sin título)'), start: parse(g.start), end: parse(g.end), allDay, location: g.location || '', note: g.description || '', link: g.htmlLink, recurring: !!g.recurringEventId, seriesId: g.recurringEventId || null, rem: remindersFrom(g.reminders), source: 'google' };
 }
 
 export { update as _update };

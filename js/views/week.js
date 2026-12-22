@@ -6,9 +6,8 @@ import { get, subscribe } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { ring, empty, art } from '../ui/widgets.js';
 import { openSheet } from '../ui/sheet.js';
-import { key, todayKey, fromKey, addDays, diffDays, weekKey, weekdayName, DOW_SHORT, relDay, dayMonth, dayShortMonth } from '../core/dates.js';
+import { key, todayKey, fromKey, addDays, diffDays, weekKey, weekdayName, DOW_SHORT, relDay, dayMonth, dayRange } from '../core/dates.js';
 import { money, percent } from '../core/format.js';
-import { locale } from '../core/i18n.js';
 import * as Tasks from '../domain/tasks.js';
 import * as Week from '../domain/week.js';
 import { hm } from '../domain/sleep.js';
@@ -55,12 +54,6 @@ export function weekReadyCard({ quiet = false } = {}) {
 
 /* ---------- El resumen de la semana ---------- */
 
-/** «21–27 dic» */
-function range(a, b) {
-  const f = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' });
-  return f.formatRange && a.getFullYear() === b.getFullYear() ? f.formatRange(a, b) : `${dayShortMonth(a)} – ${dayShortMonth(b)}`;
-}
-
 /** La semana de esa fecha, con flechas para ver las anteriores. */
 export function openWeek(ref = new Date()) {
   let monday = fromKey(weekKey(ref));
@@ -73,7 +66,7 @@ export function openWeek(ref = new Date()) {
     const s = Week.stats(monday), ago = Math.round(diffDays(monday, fromKey(weekKey())) / 7);
     const nav = h('div', { class: 'month-nav' },
       h('button', { class: 'icon-btn filled', 'aria-label': 'Semana anterior', onclick: () => go(-1) }, icon('left')),
-      h('div', { class: 'month-nav-t' }, h('div', { class: 'h2' }, range(monday, addDays(monday, 6))), h('div', { class: 'small muted' }, !ago ? (s.upTo === 7 ? 'Esta semana' : 'Esta semana, hasta hoy') : ago === 1 ? 'La semana pasada' : `Hace ${ago} semanas`)),
+      h('div', { class: 'month-nav-t' }, h('div', { class: 'h2' }, dayRange(monday, addDays(monday, 6))), h('div', { class: 'small muted' }, !ago ? (s.upTo === 7 ? 'Esta semana' : 'Esta semana, hasta hoy') : ago === 1 ? 'La semana pasada' : `Hace ${ago} semanas`)),
       h('button', { class: 'icon-btn filled', 'aria-label': 'Semana siguiente', disabled: !ago, onclick: () => go(1) }, icon('right')));
     if (!Week.hasData(s)) {
       fill(body, nav, empty({ art: art('calendar'), title: 'Nada apuntado esta semana', text: 'Cuando completes tareas o apuntes eventos y gastos, aquí verás cómo te ha ido.', compact: true }));
@@ -115,7 +108,7 @@ function routines(s) {
   return h('div', { class: 'card wk-routines' },
     h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Tus rutinas'), h('div', { class: 'wk-marks', 'aria-hidden': 'true' }, ...DOW_SHORT.map((x) => h('span', null, x)))),
     ...s.routines.slice(0, 8).map((r) => h('div', { class: 'wk-routine' },
-      h('span', { class: 'wk-routine-t' }, r.t.title),
+      h('span', { class: 'wk-routine-t', 'data-no-i18n': true }, r.t.title),
       h('div', { class: 'wk-marks', role: 'img', 'aria-label': `${r.done} de ${r.total}` }, ...r.marks.map((m) => h('span', null, h('i', { class: m ? `is-${m}` : '', title: m ? MARK[m] : null })))))));
 }
 
@@ -126,7 +119,7 @@ function left(s) {
     h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, 'Se quedaron sin hacer')),
     ...s.left.slice(0, 5).map((t) => h('button', { class: 'row tappable wk-task', 'aria-pressed': 'false', onclick: () => { haptic(12); Tasks.toggle(t.id); } },
       h('span', { class: 'wk-check' }, icon('check')),
-      h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, t.title), h('div', { class: 'row-sub' }, weekdayName(fromKey(t.date)))))),
+      h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, t.title), h('div', { class: 'row-sub' }, weekdayName(fromKey(t.date)))))),
     s.left.length > 5 ? h('div', { class: 'small muted wk-more' }, `y ${s.left.length - 5} más`) : null);
 }
 
@@ -162,7 +155,7 @@ function openDay(k) {
         'aria-pressed': String(isDone),
         onclick: () => { haptic(isDone ? 6 : 12); Tasks.toggle(t.id, k); } },
         h('span', { class: 'wk-check' }, icon('check')),
-        h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, t.title), Tasks.isRoutine(t) ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, Tasks.repeatLabel(t.repeat))) : null)))) : null);
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, t.title), Tasks.isRoutine(t) ? h('div', { class: 'row-sub' }, icon('repeat'), h('span', null, Tasks.repeatLabel(t.repeat))) : null)))) : null);
   }
   draw();
   return sh;
