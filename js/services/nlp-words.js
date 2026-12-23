@@ -105,9 +105,10 @@ export const CUTS = [
   'parce que', 'pour que', 'sinon', 'mais', 'et apres', 'et ensuite',
   'senao', 'mas', 'e depois', 'ja que',
   'perche', 'altrimenti', 'pero', 'cosi', 'e poi',
+  'perque', 'encara que', 'i despres', 'i llavors', 'i aixi',
   'weil', 'damit', 'sonst', 'aber', 'denn', 'und dann',
 ];
-export const WHY = /^(?:que|porque|pues|pero|para|si|cuando|asi|because|so|but|when|if|car|mais|parce|quand|mas|quando|perche|pero|weil|aber|wenn|damit)(?![a-z])/;
+export const WHY = /^(?:que|porque|pues|pero|para|si|cuando|asi|because|so|but|when|if|car|mais|parce|quand|mas|quando|perche|pero|weil|aber|wenn|damit|perque|quan|encara)(?![a-z])/;
 export const BRANDS = ['vinted', 'wallapop', 'amazon', 'correos', 'mercadona', 'ikea', 'zara', 'netflix', 'spotify', 'google', 'apple', 'iphone', 'whatsapp', 'instagram', 'tiktok', 'youtube', 'lidl', 'carrefour', 'decathlon', 'primark', 'shein', 'aliexpress', 'seur', 'mrw', 'gls', 'dhl', 'ups', 'renfe', 'navidad', 'ritmo', 'discord', 'zoom', 'alcampo', 'aldi', 'fnac', 'bizum', 'paypal', 'gmail', 'classroom', 'nochebuena', 'nochevieja'];
 
 /**
@@ -115,6 +116,7 @@ export const BRANDS = ['vinted', 'wallapop', 'amazon', 'correos', 'mercadona', '
  * no están porque suelen ser parte de la cita. En alemán el verbo va al final.
  */
 export const ERRAND = {
+  ca: /^(?:comprar|trucar|netejar|endrecar|ordenar|recollir|estudiar|repassar|fer|acabar|entregar|lliurar|enviar|escriure|pagar|rentar|posar|estendre|fregar|escombrar|planxar|baixar|llencar|treure|imprimir|preparar|cuinar|regar|passejar|reservar|tornar)$/,
   es: /^(?:comprar|llamar|sacar|limpiar|ordenar|recoger|estudiar|repasar|hacer|terminar|acabar|entregar|enviar|mandar|escribir|pagar|lavar|poner|tender|fregar|barrer|planchar|bajar|tirar|imprimir|preparar|cocinar|regar|pasear|reservar|devolver)(?:le|la|lo|les|las|los)?$/,
   en: /^(?:buy|call|phone|text|email|clean|tidy|study|revise|finish|send|write|pay|wash|print|cook|water|walk|book|submit|prepare|iron|vacuum|do|make|pick|return|collect)$/,
   fr: /^(?:acheter|appeler|nettoyer|ranger|etudier|reviser|faire|finir|terminer|rendre|envoyer|ecrire|payer|laver|sortir|imprimer|preparer|cuisiner|arroser|promener|reserver|recuperer)$/,
@@ -130,6 +132,7 @@ export const ERRAND = {
  */
 export const LANG = {
   es: { art: 'el|la|los|las|un|una|unos|unas', go: '(?:ir|irme|pasar|pasarme|acudir|asistir) (?:al|a la|a los|a las|a un|a una)', inf: /^(?!(?:bar|mar|par|lugar|mujer|taller|alquiler|hogar|collar|escolar|familiar|super|poster|lider|hamster|trailer|cualquier|ayer|azar|altar|titular|popular|militar|particular|placer|alfiler|cancer|laser|elixir)$)(?:[a-zñ]+(?:ar|er|ir)|ir)(?:le|la|lo|les|las|los|me|te|se|nos|melo|selo)?$/, at: 'en', atArt: 'el|la|los|las', and: 'y|e', pre: 'para|de|del|en|el|a|al|desde|hacia|sobre|por|y|este', link: 'de que|de|que', buy: 'comprar {}' },
+  ca: { art: 'el|la|els|les|un|una|uns|unes', go: "(?:anar|passar) (?:al|als|a la|a les|a un|a una|a l')", inf: /^(?!(?:bar|mar|car|far|llar|clar|lloc|sopar|dinar|esmorzar|berenar|pilar|altar|atzar|collar|popular|militar|familiar|escolar|particular|titular|souvenir|elixir)$)(?:[a-z·]{2,}(?:ar|ir)|(?:des|re|satis)?fer|ser|saber|poder|voler|haver|valer|temer|[a-z]*(?:correr|eixer|encer|enyer|orcer)|[a-z]*(?:veure|beure|treure|creure|seure|jeure|riure|viure|escriure|criure|coure|moure|ploure|cloure|caure|prendre|vendre|cendre|tendre|fendre|rendre|pondre|fondre|tondre|perdre|batre|rebre|rompre|metre|soldre|moldre))(?:[-'](?:me|m|te|t|se|s|nos|ns|vos|lo|l|la|los|ls|les|li|ho|hi|ne|n))*$/, at: "(?<!\\b(?:per|cap|fins|com|gran|junt|amb|de|a) )(?:al|als|a la|a les|en|a(?! l')|a(?= l'))", atArt: 'el|la|els|les', and: 'i', pre: "per a la|per a l'|per als?|per a|per|de la|de l'|del|de|d'|en|el|la|l'|els|al|a la|a l'|a|cap a|des de|fins a|i|aquest|aquesta|dia", link: "que|de|d'|per a|per|a", buy: 'comprar {}', trailing: ' (?:es|sera|cau|surt|arriba|comenca|comencen|acaba)$' },
   en: { art: 'the|a|an|my', go: 'go to (?:the |a |my )?', inf: /^(?:buy|arrive|leave|call|send|clean|do|study|finish|pay|pick|take|bring|write|read|wash|cook|prepare|return|book|ask|email|text|check|fix|water|feed|walk|practi[cs]e|review|revise|submit|order|get|make|tidy|print|find|look|learn|tell|give|put|throw|iron|charge|update|cancel|renew|sign|start|work|go|pack|watch|visit|play|drop|collect|organi[sz]e|vacuum|sweep|mop|dust|fold|hang|draw|paint|record|upload|download|apply|memori[sz]e|hand|run|swim|drink|eat|change|move|post|reply|help|build|sell|turn|empty|set|wrap|wake|leave)$/, at: 'at', atArt: 'the', and: 'and', pre: 'for|by|on|at|to|from|the|this|and|is|of|before', link: 'to|that|about|for', buy: 'buy {}' },
   fr: { art: "le|la|les|un|une|mon|ma|mes", go: '(?:aller|passer) (?:au|a la|aux|chez le|chez la|chez l\')', inf: /^(?!(?:diner|dejeuner|gouter|anniversaire|theatre|concours|foire|mer|soir|hiver|cahier|papier|atelier|chantier|dossier|loyer|livre|notre|votre|autre|quatre|arbre|chambre|lettre|octobre|decembre|novembre|septembre|centre|rire|verre|frere|mere|pere|terre|guerre)$)(?:me |m'|se |s')?[a-z]{2,}(?:er|ir|oir|re)$/, at: 'chez|au|a la|dans', atArt: 'le|la|les', and: 'et', pre: 'pour|de|du|le|la|les|au|a|en|et|ce|des|avant', link: "de|d'|que|pour|a", buy: 'acheter {}' },
   pt: { art: 'o|os|as|um|uma|meu|minha', go: 'ir (?:ao|a|aos|as)', inf: /^(?!(?:jantar|bar|lugar|mar)$)[a-z]{2,}(?:ar|er|ir|or)(?:-?(?:me|lhe|lo|la|se))?$/, at: 'no|na|em', atArt: 'o|a|os|as', and: 'e', pre: 'para|de|do|da|no|na|em|o|a|as|os|e|ate|pela|dia', link: 'de|que|para', buy: 'comprar {}' },
@@ -137,9 +140,9 @@ export const LANG = {
   de: { art: 'der|die|das|den|dem|ein|eine|einen|einem|mein|meine|meinen', go: '(?:zum|zur|zu den|ins|in die)', inf: null, at: 'im|in der|beim|bei', atArt: 'der|die|das|dem', and: 'und', pre: 'fur|am|um|an|im|in|der|den|dem|bis|und|von|vom|ab|zum|vor', link: 'dass|daran|zu|an', buy: '{} kaufen' },
 };
 /** Sin el sitio no se entienden: «Reserva en el Goiko». */
-export const NEEDS_PLACE = /^(?:reserva|mesa|table|reservation|booking|tisch|tavolo|prenotazione|visita|visite|besuch|visit)$/;
+export const NEEDS_PLACE = /^(?:reserva|mesa|table|reservation|booking|tisch|tavolo|prenotazione|visita|visite|besuch|visit|taula)$/;
 /** Lo que viene detrás de «en» y no es un sitio: «en inglés», «en coche», «en serio»… */
-export const NOT_PLACE = /^(?:su|sus|ingles|frances|espanol|aleman|italiano|catalan|euskera|gallego|serio|punto|coche|bici|bicicleta|metro|bus|autobus|tren|avion|moto|taxi|patinete|linea|persona|grupo|pareja|familia|directo|concreto|general|total|parte|cuanto|seguida|orden|silencio|blanco|limpio|papel|efectivo|mente|vez|caso|principio|teoria|plan|marcha|contra|comun|all|once|least|work on)\b/;
+export const NOT_PLACE = /^(?:su|sus|ingles|frances|espanol|aleman|italiano|catalan|euskera|gallego|serio|punto|coche|bici|bicicleta|metro|bus|autobus|tren|avion|moto|taxi|patinete|linea|persona|grupo|pareja|familia|directo|concreto|general|total|parte|cuanto|seguida|orden|silencio|blanco|limpio|papel|efectivo|mente|vez|caso|principio|teoria|plan|marcha|contra|comun|all|once|least|work on|angles|frances|castella|catala|alemany|serio|cotxe|peu|temps|punt|mitges|parella|linia|directe|primera hora)\b/;
 
 /* ---------- Pistas para acertar con la hora y con el sitio donde va ---------- */
 
@@ -149,18 +152,21 @@ export const EVENING = any(
   'dinner|movie|movies|cinema|party|drinks|concert|club|gig|pub',
   'diner|film|fete|soiree|boite|reveillon|cine', 'jantar|filme|festa|concerto|discoteca|passagem de ano',
   'cena|film|festa|concerto|discoteca|capodanno', 'abendessen|kino|film|party|feier|konzert|silvester|kneipe',
+  'sopar|sopem|pel·licula|festa|copes|revetlla|cap d\'any|nit de nadal|concert|partit (?:del?|de la) (?:barca|girona|espanyol|madrid|champions|seleccio)',
 );
 /** De madrugada o muy pronto: «despertarme a las 5», «el vuelo a las 6» son de la mañana. */
 export const DAWN = any(
   'despertar(?:me|nos|se|le|la|lo)?|despiert[ao](?:me)?|alarma|levantar(?:me|nos|se)?|levanto|madrugar|vuelo|avion|aeropuerto|turno|entro a trabajar',
   'wake|wake up|get up|alarm|flight|plane|airport|shift', 'alarme|reveil|lever|reveiller|me reveiller|vol|avion|aeroport', 'acordar|levantar|voo|aviao|aeroporto',
   'sveglia|svegliarmi|alzarmi|volo|aereo|aeroporto', 'aufstehen|aufwachen|wecken|wecker|flug|flughafen',
+  'despertar-me|llevar-me|matinar|vol|avio|aeroport|torn',
 );
 /** De mañana a partir de las 7: «cole a las 8» son las 08:00. */
 export const MORNING = any(
   DAWN, 'desayun(?:o|ar|amos)|cole|colegio|insti|instituto|autobus|autocar|ruta|misa|analisis|extraccion|trabajar|currar',
   'breakfast|school|bus|work', 'petit dejeuner|ecole|lycee|college|travail|travailler', 'pequeno-almoco|escola|autocarro|trabalho|trabalhar',
   'colazione|scuola|lavoro|lavorare', 'fruhstuck|schule|arbeit|arbeiten|bus',
+  'esmorzar|esmorzem|escola|institut|col·legi|missa|treballar|feina|analisi',
 );
 /** Gente, no sitios: «los del insti», «amigos del cole». No dicen nada de la hora. */
 export const PEOPLE = /\b(?:los|las|gente|amig[oa]s?|companer[oa]s?|alguien|cena|comida|fiesta) del? (?:la |los |las )?[a-zñ]+/g;
@@ -172,26 +178,28 @@ export const OFFICE = any(
   'dentista|medico|cabeleireiro|barbeiro|ortodontista|fisioterapeuta|veterinario|exame|teste|aula|reuniao|consulta|banco|entrevista|hospital|oficina|biblioteca',
   'dentista|medico|dottore|parrucchiere|barbiere|ortodontista|fisioterapista|veterinario|esame|verifica|interrogazione|lezione|riunione|appuntamento|banca|comune|colloquio|ospedale|officina|biblioteca',
   'zahnarzt|arzt|hausarzt|augenarzt|tierarzt|kieferorthopade|friseur|physio|[a-z]*prufung|[a-z]*klausur|klassenarbeit|mathearbeit|schularbeit|unterricht|besprechung|[a-z]*termin|bank|krankenhaus|vorstellungsgesprach|werkstatt|bibliothek',
+  'perruqueria|barber|metge|metgessa|doctora|psicoleg|psicologa|oculista|clinica|banc|ajuntament|examens|classe|classes|reunio|hora|revisio|entrevista|taller|veterinari|excursio|col·legi|escola',
 );
 /** Partidos y entrenos: entre semana «a las 9» son más bien las 21:00; el fin de semana, las 9:00. */
-export const MATCH = 'partido|entreno|entrenamiento|match|game|training|entrainement|jogo|treino|partita|allenamento|spiel|training';
+export const MATCH = 'partido|entreno|entrenamiento|match|game|training|entrainement|jogo|treino|partita|allenamento|spiel|training|partit|entrenament';
 /** Puede ser temprano: «el tren a las 7» lo mismo es por la mañana que por la tarde. */
-export const MAYBE_EARLY = 'gimnasio|gym|tren|ave|correr|salida|salimos|excursion|viaje|medico|analitica|train|run|running|trip|treno|comboio|zug|laufen|courir|correre';
+export const MAYBE_EARLY = 'gimnasio|gym|tren|ave|correr|salida|salimos|excursion|viaje|medico|analitica|train|run|running|trip|treno|comboio|zug|laufen|courir|correre|gimnas|sortida|excursio|viatge|metge|correr';
 /** Quedar, cenar, comer con alguien: aunque sean verbos, son citas. */
-export const MEET = 'quedar|cenar|merendar|almorzar|quedada|meet|rencontrer|voir|encontrar|jantar|incontrare|incontrarmi|treffen';
+export const MEET = 'quedar|cenar|merendar|almorzar|quedada|meet|rencontrer|voir|encontrar|jantar|incontrare|incontrarmi|treffen|sopar|dinar|berenar|esmorzar|trobar-me|trobar-nos';
 /** Sitios a los que se va con cita o con hora: «ir al médico» va al calendario; «ir al banco» es una tarea. */
 export const VISIT = any(
   'peluqueria|barberia|dentista|medico|medica|doctor|doctora|pediatra|ortodoncista|oculista|fisio|fisioterapeuta|psicologo|hospital|cine|teatro|concierto|partido|veterinario',
   'dentist|doctor|hairdresser|barber|haircut|orthodontist|optician|physio|therapist|vet|cinema|theatre|check-up|checkup',
   'dentiste|coiffeur|medecin|orthodontiste|kine|ophtalmo|veterinaire|cine', 'cabeleireiro|ortodontista|fisioterapeuta|medico|cinema',
   'parrucchiere|medico|ortodontista|fisioterapista|veterinario|cinema', 'zahnarzt|arzt|friseur|kieferorthopade|augenarzt|tierarzt|hausarzt|kino|theater',
+  'perruqueria|barber|metge|metgessa|psicoleg|psicologa|clinica|veterinari|teatre|concert|partit',
 );
 /** «Ir al gimnasio a las 6» se apunta como «Gimnasio». */
-export const OUTING = 'gimnasio|gym|clase|clases|cole|colegio|insti|instituto|piscina|playa|misa|academia|class|school|pool|beach|church|cours|ecole|piscine|plage|aula|escola|praia|ginasio|lezione|scuola|palestra|spiaggia|unterricht|schule|fitnessstudio|schwimmbad';
+export const OUTING = 'gimnasio|gym|clase|clases|cole|colegio|insti|instituto|piscina|playa|misa|academia|class|school|pool|beach|church|cours|ecole|piscine|plage|aula|escola|praia|ginasio|lezione|scuola|palestra|spiaggia|unterricht|schule|fitnessstudio|schwimmbad|gimnas|classe|classes|escola|institut|col·legi|piscina|platja|missa';
 /** Avisar justo a la hora, no antes. */
-export const ALARM = 'alarma|alarme|sveglia|despertador|reveil|despertar(?:me)?|despiertame|levantarme|levantame|alarm|wake up|get up|reveiller|me reveiller|acordar|svegliarmi|aufstehen|wecker';
+export const ALARM = 'alarma|alarme|sveglia|despertador|reveil|despertar(?:me)?|despiertame|levantarme|levantame|alarm|wake up|get up|reveiller|me reveiller|acordar|svegliarmi|aufstehen|wecker|despertar-me|llevar-me';
 /** Con comida de por medio, «a mediodía» son las 14:00. */
-export const LUNCH = 'comer|comida|como|comemos|almorzar|almuerzo|lunch|dejeuner|almoco|almocar|pranzo|pranzare|mittagessen';
+export const LUNCH = 'comer|comida|como|comemos|almorzar|almuerzo|lunch|dejeuner|almoco|almocar|pranzo|pranzare|mittagessen|dinar';
 /** Cosas que son del calendario aunque no se diga la hora: exámenes, cumpleaños, viajes, bodas… */
 export const DAY_EVENT = any(
   'examen|examenes|parcial|selectividad|ebau|cumpleanos|cumple|aniversario|boda|bautizo|comunion|viaje|vacaciones|excursion|concierto|festival|partido|torneo|graduacion|entierro|funeral|puente|festivo|fiestas|vuelo|mudanza|cita|entrevista|revision|operacion|campamento|fiesta|obra de teatro|carrera popular|recital|reunion|tutoria|clase|clases|empiezan? las? clases?|entreno|entrenamiento|quedar con|quedada|cena|comida (?:con|de|en|familiar)|barbacoa|visita|cabalgata|nochebuena|nochevieja|reyes magos',
@@ -200,13 +208,14 @@ export const DAY_EVENT = any(
   'exame|teste|aniversario|casamento|viagem|ferias|concerto|festival|jogo|torneio|formatura|funeral|voo|consulta|entrevista|festa|reuniao|visita de estudo|batizado',
   'esame|verifica|compleanno|anniversario|matrimonio|viaggio|vacanze|vacanza|concerto|festival|partita|torneo|laurea|funerale|volo|appuntamento|colloquio|festa|riunione|gita|battesimo',
   '[a-z]*prufung|[a-z]*klausur|klassenarbeit|mathearbeit|schularbeit|[a-z]*geburtstag|jahrestag|hochzeit|[a-z]*reise|urlaub|[a-z]*ferien|[a-z]*konzert|festival|[a-z]*spiel|[a-z]*turnier|beerdigung|flug|[a-z]*termin|vorstellungsgesprach|[a-z]*party|[a-z]*feier|[a-z]*treffen|ausflug|taufe|besprechung|abendessen mit|mittagessen mit',
+  'examens|aniversari|casament|bateig|comunio|viatge|vacances|excursio|concert|partit|torneig|graduacio|enterrament|pont|vol|mudanca|revisio|operacio|colonies|festa|reunio|classe|classes|entrenament|sopar|dinar (?:amb|de|d\'|a|familiar)|visita|cavalcada|nit de nadal|cap d\'any|castanyada|calcotada|correfoc',
 );
 /** Algo que pasa, no algo que haces: «me quitan los brackets», «llega el paquete», «no hay cole». */
 export const HAPPENS = /^(?:(?:me|nos|te|le|les) [a-zñ]+n|vienen?|llegan?|empiezan?|acaban?|terminan?|abren?|cierran?|salen?|juegan?|estrenan?|cumplen?|no hay|no tengo|no tenemos|es fiesta|hacen?)(?= |$)/;
 /** Cada año el mismo día. */
-export const YEARLY = 'cumpleanos|cumple|aniversario|birthday|anniversary|anniversaire|compleanno|[a-z]*geburtstag|jahrestag';
+export const YEARLY = 'cumpleanos|cumple|aniversario|birthday|anniversary|anniversaire|compleanno|[a-z]*geburtstag|jahrestag|aniversari';
 /** Citas que se repiten («clase de inglés los miércoles a las 5»): van al calendario, no a rutinas. */
-export const CLASS_EVENT = 'clase|clases|reunion|entreno|entrenamiento|extraescolar|academia|tutoria|ensayo|catequesis|terapia|psicologo|logopeda|partido|lesson|class|classes|meeting|training|practice|rehearsal|therapy|cours|entrainement|repetition|aula|aulas|treino|ensaio|reuniao|lezione|allenamento|prove|riunione|unterricht|kurs|besprechung|probe';
+export const CLASS_EVENT = 'clase|clases|reunion|entreno|entrenamiento|extraescolar|academia|tutoria|ensayo|catequesis|terapia|psicologo|logopeda|partido|lesson|class|classes|meeting|training|practice|rehearsal|therapy|cours|entrainement|repetition|aula|aulas|treino|ensaio|reuniao|lezione|allenamento|prove|riunione|unterricht|kurs|besprechung|probe|classe|classes|reunio|entrenament|assaig|catequesi|psicoleg|psicologa|partit';
 
 /** Si lo dicho acaba en una de estas, la frase está a medias: se espera un poco más antes de dar por terminado. */
 export const HANGING = new Set((
@@ -215,5 +224,6 @@ export const HANGING = new Set((
   + 'le les du des au aux et ou dans avec pour sur mon ma mes je '
   + 'os as um uma do da no na em com e meu minha '
   + 'il lo gli i di da con per tra mio mia ho '
+  + 'els amb per dels als pel tinc haig vull necessito '
   + 'der die das den dem ein eine einen und oder mit fur zu um am im von ich mein meine'
 ).split(/\s+/));

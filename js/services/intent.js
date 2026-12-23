@@ -3,14 +3,14 @@
 //  · una pregunta («¿qué tengo mañana?», «¿cuándo es la peluquería?», «¿cuánto he gastado este mes?», «¿cómo voy?»)
 //  · charla («hola», «gracias», «nada, déjalo»)
 // Si no es nada de eso, devuelve null y Rit sigue como siempre (evento o tarea, con nlp.js).
-// Funciona sin internet y sin IA: son reglas para los 6 idiomas de la app. La parte de cada idioma está en VOCAB.
+// Funciona sin internet y sin IA: son reglas para los 7 idiomas de la app. La parte de cada idioma está en VOCAB.
 // No toca datos: solo lee la frase. Quien la usa (views/rit.js) decide qué hacer con el resultado.
 
 /** Minúsculas y sin tildes («Qué» → «que»). La ß y la ñ se quedan. */
 export const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`´]/g, "'");
 
 // Palabras de relleno al empezar una pregunta («oye, ¿qué tengo hoy?»)
-const LEAD = "(?:(?:oye|hola|buenas|rit|dime|a ver|y|hey|hi|hello|ok|okay|so|and|tell me|salut|alors|dis|dis-moi|et|ola|oi|diz|diz-me|e|olha|ciao|dimmi|allora|senti|sag mal|sag|und|also|hallo)[,\\s]+)*";
+const LEAD = "(?:(?:oye|hola|buenas|rit|dime|a ver|y|hey|hi|hello|ok|okay|so|and|tell me|salut|alors|dis|dis-moi|et|ola|oi|diz|diz-me|e|olha|ciao|dimmi|allora|senti|sag mal|sag|und|also|hallo|ei|escolta|digue'm|digues|a veure|i)[,\\s]+)*";
 
 // agendaNoun y howNoun son nombres sueltos («agenda de mañana», «resumen de la semana»): solo son pregunta si detrás no
 // hay nada más que un día. «Agenda una cita con Ana» y «resumen del tema 4» son cosas que apuntar.
@@ -24,6 +24,16 @@ const VOCAB = {
     when: "(?:a que hora|(?:en )?que dia|cuando) (?:es|son|sera|tengo|tenemos|toca|me toca|hay|empiezan?|sale|he quedado|hemos quedado|cae|entro|salgo|voy)",
     ask: "qué|quién|quiénes|cuándo|cómo|dónde|cuál|cuáles|cuánto|cuánta|cuántos|cuántas|por qué", askMark: "que|quien|cuando|como|donde|cual|cuanto|por que|sabes|hay",
     hello: "hola|buenas(?: tardes| noches)?|buenos dias|(?:hola )?que tal(?: estas)?", thanks: "(?:muchas |vale |ok |perfecto |genial )?gracias|perfecto|genial", help: "ayuda|(?:que|en que) (?:puedes|sabes|me puedes) (?:hacer|ayudar)|para que sirves|como funcionas?", cancel: "nada(?: nada)?|(?:nada )?(?:dejalo|olvidalo|olvidate)(?: estar)?|cancela(?:lo|r)?|no importa|da igual|es igual|mejor no|no apuntes nada|no(?: no)?|eso es todo",
+  },
+  ca: {
+    spend: "m'he gastat|he gastat|vaig gastar|em vaig gastar|gastat|he pagat|vaig pagar|pagat|m'ha costat|ha costat|em va costar|va costar|(?:apunta|anota|afegeix|registra|posa)(?:'?m|-me)? (?:una |un )?(?:despesa|gasto)(?: de)?|nova despesa(?: de)?|despesa de",
+    spent: "quant\\b.*(?:gastat|gasto|porto)|quants (?:diners|euros)\\b.*gastat|(?:les meves |les )?despeses (?:de|del|d'avui|d'aquest|d'aquesta|aquest|aquesta|avui)|en que (?:he gastat|m'he gastat|gasto)",
+    agenda: "(?:que|quines coses|quins plans) (?:tinc(?! que )|hi ha(?! que )|em queda|em queden|em falta|em toca|toca)|que (?:he|haig|hem) de fer(?= (?:avui|dema|aquest|aquesta|el (?:dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge)|dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge|per (?:avui|dema))(?![\\p{L}])|$)|tinc (?:alguna cosa|res)|quant[ae]?s (?:esdeveniments|plans|cites|coses|tasques) (?:tinc(?! fet)|hi ha|em queden)",
+    agendaNoun: "pendents|(?:la meva |l')?agenda|(?:els meus )?plans|(?:les meves |les )?tasques pendents",
+    how: "com (?:vaig|ho porto|porto|em va|va|ha anat|m'ha anat|va anar|em va anar|he anat|esta anant)|quantes tasques (?:he fet|porto|he completat|he acabat|tinc fetes)", howNoun: "(?:dona'm |fes-me |ensenya'm |vull veure )?(?:un |el |les |les meves |el meu )?(?:resum|estadistiques|balanc)",
+    when: "(?:quan|a quina hora|(?:en )?quin dia) (?:es|son|sera|tinc|tenim|toca|em toca|hi ha|comenca|comencen|surt|he quedat|hem quedat|cau|entro|surto|vaig)",
+    ask: "què|qui|com|on|quin|quina|quins|quines|quant|quanta|quants|quantes|per què", askMark: "que|quan|per que|saps|hi ha",
+    hello: "hola|ei|bones|bon dia|bona (?:tarda|nit)|(?:hola )?(?:que tal|com va|com estas)", thanks: "(?:moltes |d'acord |ok |perfecte )?gracies|merci|perfecte|genial", help: "ajuda(?:'?m)?|(?:que|en que) (?:pots|saps|em pots) (?:fer|ajudar)|per que serveixes|com funciones", cancel: "res(?: res)?|(?:res )?(?:deixa-ho|oblida-ho|oblida't)(?: estar| correr)?|cancel[·•]?la(?:-ho|r)?|no importa|es igual|tant es|millor no|no apuntis res|no(?: no)?|aixo es tot",
   },
   en: {
     spend: "i(?:'ve| have)? spent|spent|i paid|paid|it cost me|cost me|it cost|(?:add|log|note|record)(?: an?)? expense(?: of)?|new expense(?: of)?|expense of",
@@ -83,44 +93,44 @@ const AMOUNT = '(\\d{1,6}(?:[.,]\\d{1,2})?)';
 
 // Tiempo (en todos los idiomas a la vez; las palabras apenas chocan)
 const T = {
-  yesterday2: "anteayer|antes de ayer|the day before yesterday|avant-hier|anteontem|l'altro ieri|altroieri|vorgestern",
-  yesterday: "ayer|yesterday|hier|ontem|ieri|gestern",
-  today: "hoy|today|aujourd'hui|aujourd hui|hoje|oggi|heute",
-  dayAfter: "pasado manana|day after tomorrow|apres-demain|apres demain|depois de amanha|dopodomani|ubermorgen",
-  tomorrow: "manana(?! por)|tomorrow|demain|amanha|domani|morgen(?!s)",
-  nextWeek: "(?:la )?semana que viene|(?:la )?proxima semana|next week|(?:la )?semaine prochaine|semana que vem|(?:la )?prossima settimana|(?:die )?nachste woche|nachster woche",
-  weekend: "fin(?:de)? de semana|finde|weekend|week-end|fim de semana|fine settimana|wochenende",
-  lastWeek: "(?:semana|ultima semana) pasada|pasada semana|last week|semaine (?:derniere|passee)|semana passada|settimana scorsa|scorsa settimana|(?:letzte|letzten|letzter|vergangene|vergangenen) woche",
-  week: "semana|week|semaine|settimana|woche",
+  yesterday2: "anteayer|antes de ayer|the day before yesterday|avant-hier|anteontem|l'altro ieri|altroieri|vorgestern|abans-d'ahir|abans d'ahir",
+  yesterday: "ayer|yesterday|hier|ontem|ieri|gestern|ahir",
+  today: "hoy|today|aujourd'hui|aujourd hui|hoje|oggi|heute|avui",
+  dayAfter: "pasado manana|day after tomorrow|apres-demain|apres demain|depois de amanha|dopodomani|ubermorgen|dema passat|passat dema",
+  tomorrow: "manana(?! por)|tomorrow|demain|amanha|domani|morgen(?!s)|dema(?! passat)",
+  nextWeek: "(?:la )?semana que viene|(?:la )?proxima semana|next week|(?:la )?semaine prochaine|semana que vem|(?:la )?prossima settimana|(?:die )?nachste woche|nachster woche|(?:la )?setmana (?:que ve|vinent)|(?:la )?(?:propera|proxima) setmana",
+  weekend: "fin(?:de)? de semana|finde|weekend|week-end|fim de semana|fine settimana|wochenende|cap de setmana",
+  lastWeek: "(?:semana|ultima semana) pasada|pasada semana|last week|semaine (?:derniere|passee)|semana passada|settimana scorsa|scorsa settimana|(?:letzte|letzten|letzter|vergangene|vergangenen) woche|setmana passada",
+  week: "semana|week|semaine|settimana|woche|setmana",
   month: "mes|month|mois|mese|monat",
 };
 const DAYNAMES = [
-  'lunes|monday|lundi|segunda|lunedi|montag',
-  'martes|tuesday|mardi|terca|martedi|dienstag',
-  'miercoles|wednesday|mercredi|quarta|mercoledi|mittwoch',
-  'jueves|thursday|jeudi|quinta|giovedi|donnerstag',
-  'viernes|friday|vendredi|sexta|venerdi|freitag',
-  'sabado|saturday|samedi|sabato|samstag',
-  'domingo|sunday|dimanche|domenica|sonntag',
+  'lunes|monday|lundi|segunda|lunedi|montag|dilluns',
+  'martes|tuesday|mardi|terca|martedi|dienstag|dimarts',
+  'miercoles|wednesday|mercredi|quarta|mercoledi|mittwoch|dimecres',
+  'jueves|thursday|jeudi|quinta|giovedi|donnerstag|dijous',
+  'viernes|friday|vendredi|sexta|venerdi|freitag|divendres',
+  'sabado|saturday|samedi|sabato|samstag|dissabte',
+  'domingo|sunday|dimanche|domenica|sonntag|diumenge',
 ];
 
 // Categorías por palabras (las de serie; si creaste otras, también se buscan por su nombre)
 const CAT_WORDS = {
-  comida: 'comida|comer|cena|cenar|almuerzo|desayuno|merienda|super|supermercado|restaurante|bar|cafe|pizza|hamburguesa|food|lunch|dinner|breakfast|groceries|grocery|restaurant|coffee|snack|nourriture|repas|diner|dejeuner|courses|resto|jantar|almoco|pequeno-almoco|mercearia|cibo|pranzo|colazione|ristorante|essen|abendessen|mittagessen|fruhstuck|lebensmittel|kaffee',
-  transporte: 'transporte|transportes|bus|autobus|metro|taxi|tren|gasolina|uber|cabify|parking|billete|abono|transport|train|fuel|petrol|essence|billet|bilhete|combustivel|comboio|gasolina|trasporto|trasporti|treno|benzina|biglietto|verkehr|fahrt|zug|benzin|tanken|fahrkarte',
-  ocio: 'ocio|bolera|bolos|bowling|karting|billar|cine|pelicula|concierto|juego|videojuego|entradas|fiesta|copas|leisure|fun|movie|movies|cinema|concert|game|tickets|party|drinks|loisirs|jeu|soiree|lazer|filme|jogo|festa|svago|film|gioco|freizeit|kino|spiel',
-  compras: 'compras|ropa|zapatillas|zapatos|camiseta|shopping|clothes|shoes|vetements|chaussures|roupa|sapatos|vestiti|scarpe|kleidung|schuhe|einkaufen',
-  casa: 'casa|luz|agua|alquiler|hogar|internet|home|rent|electricity|bills|maison|loyer|electricite|aluguel|renda|affitto|bollette|miete|strom|wohnung',
-  salud: 'salud|farmacia|medico|dentista|gimnasio|gym|health|pharmacy|doctor|dentist|sante|pharmacie|medecin|saude|salute|palestra|gesundheit|apotheke|arzt|zahnarzt|fitness',
-  regalos: 'regalo|regalos|cumpleanos|gift|gifts|present|birthday|cadeau|cadeaux|anniversaire|presente|prenda|aniversario|compleanno|geschenk|geburtstag',
+  comida: 'comida|comer|cena|cenar|almuerzo|desayuno|merienda|super|supermercado|restaurante|bar|cafe|pizza|hamburguesa|food|lunch|dinner|breakfast|groceries|grocery|restaurant|coffee|snack|nourriture|repas|diner|dejeuner|courses|resto|jantar|almoco|pequeno-almoco|mercearia|cibo|pranzo|colazione|ristorante|essen|abendessen|mittagessen|fruhstuck|lebensmittel|kaffee|menjar|sopar|dinar|esmorzar|berenar',
+  transporte: 'transporte|transportes|bus|autobus|metro|taxi|tren|gasolina|uber|cabify|parking|billete|abono|transport|train|fuel|petrol|essence|billet|bilhete|combustivel|comboio|gasolina|trasporto|trasporti|treno|benzina|biglietto|verkehr|fahrt|zug|benzin|tanken|fahrkarte|benzina|bitllet|abonament|aparcament',
+  ocio: 'ocio|bolera|bolos|bowling|karting|billar|cine|pelicula|concierto|juego|videojuego|entradas|fiesta|copas|leisure|fun|movie|movies|cinema|concert|game|tickets|party|drinks|loisirs|jeu|soiree|lazer|filme|jogo|festa|svago|film|gioco|freizeit|kino|spiel|oci|festa|joc|entrades|copes|bitlles|pel·licula',
+  compras: 'compras|ropa|zapatillas|zapatos|camiseta|shopping|clothes|shoes|vetements|chaussures|roupa|sapatos|vestiti|scarpe|kleidung|schuhe|einkaufen|compres|roba|sabates|sabatilles|samarreta',
+  casa: 'casa|luz|agua|alquiler|hogar|internet|home|rent|electricity|bills|maison|loyer|electricite|aluguel|renda|affitto|bollette|miete|strom|wohnung|llum|aigua|lloguer',
+  salud: 'salud|farmacia|medico|dentista|gimnasio|gym|health|pharmacy|doctor|dentist|sante|pharmacie|medecin|saude|salute|palestra|gesundheit|apotheke|arzt|zahnarzt|fitness|salut|metge|gimnas',
+  regalos: 'regalo|regalos|cumpleanos|gift|gifts|present|birthday|cadeau|cadeaux|anniversaire|presente|prenda|aniversario|compleanno|geschenk|geburtstag|regal|regals|aniversari',
 };
 
-// El nombre de cada categoría de serie en los 6 idiomas (si la nota es solo eso, sobra)
+// El nombre de cada categoría de serie en los 7 idiomas (si la nota es solo eso, sobra)
 const CAT_NAMES = {
-  comida: 'comida|food|nourriture|alimentation|cibo|essen', transporte: 'transporte|transportes|transport|transports|trasporto|trasporti|verkehr',
-  ocio: 'ocio|leisure|loisirs|lazer|svago|tempo libero|freizeit', compras: 'compras|shopping|achats|acquisti|einkaufe|einkaufen',
-  casa: 'casa|home|maison|haus|zuhause', salud: 'salud|health|sante|saude|salute|gesundheit',
-  regalos: 'regalos|gifts|cadeaux|presentes|regali|geschenke', otros: 'otros|other|others|autres|outros|altro|altri|sonstiges',
+  comida: 'comida|food|nourriture|alimentation|cibo|essen|menjar', transporte: 'transporte|transportes|transport|transports|trasporto|trasporti|verkehr',
+  ocio: 'ocio|leisure|loisirs|lazer|svago|tempo libero|freizeit|oci', compras: 'compras|shopping|achats|acquisti|einkaufe|einkaufen|compres',
+  casa: 'casa|home|maison|haus|zuhause', salud: 'salud|health|sante|saude|salute|gesundheit|salut',
+  regalos: 'regalos|gifts|cadeaux|presentes|regali|geschenke|regals', otros: 'otros|other|others|autres|outros|altro|altri|sonstiges|altres',
 };
 
 const rx = (src, flags = 'u') => new RegExp(src, flags);
@@ -134,20 +144,20 @@ const vocabs = (lang) => [...new Set([lang, 'es'])].map((l) => VOCAB[l]).filter(
 const any = (lang, kind) => vocabs(lang).map((v) => v[kind]).join('|');
 
 /** ¿Lo que queda de la frase es solo un día o un periodo («de mañana», «this week»)? */
-const LINKS = "de|del|la|el|los|las|mi|mis|para|por|en|esta|este|tengo|hay|the|my|for|of|this|on|i have|du|des|le|les|ma|mon|mes|pour|cette|ce|da|do|das|dos|minha|meu|desta|deste|della|dello|mia|mio|questa|questo|di|per|von|fur|diese|dieser|diesen|meine|meiner|meines|der|die|am|por favor|please|gracias";
+const LINKS = "de|del|la|el|los|las|mi|mis|para|por|en|esta|este|tengo|hay|the|my|for|of|this|on|i have|du|des|le|les|ma|mon|mes|pour|cette|ce|da|do|das|dos|minha|meu|desta|deste|della|dello|mia|mio|questa|questo|di|per|von|fur|diese|dieser|diesen|meine|meiner|meines|der|die|am|por favor|please|gracias|aquest|aquesta|els|dels|meva|meu|meves|meus|tinc|hi ha|per|d|l|si us plau";
 const onlyWhen = (s) => !/[\p{L}\d]/u.test(strip(LINKS, strip([...Object.values(T), ...DAYNAMES].join('|'), ` ${s} `)));
 
 /** Lo que sobra al buscar algo: «¿cuándo es la cita con el dentista?» → dentista. */
-const LOOKUP = `${LINKS}|el|un|una|unos|unas|que|con|al|a|y|cita|proximo|proxima|siguiente|a|an|with|next|to|appointment|un|une|avec|l|d|prochain|prochaine|rdv|rendez-vous|o|os|as|um|uma|com|proximo|il|lo|gli|uno|con|prossimo|prossima|appuntamento|ein|eine|einen|mein|meinen|mit|nachste|nachster|nachsten|termin|beim|zum`;
+const LOOKUP = `${LINKS}|el|un|una|unos|unas|que|con|al|a|y|cita|proximo|proxima|siguiente|a|an|with|next|to|appointment|un|une|avec|l|d|prochain|prochaine|rdv|rendez-vous|o|os|as|um|uma|com|proximo|il|lo|gli|uno|con|prossimo|prossima|appuntamento|ein|eine|einen|mein|meinen|mit|nachste|nachster|nachsten|termin|beim|zum|amb|els|cita|hora|proper|propera|vinent`;
 
 /** ¿Es una pregunta? Con las tildes puestas («cuándo», no «cuando») o con su signo de interrogación. */
 function isQuestion(raw, lang) {
-  const s = raw.toLowerCase().replace(/[’`´]/g, "'").replace(/^[¿\s]+/, ''), v = VOCAB[lang] || VOCAB.es, lead = '(?:(?:oye|y|e|et|and|und|hey|rit)[,\\s]+)*¿?';
+  const s = raw.toLowerCase().replace(/[’`´]/g, "'").replace(/^[¿\s]+/, ''), v = VOCAB[lang] || VOCAB.es, lead = '(?:(?:oye|y|e|et|and|und|hey|rit|i|ei|escolta)[,\\s]+)*¿?';
   return rx(`^${lead}(?:${v.ask})(?![\\p{L}])`).test(s) || (/[¿?]/.test(raw) && rx(`^${lead}(?:${v.askMark})(?![\\p{L}])`).test(fold(s)));
 }
 
 /** De qué se puede preguntar con «¿cómo voy…?», además del día o la semana. */
-const HOW_ABOUT = 'a|o|as|os|es|s|tareas|cosas|todo|pasada|ultima|hechas?|con|yo|ir|tasks|things|doing|going|go|gone|last|been|did|do|done|completed|taches|derniere|passee|faites|tarefas|passada|feitas|correr|attivita|scorsa|andando|andata|fatto|aufgaben|letzte|letzten|letzter|vergangene|gelaufen|erledigt|gemacht|geschafft|so';
+const HOW_ABOUT = 'a|o|as|os|es|s|tareas|cosas|todo|pasada|ultima|hechas?|con|yo|ir|tasks|things|doing|going|go|gone|last|been|did|do|done|completed|taches|derniere|passee|faites|tarefas|passada|feitas|correr|attivita|scorsa|andando|andata|fatto|aufgaben|letzte|letzten|letzter|vergangene|gelaufen|erledigt|gemacht|geschafft|so|tasques|coses|tot|passada|fetes|anant|anat|jo';
 
 /** Qué categoría encaja con la frase. `strict`: si nada encaja, null (si no, 'otros'). */
 export function guessCategory(text, categories, { strict = false } = {}) {
@@ -227,7 +237,7 @@ export function readIntent(text, { lang = 'es', now = new Date(), categories = [
 
   // Gastos: un importe con un verbo de gastar, o una frase que empieza por el importe en euros
   const amountCur = rx(`${AMOUNT}\\s?${CUR}(?![\\p{L}])`).exec(f) || rx(`${CUR}\\s?${AMOUNT}(?![\\d])`).exec(f);
-  const amountAny = amountCur || rx(`(?<![\\d:])${AMOUNT}(?![\\d:]|\\s?(?:h|am|pm|horas?|hours?|heures?|ore|uhr|min))`).exec(f);
+  const amountAny = amountCur || rx(`(?<![\\d:])${AMOUNT}(?![\\d:]|\\s?(?:h|am|pm|horas?|hores|hours?|heures?|ore|uhr|min))`).exec(f);
   const verb = has(any(lang, 'spend'), f);
   const leadsWithAmount = amountCur && rx(`^${LEAD}(?:${CUR}\\s?)?\\d`).test(f);
   if (!(amountAny && verb) && !leadsWithAmount) return isQuestion(raw, lang) ? { kind: 'unknown' } : null;
@@ -243,9 +253,9 @@ export function readIntent(text, { lang = 'es', now = new Date(), categories = [
   note = strip(CUR, note);
   note = note.replace(/[,.;:·]+/g, ' ').replace(/\s+/g, ' ').trim();
   // Fuera la preposición del principio y los artículos sueltos («en la cena» → «cena»)
-  const PREP = "(?:em|di|ao|aos|au|ai|en|de|del|para|por|con|el|la|los|las|un|una|on|for|in|at|the|a|an|pour|dans|au|aux|le|les|du|des|pra|no|na|nos|nas|do|da|o|per|nel|nella|al|alla|il|lo|i|gli|fur|im|in|beim|bei|fürs|furs|zum|zur|den|die|das|der|ein|eine)";
-  for (let i = 0; i < 3; i++) note = note.replace(rx(`^${PREP}\\s+`), '').replace(rx(`\\s+${PREP}$`), '');
-  note = note.replace(/^(?:y|and|et|e|und)\s+/, '').trim();
+  const PREP = "(?:em|di|ao|aos|au|ai|en|de|del|para|por|con|el|la|los|las|un|una|on|for|in|at|the|a|an|pour|dans|au|aux|le|les|du|des|pra|no|na|nos|nas|do|da|o|per|nel|nella|al|alla|il|lo|i|gli|fur|im|in|beim|bei|fürs|furs|zum|zur|den|die|das|der|ein|eine|amb|els|dels|als|pel|pels|per a|uns|unes)";
+  for (let i = 0; i < 3; i++) note = note.replace(rx(`^${PREP}\\s+${lang === 'ca' ? "|^[ld]'" : ''}`), '').replace(rx(`\\s+${PREP}$`), '');
+  note = note.replace(/^(?:y|and|et|e|und|i)\s+/, '').trim();
   const categoryId = guessCategory(note || f, categories);
   // Si la nota es solo el nombre de la categoría («transporte»), no hace falta repetirla
   const cat = categories.find((c) => c.id === categoryId);

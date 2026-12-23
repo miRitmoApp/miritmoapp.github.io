@@ -75,7 +75,7 @@ const KINDS = {
 /** «…antes de que empiece», «…antes de la hora»: no dicen nada nuevo. */
 const STARTS = /(?: de)?(?: que)? (?:empiece|comience|empezar|comenzar|que (?:empiece|comience|sea|toque)|eso|ello|la hora)(?![\p{L}])/uy;
 /** «…y llegar 10 minutos antes» no pide un aviso: es lo que hay que hacer. */
-const BE_THERE = /(?<![\p{L}])(?:llegar|estar|ir|salir|venir|entrar|presentarse|arrive|be there|get there|come|leave|arriver|etre la|partir|chegar|sair|arrivare|essere li|venire|partire|uscire)(?: (?:alli|ahi|aqui|alla|la|en casa|unos|unas|al menos|minimo|como minimo|como mucho|there|at least))* $/u;
+const BE_THERE = /(?<![\p{L}])(?:llegar|estar|ir|salir|venir|entrar|presentarse|arrive|be there|get there|come|leave|arriver|etre la|partir|chegar|sair|arrivare|essere li|venire|partire|uscire|arribar|ser-hi|estar-hi|marxar|sortir)(?: (?:alli|ahi|aqui|alla|la|en casa|unos|unas|al menos|minimo|como minimo|como mucho|there|at least|almenys|com a minim|uns|unes))* $/u;
 const CLOSING = /^(?:[ ,.;!?]|(?:vale|porfa|por favor|gracias|ok|eh|si|no)(?![\p{L}]))*$/u;
 
 /**

@@ -1,5 +1,5 @@
 // Palabras y marcas que dicen qué es un comercio, para que cada pago caiga solo en su categoría.
-// Van sin acentos y en minúsculas, en los 6 idiomas de Ritmo y en catalán, gallego y euskera:
+// Van sin acentos y en minúsculas, en los 7 idiomas de Ritmo y en gallego y euskera:
 //   bar            la palabra tal cual
 //   restaur*       cualquier palabra que empiece así (*backerei: que acabe así)
 //   burger king    varias palabras seguidas

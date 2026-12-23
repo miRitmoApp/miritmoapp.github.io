@@ -30,17 +30,19 @@ const F = {
   monthYear: fmt({ month: 'long', year: 'numeric' }),
 };
 
+/** El mes abreviado, sin punto ni «de»: «23 dic» y, en catalán, «23 des» (el sistema escribe «23 de des.»). */
+const brief = (s) => (ES ? s.replace('.', '') : lang() === 'ca' ? s.replace(/(?<=\d) (?:de |d['’])/g, ' ').replace(/\./g, '') : s);
 export const longDate = (d) => cap(F.long.format(d));
 /** La misma fecha con el mes abreviado, para cuando no cabe entera: «Miércoles, 23 dic» */
-export const mediumDate = (d) => (ES ? cap(F.medium.format(d)).replace('.', '') : cap(F.medium.format(d)));
+export const mediumDate = (d) => cap(brief(F.medium.format(d)));
 export const dayMonth = (d) => F.dayMonth.format(d);
-export const dayShortMonth = (d) => (ES ? F.dayShortMonth.format(d).replace('.', '') : F.dayShortMonth.format(d));
+export const dayShortMonth = (d) => brief(F.dayShortMonth.format(d));
 /** De un día a otro, en corto: «21–27 dic», «28 dic – 3 ene» */
-export const dayRange = (a, b) => (F.dayShortMonth.formatRange && a.getFullYear() === b.getFullYear() ? F.dayShortMonth.formatRange(a, b) : `${dayShortMonth(a)} – ${dayShortMonth(b)}`);
+export const dayRange = (a, b) => (F.dayShortMonth.formatRange && a.getFullYear() === b.getFullYear() ? (ES ? F.dayShortMonth.formatRange(a, b) : brief(F.dayShortMonth.formatRange(a, b))) : `${dayShortMonth(a)} – ${dayShortMonth(b)}`);
 export const weekdayName = (d) => cap(F.weekday.format(d));
 export const monthName = (d) => cap(F.month.format(d));
 export const monthYear = (d) => (ES ? cap(F.monthYear.format(d)).replace(' de ', ' ') : cap(F.monthYear.format(d)));
-const DOW = { es: 'LMXJVSD', en: 'MTWTFSS', fr: 'LMMJVSD', pt: 'STQQSSD', it: 'LMMGVSD', de: 'MDMDFSS' };
+const DOW = { es: 'LMXJVSD', ca: ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg'], en: 'MTWTFSS', fr: 'LMMJVSD', pt: 'STQQSSD', it: 'LMMGVSD', de: 'MDMDFSS' };
 export const DOW_SHORT = [...(DOW[lang()] || DOW.es)];
 export const DOW_NAMES = ES ? ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
   : [...Array(7)].map((_, i) => F.weekday.format(new Date(2024, 0, 1 + i)));
@@ -49,6 +51,7 @@ export const DOW_NAMES = ES ? ['lunes', 'martes', 'miércoles', 'jueves', 'viern
 export function onDays(days) {
   const id = lang(), names = days.map((d) => DOW_NAMES[d - 1]);
   const list = (l) => (Intl.ListFormat ? new Intl.ListFormat(locale()).format(l) : l.join(', '));
+  if (id === 'ca') return `Els ${list(names.map((n) => (n.endsWith('s') ? n : `${n}s`)))}`;
   if (id === 'en') return `Every ${list(names)}`;
   if (id === 'fr') return `Tous les ${list(names.map((n) => `${n}s`))}`;
   if (id === 'pt') return `${days[0] > 5 ? 'Todos os' : 'Todas as'} ${list(names.map((n) => `${n.replace('-feira', '')}s`))}`;
@@ -83,7 +86,7 @@ export function inDays(n) {
 }
 
 export function greeting(d = new Date()) {
-  const h = d.getHours(), [noon, night] = { es: [13, 21], pt: [12, 20] }[lang()] || [12, 18]; // «Good evening» empieza antes que «Buenas noches»
+  const h = d.getHours(), [noon, night] = { es: [13, 21], ca: [13, 21], pt: [12, 20] }[lang()] || [12, 18]; // «Good evening» empieza antes que «Buenas noches»
   if (h >= 6 && h < noon) return 'Buenos días';
   if (h >= noon && h < night) return 'Buenas tardes';
   return 'Buenas noches';

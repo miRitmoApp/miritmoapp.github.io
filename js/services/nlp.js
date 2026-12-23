@@ -21,7 +21,7 @@ const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
 /** Espacios, comillas y «5:00 p. m.» (así escribe las horas el iPhone a veces) en limpio. */
 function tidy(text) {
-  return String(text || '').replace(/[«»“”"]/g, '').replace(/\u00a0/g, ' ')
+  return String(text || '').replace(/[«»“”"]/g, '').replace(/[’`´]/g, "'").replace(/\u00a0/g, ' ')
     .replace(/(\d{1,2})((?:[:.]\d{2})?) ?([ap])\. ?m\.?(?!\p{L})|(\d{1,2})((?:[:.]\d{2})?) ?([ap])m(?![\p{L}])/giu, (_, h1, m1, p1, h2, m2, p2) => {
       const hh = +(h1 || h2), am = (p1 || p2).toLowerCase() === 'a';
       return `${hh}${m1 || m2 || ''} de la ${am ? (hh === 12 ? 'madrugada' : 'manana') : hh >= 8 && hh !== 12 ? 'noche' : 'tarde'}`;
@@ -122,7 +122,7 @@ function read(original, now, plain = false) {
     r.fixed = true;
   });
   let nextWeek = false, nextMonth = false;
-  take(/\b(?:(?:de|en|para|durante) )?(?:la )?(?:semana que viene|proxima semana|semana proxima|semana siguiente)\b/, () => { nextWeek = true; });
+  take(/\b(?<!\bfin de )(?:(?:de|en|para|durante) )?(?:la )?(?<!\bfin de )(?:semana que viene|proxima semana|semana proxima|semana siguiente)\b/, () => { nextWeek = true; });
   take(/\b(?:(?:para|en) el |del? |el )?(?:mes que viene|proximo mes|mes proximo|mes siguiente)\b/, () => { nextMonth = true; });
   take(/\b(?:el )?(?:fin de semana|finde) (?=del? (?:dia )?\d)/, () => { r.weekend = true; });
   take(/\b(?:(este|el|proximo) )*(?:fin de semana|finde)( que viene| proximo)?\b/, (m) => { r.weekend = true; r.date = r.date || (isoDow(today) === 7 && !m[2] ? today : nextDow(today, 6, false)); });
@@ -189,7 +189,7 @@ function read(original, now, plain = false) {
     const day = () => { r.date = dayIn(d, mo - 1); r.fixed = true; };
     if (take(`\\b(?:en|para|por|(?:en |para )?el dia de) (?:${name})\\b`, day)) break;
     // «cena de Nochebuena», «Nochevieja en casa de Pablo»: es fecha y también parte del título
-    if (new RegExp(`^(?:${name})\\b|\\b(?:cena|comida|fiesta|cabalgata|verbena|cotillon) de (?:${name})\\b`).test(src)) { day(); if (/cabalgata de reyes/.test(src)) r.date = dayIn(5, 0); break; }
+    if (new RegExp(`^(?:${name})\\b|\\b(?:cena|comida|fiesta|cabalgata|verbena|cotillon|sopar|dinar|festa|revetlla) de (?:${name})\\b`).test(src)) { day(); if (/cabalgata de reyes/.test(src)) r.date = dayIn(5, 0); break; }
   }
 
   // --- Horas
@@ -212,7 +212,7 @@ function read(original, now, plain = false) {
   if (!gotRange) {
     const set = (x) => { if (!x) return false; const g = guess(x, x.part || r.part); r.time = x; r.hour = g.h; r.minute = x.m; r.plusDay = g.plus; r.alt = g.alt; };
     if (r.said) set(r.said);
-    else take(`\\b(a eso de|alrededor de|a partir de|antes de|despues de|pasadas|a|sobre|hacia|para|desde|de) (?:las|la) ${TIME}(?:(?:,| o)? (?:las )?${N0} y (?:media|cuarto|pico))?`, (m) => { if (set(readTime(m[2], m[3], m[4], m[5], m[6])) === false) return false; if (m[1] === 'antes de') r.before = true; })
+    else take(`\\b(a eso de|alrededor de|a partir de|antes de|despues de|pasadas|a|sobre|hacia|para|desde|de) (?:las|la) ${TIME}(?:(?:,| o)? (?:las )?${N0} y (?:media|cuarto|pico)| o (?:a )?(?:las|la) ${N0})?`, (m) => { if (set(readTime(m[2], m[3], m[4], m[5], m[6])) === false) return false; if (m[1] === 'antes de') r.before = true; })
       || take(`(?:^|(?<=\\s{2}|, ))(?:las|la) ${TIME}`, (m) => set(readTime(m[1], m[2], m[3], m[4], m[5])))
       || take(`\\b(?:las|la) ${TIME}(?=\\s*(?:$|[,.;])|\\s{2})`, (m) => set(readTime(m[1], m[2], m[3], m[4], m[5])))
       || take(/\b(?:a )?(\d{1,2})[:.](\d{2})(?: ?h\b)?(?! ?(?:€|euros?|eur|kg|km|g|l|%)\b)(?![\d,.]\d)/, (m) => (+m[1] > 23 || +m[2] > 59 ? false : set(readTime(m[1], m[2]))))
@@ -321,14 +321,14 @@ function unwrap(text) {
     s = s.slice(0, m.index);
   }
   s = s.replace(/^[¿¡\s,.;:]+|[\s,.;:?!]+$/g, '');
-  { const m = lang() === 'es' && W.BEGINS.test(fold(s)) ? null : new RegExp(W.TRAILING).exec(fold(s)); if (m && fold(s).slice(0, m.index).includes(' ')) s = s.slice(0, m.index); else if (m && !/ e$/.test(fold(s))) s = s.slice(0, m.index); }
+  { const m = lang() === 'es' && W.BEGINS.test(fold(s)) ? null : new RegExp(L.trailing || W.TRAILING).exec(fold(s)); if (m && fold(s).slice(0, m.index).includes(' ')) s = s.slice(0, m.index); else if (m && !/ e$/.test(fold(s))) s = s.slice(0, m.index); }
   if (shopping && s && !fold(s).includes(fold(L.buy.replace('{}', '').trim()))) s = L.buy.replace('{}', lang() === 'de' ? s : s.charAt(0).toLowerCase() + s.slice(1));
   return { s, asked, nudge };
 }
 
 const ROOM = 52; // letras que caben bien en un título (dos líneas en el móvil); lo demás, a la nota
-const LOOSE = new Set('a al de del y e o u en con para por que el la los las un una unos unas mis tus sus sobre hacia desde the a an of for with and to at in on le les du des et avec pour os as um uma do da com il lo gli i di per der die das und mit fur zu'.split(' '));
-const PREPS = ['a', 'al', 'en', 'con', 'para', 'por', 'desde', 'hasta', 'sobre', 'que', 'antes', 'despues', 'cuando', 'donde', 'for', 'with', 'at', 'in', 'avec', 'pour', 'com', 'mit', 'fur', 'per'];
+const LOOSE = new Set('a al de del y e o u en con para por que el la los las un una unos unas mis tus sus sobre hacia desde els amb dels als pel pels uns unes the a an of for with and to at in on le les du des et avec pour os as um uma do da com il lo gli i di per der die das und mit fur zu'.split(' '));
+const PREPS = ['a', 'al', 'en', 'con', 'para', 'por', 'desde', 'hasta', 'sobre', 'que', 'antes', 'despues', 'cuando', 'donde', 'for', 'with', 'at', 'in', 'avec', 'pour', 'com', 'mit', 'fur', 'per', 'amb', 'des', 'fins'];
 
 /** ¿Es algo que se hace («comprar pan») y no una cita («dentista»)? */
 function isAction(s, id) {
@@ -344,7 +344,7 @@ const NAMES = /^(?:javier|xavier|pilar|oscar|cesar|edgar|omar|ander|esther|ester
  */
 function aside(s, id) {
   const and = `(?:y|${(W.LANG[id] || W.LANG.es).and})`;
-  for (const m of fold(s).matchAll(new RegExp(`(?:,(?: ${and})?| ${and}) (?:(?:(?:tengo|tenemos|hay|habra) )?que )?(?=([a-zñ\\d]+)(?: ([a-zñ\\d]+))?)`, 'g'))) {
+  for (const m of fold(s).matchAll(new RegExp(`(?:,(?: ${and})?| ${and}) (?:(?:(?:tengo|tenemos|hay|habra) )?que )?(?=([a-zñ\\d]+)(?:-[a-z]+)?(?: ([a-zñ\\d]+))?)`, 'g'))) {
     const left = s.slice(0, m.index), rest = s.slice(m.index + m[0].length), last = fold(left).split(' ').pop();
     if (isAction(left, id) || W.LANG.es.inf.test(last) || left.split(' ').every((w) => LOOSE.has(fold(w)))) continue;
     const does = id === 'de' ? isAction(rest, id) && [W.VISIT, W.DAY_EVENT, W.CLASS_EVENT].some((l) => word(l, fold(left))) : m[2] && isAction(m[1], id) && !NAMES.test(m[1]) && !/^\p{Lu}/u.test(rest) && (id !== 'en' || /^(?:the|a|an|my|some|his|her|our|it|them|him|me|to|for|up|out|with|all|more|there|at|early|\d+)$/.test(m[2]));
@@ -374,7 +374,7 @@ function toTitle(text, id, event) {
   // «ir a comprar» → «comprar» (pero «ir al médico» se queda)
   { const m = /^(?:ir|irme|pasar|pasarme) (?:a|por) (?=([a-zñ]+))/.exec(fold(s)); if (m && W.LANG.es.inf.test(m[1])) s = s.slice(m[0].length); }
   // «con la Nerea» → «con Nerea», «llamar al Marc» → «llamar a Marc»
-  s = s.replace(/(?<=^|\s)([Cc]on|para) (?:el|la) (?=\p{Lu}\p{Ll})/gu, '$1 ')
+  if (id !== 'ca') s = s.replace(/(?<=^|\s)([Cc]on|para) (?:el|la) (?=\p{Lu}\p{Ll})/gu, '$1 ')
     .replace(/(?<=^|\s)([Cc]umple(?:años)?|[Cc]asa|[Mm]adre|[Pp]adre|[Hh]erman[oa]|[Nn]ovi[oa]|[Rr]egalo) (?:de la|del) (?=\p{Lu}\p{Ll})/gu, '$1 de ')
     .replace(/^((?:[Ll]lamar|[Ee]scribir|[Aa]visar|[Pp]reguntar|[Ff]elicitar|[Aa]yudar|[Vv]er|[Vv]isitar|[Ii]nvitar|[Ee]sperar|[Rr]ecoger|[Aa]compañar|\p{L}+(?:ar|er|ir)le)(?= )[^,]*?) (?:al|a la) (?=\p{Lu}\p{Ll})/u, '$1 a ');
   // «Mañana a las 5 con Nerea» → «Quedar con Nerea»
@@ -403,11 +403,11 @@ function toTitle(text, id, event) {
   if (event && event !== 'day') {
     const m = new RegExp(`^(.+?) (${L.at}) (?:(?:${L.atArt}) )?(.+)$`, 'iu').exec(s);
     if (m) {
-      const f = fold(m[3]), stop = f.search(/ (?:con|para|y|a|with|avec|com|mit) /);
+      const f = fold(m[3]), stop = f.search(/ (?:con|para|y|a|with|avec|com|mit|amb|per a) /);
       const place = stop > 0 ? m[3].slice(0, stop) : m[3], after = stop > 0 ? m[3].slice(stop) : '';
       const head = fold(m[1]);
-      if (!W.NOT_PLACE.test(f) && place.split(' ').length <= 6 && !/^(?:cita|estar|pensar|ir|entrar|participar|hora|appointment|termin|rendez-vous|consulta|appuntamento)$/.test(head) && (!isAction(m[1], id) || word(W.MEET, head))) {
-        location = cap(id === 'fr' && fold(m[2]) === 'chez' ? `chez ${place}` : id === 'de' && fold(m[2]) === 'bei' ? `bei ${place}` : place);
+      if (!W.NOT_PLACE.test(f) && place.split(' ').length <= 6 && !/^(?:cita|estar|pensar|ir|entrar|participar|hora|appointment|termin|rendez-vous|consulta|appuntamento|ser)$/.test(head) && (!isAction(m[1], id) || word(W.MEET, head))) {
+        location = cap(id === 'fr' && fold(m[2]) === 'chez' ? `chez ${place}` : id === 'de' && fold(m[2]) === 'bei' ? `bei ${place}` : id === 'ca' ? place.replace(/^l'/i, '') : place);
         if (!W.NEEDS_PLACE.test(head)) s = m[1] + after; // «Reserva» a secas no dice nada: «Reserva en el Goiko»
       }
     }
@@ -426,7 +426,7 @@ function toTitle(text, id, event) {
     words = words.slice(0, cut);
   }
   while (words.length > 1 && LOOSE.has(fold(words[words.length - 1]).replace(/[,.;:]/g, ''))) words.pop();
-  while (words.length > 1 && ['de', 'del', 'para', 'que', 'y', 'con', 'en', 'al', 'a', 'por', 'to', 'for', 'and', 'on', 'at', 'di', 'pour', 'et', 'zu', 'und'].includes(fold(words[0]))) words.shift();
+  while (words.length > 1 && ['de', 'del', 'para', 'que', 'y', 'con', 'en', 'al', 'a', 'por', 'to', 'for', 'and', 'on', 'at', 'di', 'pour', 'et', 'zu', 'und', 'per', 'amb', 'i'].includes(fold(words[0]))) words.shift();
   const title = cap(words.map((w) => (W.BRANDS.includes(fold(w).replace(/[,.;:]/g, '')) ? cap(w) : w)).join(' ').replace(/[,.;:]+$/, '').trim()) || cap(full);
   if (LOOSE.has(fold(title))) return { title: '', detail: '', location, duty, said };
 

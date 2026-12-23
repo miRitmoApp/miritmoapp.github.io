@@ -49,7 +49,7 @@ export function ritCard() {
 const ASKS = { what: 'Vale, ¿y qué es?', hour: '¿A qué hora es?', day: '¿Qué día es?', alarm: '¿A qué hora te aviso?' };
 const CHAT = { hello: '¡Hola! ¿Qué te apunto?', thanks: '¡De nada! Aquí me tienes', cancel: 'Vale, no apunto nada', help: 'Apunto citas, tareas y gastos, y te digo qué tienes o cómo vas' };
 /** A «¿a qué hora es?» se puede contestar solo «5 y media»: así se dice entero en cada idioma. */
-const AT = { es: ['a las {}', 'las|la'], en: ['at {}', 'at'], fr: ['à {}h', 'a|les'], pt: ['às {}h', 'as'], it: ['alle {}', 'le|ore|le ore'], de: ['um {} Uhr', 'um'] };
+const AT = { es: ['a las {}', 'las|la'], ca: ['a les {}', 'les|la'], en: ['at {}', 'at'], fr: ['à {}h', 'a|les'], pt: ['às {}h', 'as'], it: ['alle {}', 'le|ore|le ore'], de: ['um {} Uhr', 'um'] };
 
 /** La conversación con Rit. prefer: 'event' cuando se abre desde el calendario (lo que digas va ahí si no pides otra cosa). */
 export function openRit({ prefer = null } = {}) {

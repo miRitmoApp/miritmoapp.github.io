@@ -1,4 +1,4 @@
-// La web en 6 idiomas: la presentación, la privacidad y los términos. El español está escrito en cada página; los demás son
+// La web en 7 idiomas: la presentación, la privacidad y los términos. El español está escrito en cada página; los demás son
 // diccionarios con la misma idea que los de la app (la clave es el texto en español, trozo a trozo) y su carpeta la dice cada
 // página en <html data-textos>. Qué idioma toca se decide al principio de la página, antes de pintarla: el que se elija abajo
 // del todo, el de la app si ya se usa o el del teléfono.
@@ -6,7 +6,7 @@
 // Al cambiar un texto, cambia también su clave en cada diccionario (node tests/run.mjs avisa si falta alguna).
 
 const raiz = document.documentElement;
-export const IDIOMAS = { es: 'Español', en: 'English', fr: 'Français', pt: 'Português', it: 'Italiano', de: 'Deutsch' };
+export const IDIOMAS = { es: 'Español', ca: 'Català', en: 'English', fr: 'Français', pt: 'Português', it: 'Italiano', de: 'Deutsch' };
 export const idioma = raiz.lang in IDIOMAS ? raiz.lang : 'es';
 const lee = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 

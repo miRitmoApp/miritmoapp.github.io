@@ -1,5 +1,5 @@
 // Pruebas automáticas de Ritmo (sin instalar nada): `node tests/run.mjs`
-// Comprueban lo que no se ve a simple vista: que Rit entiende las frases en los 6 idiomas, que los pagos de
+// Comprueban lo que no se ve a simple vista: que Rit entiende las frases en los 7 idiomas, que los pagos de
 // Apple Pay caen en su categoría, que el dictado lee bien fechas y horas, y que los 5 diccionarios de idiomas
 // están completos (la regla de Ritmo: todo lo nuevo, traducido a todos los idiomas).
 import { spawnSync } from 'node:child_process';
@@ -57,6 +57,9 @@ if (!PART) {
   exp('fr', "j'ai dépensé 12 euros au restaurant", 12, 'comida', 'Restaurant');
   exp('pt', 'gastei 12 euros no jantar', 12, 'comida', 'Jantar');
   exp('pt', '15 € em transporte', 15, 'transporte', '');
+  exp('ca', 'he gastat 12 euros en el sopar amb la Laura', 12, 'comida', 'Sopar amb la Laura');
+  exp('ca', '15 € en transport', 15, 'transporte', '');
+  exp('ca', "vaig pagar 6 euros per l'esmorzar", 6, 'comida', 'Esmorzar');
   exp('it', 'ho speso 12 euro al ristorante', 12, 'comida', 'Ristorante');
   exp('de', 'ich habe 12 Euro für Abendessen ausgegeben', 12, 'comida', 'Abendessen');
   exp('de', '15 € für Benzin', 15, 'transporte', 'Benzin');
@@ -78,6 +81,12 @@ if (!PART) {
   kind('fr', 'combien j’ai dépensé ce mois', 'spent', { period: 'month' });
   kind('pt', 'o que tenho amanhã', 'agenda', { label: 'tomorrow' });
   kind('pt', 'quanto gastei este mês', 'spent');
+  kind('ca', 'què tinc demà?', 'agenda', { label: 'tomorrow' });
+  kind('ca', 'què he de fer divendres?', 'agenda', { days: 1, from: 25 });
+  kind('ca', 'quines coses em queden aquesta setmana', 'agenda', { label: 'week' });
+  kind('ca', 'quant he gastat en menjar aquest mes', 'spent', { period: 'month', categoryId: 'comida' });
+  kind('ca', 'com vaig aquesta setmana', 'how', { period: 'week' });
+  kind('ca', "com m'ha anat la setmana passada", 'how', { last: true });
   kind('it', 'cosa ho domani', 'agenda', { label: 'tomorrow' });
   kind('it', 'quanto ho speso questo mese', 'spent');
   kind('de', 'was habe ich morgen', 'agenda', { label: 'tomorrow' });
@@ -93,12 +102,14 @@ if (!PART) {
   kind('en', "when's my dentist appointment", 'when', { words: ['dentist'] });
   kind('fr', "quand est-ce que j'ai dentiste", 'when', { words: ['dentiste'] });
   kind('pt', 'a que horas tenho dentista', 'when', { words: ['dentista'] });
+  kind('ca', 'quan és la perruqueria?', 'when', { words: ['perruqueria'] });
+  kind('ca', "a quina hora tinc l'entrenament", 'when', { words: ['entrenament'] });
   kind('it', 'quando è il parrucchiere?', 'when', { words: ['parrucchiere'] });
   kind('de', 'wann habe ich Zahnarzt', 'when', { words: ['zahnarzt'] });
-  for (const [lang, hello, thanks, cancel] of [['es', 'Hola, Rit', 'muchas gracias', 'nada, déjalo'], ['en', 'hi', 'thanks a lot', 'never mind'], ['fr', 'salut', 'merci beaucoup', 'laisse tomber'], ['pt', 'olá', 'obrigado', 'esquece'], ['it', 'ciao', 'grazie mille', 'lascia stare'], ['de', 'hallo', 'danke schön', 'vergiss es']]) {
+  for (const [lang, hello, thanks, cancel] of [['es', 'Hola, Rit', 'muchas gracias', 'nada, déjalo'], ['en', 'hi', 'thanks a lot', 'never mind'], ['fr', 'salut', 'merci beaucoup', 'laisse tomber'], ['pt', 'olá', 'obrigado', 'esquece'], ['it', 'ciao', 'grazie mille', 'lascia stare'], ['ca', 'bon dia, Rit', 'moltes gràcies', 'res, deixa-ho'], ['de', 'hallo', 'danke schön', 'vergiss es']]) {
     kind(lang, hello, 'chat', { what: 'hello' }); kind(lang, thanks, 'chat', { what: 'thanks' }); kind(lang, cancel, 'chat', { what: 'cancel' });
   }
-  for (const [lang, q] of [['es', '¿Quién ganó el mundial?'], ['es', '¿Cómo fue el examen?'], ['en', 'who won the world cup'], ['fr', 'où est la gare'], ['pt', 'quem ganhou'], ['it', 'chi ha vinto'], ['de', 'wer hat gewonnen']]) kind(lang, q, 'unknown');
+  for (const [lang, q] of [['es', '¿Quién ganó el mundial?'], ['es', '¿Cómo fue el examen?'], ['en', 'who won the world cup'], ['fr', 'où est la gare'], ['pt', 'quem ganhou'], ['it', 'chi ha vinto'], ['ca', 'qui ha guanyat el partit'], ['ca', "com va ser l'examen?"], ['de', 'wer hat gewonnen']]) kind(lang, q, 'unknown');
 
   none('es', 'cuando llegue a casa llamar a mamá');
   none('es', '¿Puedes apuntarme dentista mañana a las 5?');
@@ -182,7 +193,8 @@ if (!PART) {
   const dicts = {};
   for (const f of readdirSync(dir)) dicts[f.replace('.js', '')] = (await imp(`js/i18n/${f}`)).default;
   const langs = Object.keys(dicts);
-  check('hay 5 idiomas además del español', langs.sort(), ['de', 'en', 'fr', 'it', 'pt']);
+  check('el tutorial no busca nada por su texto, que cambia con el idioma', /aria-label|title=|placeholder/.test(readFileSync(new URL('js/ui/tours.js', ROOT), 'utf8')), false);
+  check('hay 6 idiomas además del español', langs.sort(), ['ca', 'de', 'en', 'fr', 'it', 'pt']);
   const all = new Set(langs.flatMap((l) => Object.keys(dicts[l])));
   for (const l of langs) {
     const missing = [...all].filter((k) => !(k in dicts[l]));
@@ -241,12 +253,12 @@ if (!PART) {
   check('presentación: sigue diciendo lo que revisa Google', ['href="../privacy.html"', 'href="../terminos.html"', 'ver y crear eventos en tu Google Calendar', 'guardar una copia de seguridad en un espacio privado de tu Google Drive'].filter((t) => !web.includes(t)), []);
   check('presentación: la lista de espera llega a su formulario', [/action: 'https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse'/.test(webJs), (webJs.match(/'entry\.\d+'/g) || []).length], [true, 3]);
 
-  /* ---------- La web en 6 idiomas (conoce/idiomas.js): presentación, privacidad y términos ---------- */
+  /* ---------- La web en 7 idiomas (conoce/idiomas.js): presentación, privacidad y términos ---------- */
   const lee = (f) => readFileSync(new URL(f, ROOT), 'utf8'), [priv, term] = ['privacy.html', 'terminos.html'].map(lee);
   check('web: las tres páginas eligen el idioma igual', new Set([web, priv, term].map((h) => h.match(/\/\/ El idioma:[\s\S]*?<\/script>/)[0].replace(/\s+/g, ' '))).size, 1);
   check('web: está en los mismos idiomas que la app, y los buscadores lo saben', [lee('conoce/idiomas.js').match(/IDIOMAS = \{(.*?)\}/)[1].match(/\w+(?=:)/g).join(), [...web.matchAll(/hreflang="(\w\w)" href="[^"]+\?lang=\1"/g)].map((m) => m[1]).join()].map((x) => x.split(',').sort().join()), Array(2).fill(['es', ...langs].sort().join()));
   const junta = (x) => x.replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-  // Lo que no se traduce: números y signos, nombres, direcciones y el saludo de «En 6 idiomas»
+  // Lo que no se traduce: números y signos, nombres, direcciones y el saludo de «En 7 idiomas»
   const igual = (x) => !/\p{L}/u.test(x) || /^\S+\.\S+$/.test(x) || /^(?:[←·©\d ]*Ritmo(?: Pro\.)?|Netflix|iPhone \(Safari\)|Android \(Chrome\)|Hola|Hello|Salut|Olá|Ciao|Hallo)$/.test(x);
   const textos = (h) => {
     const x = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|svg)\b[\s\S]*?<\/\1>/g, '<>').replace(/<section class="en"[\s\S]*?<\/section>/, '');
@@ -260,7 +272,7 @@ if (!PART) {
     check(`[${l}] ${que}: ni un texto sin traducir, ni uno de sobra`, [hacen.filter((x) => !d[x] && !igual(x)), claves.filter((x) => !hacen.includes(x))], [[], []]);
     check(`[${l}] ${que}: nada en español ni huecos perdidos`, claves.filter((x) => /[¿¡ñ]/.test(d[x]) || (d[x].match(/\{\}/g) || []).length !== (x.match(/\{\}/g) || []).length), []);
   }
-  check('web: cada foto de la app está en los 6 idiomas', langs.flatMap((l) => fotos.map((f) => `conoce/${f.replace('/', `/${l}/`)}`)).filter((f) => !existsSync(new URL(f, ROOT))), []);
+  check('web: cada foto de la app está en los 7 idiomas', langs.flatMap((l) => fotos.map((f) => `conoce/${f.replace('/', `/${l}/`)}`)).filter((f) => !existsSync(new URL(f, ROOT))), []);
 
   /* ---------- Correos ya escritos: en Gmail y en la app que haya ---------- */
   const { mailLinks } = await imp('js/ui/mail.js');
@@ -406,7 +418,7 @@ if (!PART) {
     for (const [f, want] of blocks) check(`[${lang}] «${f}»`, understandAll(f, now).map(show), want);
     const { onDays } = await imp('js/core/dates.js');
     check(`[${lang}] los días que se repite`, [onDays([1, 4]), onDays([6])], { es: ['Los lunes y jueves', 'Los sábados'], en: ['Every Monday and Thursday', 'Every Saturday'], fr: ['Tous les lundis et jeudis', 'Tous les samedis'],
-      pt: ['Todas as segundas e quintas', 'Todos os sábados'], it: ['Ogni lunedì e giovedì', 'Ogni sabato'], de: ['Jeden Montag und Donnerstag', 'Jeden Samstag'] }[lang]);
+      pt: ['Todas as segundas e quintas', 'Todos os sábados'], it: ['Ogni lunedì e giovedì', 'Ogni sabato'], ca: ['Els dilluns i dijous', 'Els dissabtes'], de: ['Jeden Montag und Donnerstag', 'Jeden Samstag'] }[lang]);
     check(`[${lang}] ninguna se toma por una pregunta o un gasto`, blocks.map(([f]) => f).filter((f) => readIntent(f, { lang, now })), []);
   }
   console.log(`fin:${passes}:${fails}`);
