@@ -1,0 +1,443 @@
+Avui a les 10 del matí he quedat amb la Nerea
+  EVENTO «Quedar amb la Nerea» mar 22/12 10:00–11:00
+demà he d'anar a la perruqueria a les 11
+  EVENTO «Perruqueria» mié 23/12 11:00–12:00
+perruqueria el 23 a les 11
+  EVENTO «Perruqueria» mié 23/12 11:00–12:00
+tinc dentista dijous a les 17:30
+  EVENTO «Dentista» jue 24/12 17:30–18:30
+sopar amb la Laura dissabte a les 9
+  EVENTO «Sopar amb la Laura» sáb 26/12 21:00–22:00
+recorda'm comprar pa
+  TAREA «Comprar pa» sin día
+recorda'm que he de comprar pa demà
+  TAREA «Comprar pa» mié 23/12
+recorda'm demà a les 5 de la tarda trucar a la mare
+  EVENTO «Trucar a la mare» mié 23/12 17:00–17:30 avisos [0]
+d'aquí a una hora treure la pizza del forn
+  EVENTO «Treure la pizza del forn» mar 22/12 01:40–02:40 avisos [0]
+d'aquí a 20 minuts trucar al Marc
+  EVENTO «Trucar al Marc» mar 22/12 01:00–02:00 avisos [0]
+he de fer els deures de mates per dijous
+  TAREA «Fer els deures de mates» jue 24/12
+examen d'història divendres
+  EVENTO «Examen d'història» vie 25/12 todo el día
+treure les escombraries cada dilluns i dijous
+  TAREA «Treure les escombraries» custom [1,4]
+beure aigua cada dia
+  TAREA «Beure aigua» daily []
+cada nit preparar la motxilla
+  TAREA «Preparar la motxilla» daily [] (Por la noche)
+demà a la tarda estudiar biologia
+  TAREA «Estudiar biologia» mié 23/12 (Por la tarde)
+afegeix llet a la llista de la compra
+  TAREA «Comprar llet» sin día
+apunta al calendari sopar amb els meus pares divendres a les 21
+  EVENTO «Sopar amb els meus pares» vie 25/12 21:00–22:00
+crea una tasca per netejar l'habitació
+  TAREA «Netejar l'habitació» sin día
+l'aniversari de l'Ana és el 14 de febrer
+  EVENTO «Aniversari de l'Ana» dom 14/2 todo el día YEARLY
+viatge a Londres del 26 al 30 de desembre
+  EVENTO «Viatge a Londres» sáb 26/12 todo el día hasta jue 31/12
+entrenament demà de 5 a 7
+  EVENTO «Entrenament» mié 23/12 17:00–19:00
+gimnàs els dimarts i dijous a les 18
+  TAREA «Gimnàs» custom [2,4] 18:00
+demà al migdia dinar amb el pare
+  EVENTO «Dinar amb el pare» mié 23/12 14:00–15:00
+dentista demà a les 11, avisa'm un dia abans i una hora abans
+  EVENTO «Dentista» mié 23/12 11:00–12:00 avisos [1440,60]
+dijous a les 5, no, a les 6 dentista
+  EVENTO «Dentista» jue 24/12 18:00–19:00
+festa a casa del Pau dissabte a les 20
+  EVENTO «Festa» en Casa del Pau sáb 26/12 20:00–21:00
+desperta'm demà a les 7
+  EVENTO «Despertar-me» mié 23/12 07:00–08:00 avisos [0]
+comprar llet, ous i pa
+  TAREA «Comprar llet, ous i pa» sin día
+demà he de comprar pa i trucar a l'àvia
+  TAREA «Comprar pa» mié 23/12
+  TAREA «Trucar a l'àvia» mié 23/12
+enviar el paquet demà abans de les 14
+  TAREA «Enviar el paquet» mié 23/12 (Antes de las 14:00)
+no t'oblidis de regar les plantes demà al matí
+  EVENTO «Regar les plantes» mié 23/12 09:00–09:30 (manana) avisos [0]
+vol dissabte a les 6:45
+  EVENTO «Vol» sáb 26/12 06:45–07:45
+reunió dilluns a les 9
+  EVENTO «Reunió» lun 28/12 09:00–10:00
+perruqueria demà a les 11, avisa'm un dia abans i una hora abans
+  EVENTO «Perruqueria» mié 23/12 11:00–12:00 avisos [1440,60]
+dentista dijous a les 17, recorda-m'ho la nit abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1200]
+dentista dijous a les 17, avisa'm el dia abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
+dentista dijous a les 17, avisa'm el dia abans a les 20
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1260]
+dentista dijous a les 17, avisa'm la vigília
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
+dentista dijous a les 17, avisa'm una hora abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [60]
+dentista dijous a les 17 i avisa'm mitja hora abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [30]
+dentista dijous a les 17, avisa'm un quart d'hora abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [15]
+dentista dijous a les 17 amb dos avisos, un el dia abans i un altre una hora abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440,60]
+dentista dijous a les 17 amb 2 recordatoris, el primer un dia abans i el segon 2 hores abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440,120]
+dentista dijous a les 17 sense avisos
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos []
+dentista dijous a les 17, no m'avisis
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos []
+dentista dijous a les 17, avisa'm a les 16
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [60]
+dentista dijous a les 17, avisa'm quan comenci
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [0]
+dentista dijous a les 17, avisa'm a l'hora exacta
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [0]
+dentista dijous a les 17, avisa'm aquell matí
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [480]
+dentista dijous a les 17, avisa'm el mateix dia a les 9
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [480]
+dentista dijous a les 17, avisa'm dimecres al vespre
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1200]
+dentista dijous a les 17, avisa'm
+  EVENTO «Dentista» jue 24/12 17:00–18:00
+dentista dijous a les 17, avisa'm amb dues hores d'antelació
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [120]
+dentista dijous a les 17, posa un avís una hora abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [60]
+dentista dijous a les 17, vull que m'avisis un dia abans
+  EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
+avisa'm una hora abans del dentista de demà a les 17
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [60]
+recorda'm a les 16 que tinc dentista a les 17
+  EVENTO «Dentista» mar 22/12 17:00–18:00 avisos [60]
+recorda'm aquesta nit que demà tinc dentista a les 9
+  EVENTO «Dentista» mié 23/12 09:00–10:00 avisos [720]
+recorda'm demà a les 10 que tinc perruqueria a les 11
+  EVENTO «Perruqueria» mié 23/12 11:00–12:00 avisos [60]
+recorda'm dijous que divendres tinc un examen
+  EVENTO «Examen» vie 25/12 todo el día avisos [900]
+recorda'm aquesta nit treure les escombraries
+  EVENTO «Treure les escombraries» mar 22/12 21:00–21:30 (noche) avisos [0]
+recorda'm trucar a la mare a les 17
+  EVENTO «Trucar a la mare» mar 22/12 17:00–17:30 avisos [0]
+crea un recordatori per trucar a la mare demà a les 10
+  EVENTO «Trucar a la mare» mié 23/12 10:00–10:30 ¿o 22:00? avisos [0]
+posa un recordatori per al dentista dijous a les 17
+  EVENTO «Dentista» jue 24/12 17:00–18:00
+examen d'història dilluns, avisa'm el dia abans
+  EVENTO «Examen d'història» lun 28/12 todo el día avisos [900]
+entregar el treball dilluns, avisa'm el dia abans
+  EVENTO «Entregar el treball» lun 28/12 todo el día avisos [900]
+aniversari de l'Anna dilluns, avisa'm aquell dia a les 9
+  EVENTO «Aniversari de l'Anna» lun 28/12 todo el día YEARLY avisos [-540]
+reunió cada dilluns a les 17, avisa'm deu minuts abans
+  EVENTO «Reunió» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
+comprar la llet i recorda'm trucar a la mare
+  TAREA «Comprar la llet» sin día
+  TAREA «Trucar a la mare» sin día
+perruqueria demà a les 11, un dia abans i una hora abans
+  EVENTO «Perruqueria» mié 23/12 11:00–12:00 avisos [1440,60]
+perruqueria demà a les 11, avisa'm una hora i mitja abans
+  EVENTO «Perruqueria» mié 23/12 11:00–12:00 avisos [90]
+perruqueria demà a les 11, avisa'm dues hores abans de la cita
+  EVENTO «Perruqueria» mié 23/12 11:00–12:00 avisos [120]
+Avui a les 10:00 del matí tinc cita amb la Nerea
+  EVENTO «Cita amb la Nerea» mar 22/12 10:00–11:00
+estudiar una hora abans de sopar
+  TAREA «Estudiar una hora» sin día (Antes de cenar)
+preparar la motxilla la nit abans
+  TAREA «Preparar la motxilla la nit abans» sin día
+recorda'm el dia abans de l'examen de divendres
+  EVENTO «Examen» vie 25/12 todo el día avisos [900]
+avisa'm 20 minuts abans de la classe de mates de dilluns a les 9
+  EVENTO «Classe de mates» lun 28/12 09:00–10:00 avisos [20]
+posa una alarma demà a les 7
+  EVENTO «Alarma» mié 23/12 07:00–08:00 avisos [0]
+tinc dentista demà a les 17, pots avisar-me una hora abans si us plau
+  EVENTO «Dentista» mié 23/12 17:00–18:00 avisos [60]
+demà estudiar dues hores
+  TAREA «Estudiar dues hores» mié 23/12
+demà a les dues dentista
+  EVENTO «Dentista» mié 23/12 14:00–15:00
+demà dentista a les 17 h
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+reunió de 10 a 12 demà
+  EVENTO «Reunió» mié 23/12 10:00–12:00
+demà dentista a les 17 i comprar pa
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+  TAREA «Comprar pa» mié 23/12
+divendres sopar amb la Laura a les 20 i comprar pa
+  EVENTO «Sopar amb la Laura» vie 25/12 20:00–21:00
+  TAREA «Comprar pa» vie 25/12
+demà metge a les 17 i portar els papers
+  EVENTO «Metge» mié 23/12 17:00–18:00 nota: Portar els papers.
+demà metge a les 17 i he de portar els papers
+  EVENTO «Metge» mié 23/12 17:00–18:00 nota: Portar els papers.
+entrenament demà a les 18 i arribar 10 minuts abans
+  EVENTO «Entrenament» mié 23/12 18:00–19:00 nota: Arribar 10 minuts abans.
+demà a les 10 em veig amb la Marta, avisa'm una hora abans
+  EVENTO «Quedar amb la Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]
+viatge a Roma dilluns, avisa'm el mateix dia a les 10
+  EVENTO «Viatge a Roma» lun 28/12 todo el día avisos [-600]
+dentista demà a dos quarts de sis
+  EVENTO «Dentista» mié 23/12 17:30–18:30
+demà a un quart de cinc de la tarda classe d'anglès
+  EVENTO «Classe d'anglès» mié 23/12 16:15–17:15
+dijous a tres quarts de nou del matí metge
+  EVENTO «Metge» jue 24/12 08:45–09:45
+reunió divendres a 2/4 de 10
+  EVENTO «Reunió» vie 25/12 09:30–10:30
+dinar amb l'avi diumenge a dos quarts de tres
+  EVENTO «Dinar amb l'avi» dom 27/12 14:30–15:30
+demà a dos quarts i cinc de sis dentista
+  EVENTO «Dentista» mié 23/12 17:35–18:35
+demà cap a quarts de deu sopar amb els cosins
+  EVENTO «Sopar amb els cosins» mié 23/12 21:30–22:30
+entrenament dimecres de dos quarts de sis a set
+  EVENTO «Entrenament» mié 23/12 17:30–19:00
+entrenament dimecres de dos quarts de sis a les set
+  EVENTO «Entrenament» mié 23/12 17:30–19:00
+futbol dissabte a les cinc i mitja
+  EVENTO «Futbol» sáb 26/12 17:30–18:30
+demà a les sis menys quart dentista
+  EVENTO «Dentista» mié 23/12 17:45–18:45
+demà a les vuit i quart del vespre sopar a casa la Marta
+  EVENTO «Sopar» en Casa la Marta mié 23/12 20:15–21:15
+demà a la una dinar amb la Júlia
+  EVENTO «Dinar amb la Júlia» mié 23/12 13:00–14:00
+excursió de l'1 al 5 d'agost
+  EVENTO «Excursió» dom 1/8 todo el día hasta vie 6/8
+vacances de l'11 al 20 d'abril
+  EVENTO «Vacances» dom 11/4 todo el día hasta mié 21/4
+colònies del 28 de juny al 5 de juliol
+  EVENTO «Colònies» lun 28/6 todo el día hasta mar 6/7
+l'aniversari del Pol és l'11 d'octubre
+  EVENTO «Aniversari del Pol» lun 11/10 todo el día YEARLY
+el primer de gener dinar a casa els avis
+  EVENTO «Dinar a casa els avis» vie 1/1 todo el día
+sopar de Nadal el 20 de desembre a les 9 del vespre
+  EVENTO «Sopar de Nadal» lun 20/12 21:00–22:00
+dilluns que ve reunió amb la tutora a les 4
+  EVENTO «Reunió amb la tutora» lun 28/12 16:00–17:00
+el proper dimecres revisió de l'ortodòncia a les 6
+  EVENTO «Revisió de l'ortodòncia» mié 23/12 18:00–19:00
+la setmana que ve entregar el projecte
+  TAREA «Entregar el projecte» lun 28/12
+aquest cap de setmana endreçar l'armari
+  TAREA «Endreçar l'armari» sáb 26/12
+els caps de setmana passejar el gos
+  TAREA «Passejar el gos» custom [6,7]
+cada diumenge trucar als avis
+  TAREA «Trucar als avis» custom [7]
+tots els dies fer el llit
+  TAREA «Fer el llit» daily []
+cada dilluns i dimecres a les 6 classe de guitarra
+  EVENTO «Classe de guitarra» mié 23/12 18:00–19:00 WEEKLY;BYDAY=MO,WE
+entre setmana despertar-me a les 7
+  TAREA «Despertar-me» weekdays [] 07:00
+cada 3 dies regar les plantes
+  EVENTO «Regar les plantes» mar 22/12 todo el día DAILY;INTERVAL=3
+el dia 5 de cada mes pagar el gimnàs
+  EVENTO «Pagar el gimnàs» mar 5/1 todo el día MONTHLY
+demà passat examen de català
+  EVENTO «Examen de català» jue 24/12 todo el día
+demà passat a les 9 anàlisi de sang
+  EVENTO «Anàlisi de sang» jue 24/12 09:00–10:00
+aquesta tarda comprar el regal de la Clara
+  TAREA «Comprar el regal de la Clara» mar 22/12 (Por la tarde)
+aquest vespre cinema amb el Jan a les 9
+  EVENTO «Cinema amb el Jan» mar 22/12 21:00–22:00
+avui a la nit sopar amb els companys de classe
+  EVENTO «Sopar amb els companys de classe» mar 22/12 21:00–22:00 (noche)
+després de l'escola anar a la biblioteca
+  TAREA «Anar a la biblioteca» sin día (Después de clase)
+demà després de dinar fer la bossa de l'esport
+  TAREA «Fer la bossa de l'esport» mié 23/12 (Después de comer)
+demà a primera hora trucar al banc
+  TAREA «Trucar al banc» mié 23/12 (A primera hora)
+hola Rit, apunta'm que demà tinc partit a les 11
+  EVENTO «Partit» mié 23/12 11:00–12:00
+escolta Rit, posa'm dentista demà a les 5
+  EVENTO «Dentista» mié 23/12 17:00–18:00
+Rit, afegeix una tasca que es digui revisar la bici
+  TAREA «Revisar la bici» sin día
+em pots apuntar una reunió dimarts a les 10
+  EVENTO «Reunió» mar 29/12 10:00–11:00
+em pots recordar que demà he d'entregar la llibreta
+  TAREA «Entregar la llibreta» mié 23/12
+vull que m'apuntis sopar amb la família dissabte a les 9
+  EVENTO «Sopar amb la família» sáb 26/12 21:00–22:00
+m'agradaria anar al cinema divendres a les 8
+  EVENTO «Cinema» vie 25/12 20:00–21:00
+cal comprar pinso per al gat
+  TAREA «Comprar pinso per al gat» sin día
+s'ha de rentar el cotxe dissabte
+  TAREA «Rentar el cotxe» sáb 26/12
+haig de tornar el llibre a la biblioteca divendres
+  TAREA «Tornar el llibre a la biblioteca» vie 25/12
+hauria de trucar a l'asseguradora demà
+  TAREA «Trucar a l'asseguradora» mié 23/12
+la mare diu que reculli l'habitació
+  TAREA «Recollir l'habitació» sin día
+el professor ha dit que divendres hi ha examen de física
+  EVENTO «Examen de física» vie 25/12 todo el día
+hi ha reunió de pares dijous a les 18
+  EVENTO «Reunió de pares» jue 24/12 18:00–19:00
+tenim entrenament demà a les 7 de la tarda
+  EVENTO «Entrenament» mié 23/12 19:00–20:00
+tinc hora al metge dimarts a les 9:20
+  EVENTO «Hora al metge» mar 29/12 09:20–10:20
+tinc l'examen de conduir el 15 de gener a les 10
+  EVENTO «Examen de conduir» vie 15/1 10:00–11:00
+hem quedat per sopar dissabte a les 9 a la pizzeria
+  EVENTO «Sopar» en Pizzeria sáb 26/12 21:00–22:00
+he quedat amb en Biel demà a les 6 a la plaça
+  EVENTO «Quedar amb en Biel» en Plaça mié 23/12 18:00–19:00
+quedem divendres a les 5 al parc amb la Queralt
+  EVENTO «Quedar amb la Queralt» en Parc vie 25/12 17:00–18:00
+ens veiem diumenge a les 12 al camp de futbol
+  EVENTO «Quedar» en Camp de futbol dom 27/12 12:00–13:00
+vaig al dentista dilluns a les 4
+  EVENTO «Dentista» lun 28/12 16:00–17:00
+vaig al gimnàs demà a les 7 de la tarda
+  EVENTO «Gimnàs» mié 23/12 19:00–20:00
+anem a la platja dissabte
+  TAREA «Anar a la platja» sáb 26/12
+dissabte vaig a casa els avis a dinar
+  TAREA «Anar a casa els avis a dinar» sáb 26/12
+truco a la Rosa demà a les 5
+  EVENTO «Trucar a la Rosa» mié 23/12 17:00–18:00
+juguem contra el Girona dissabte a les 11
+  EVENTO «Jugar contra el Girona» sáb 26/12 11:00–12:00
+porto el cotxe al taller dimarts a les 9
+  EVENTO «Portar el cotxe al taller» mar 29/12 09:00–10:00
+posar la rentadora
+  TAREA «Posar la rentadora» sin día
+posa la rentadora demà
+  TAREA «Posar la rentadora» mié 23/12
+treu les escombraries aquesta nit
+  TAREA «Treure les escombraries» mar 22/12 (Por la noche)
+neteja l'habitació dissabte
+  TAREA «Netejar l'habitació» sáb 26/12
+comprar la llet, els ous i el pa perquè no en queda
+  TAREA «Comprar la llet, els ous i el pa» sin día nota: Comprar la llet, els ous i el pa perquè no en queda.
+cancel·lar la subscripció de la revista demà
+  TAREA «Cancel·lar la subscripció de la revista» mié 23/12
+veure la pel·lícula nova divendres a les 22
+  EVENTO «Veure la pel·lícula nova» vie 25/12 22:00–23:00
+llençar el vidre i el cartró
+  TAREA «Llençar el vidre i el cartró» sin día
+portar-ho tot a la bugaderia demà
+  TAREA «Portar-ho tot a la bugaderia» mié 23/12
+estudiar socials 2 hores demà a la tarda
+  TAREA «Estudiar socials 2 hores» mié 23/12 (Por la tarde)
+llegir mitja hora
+  TAREA «Llegir mitja hora» sin día
+demà a les 16:30 classe de piano fins a les 17:30
+  EVENTO «Classe de piano» mié 23/12 16:30–17:30
+demà de les 9 a les 11 examen
+  EVENTO «Examen» mié 23/12 09:00–11:00
+reunió demà entre les 10 i les 11
+  EVENTO «Reunió» mié 23/12 10:00–11:00
+concert de la Coral divendres a les 20.30 a l'auditori
+  EVENTO «Concert de la Coral» en Auditori vie 25/12 20:30–21:30
+missa diumenge a les 12 a la catedral
+  EVENTO «Missa» en Catedral dom 27/12 12:00–13:00
+operació del genoll el 3 de març a l'hospital
+  EVENTO «Operació del genoll a l'hospital» mié 3/3 todo el día
+torneig de bàsquet el cap de setmana que ve
+  EVENTO «Torneig de bàsquet» sáb 26/12 todo el día hasta lun 28/12
+casament del Joan i la Marta el 12 de juny
+  EVENTO «Casament del Joan i la Marta» sáb 12/6 todo el día
+d'aquí a dues setmanes revisió del cotxe
+  EVENTO «Revisió del cotxe» mar 5/1 todo el día
+d'aquí a 3 dies tornar els patins
+  TAREA «Tornar els patins» vie 25/12
+demà a les vint-i-dues trucada amb els de Mèxic
+  EVENTO «Trucada amb els de Mèxic» mié 23/12 22:00–23:00
+avisa'm d'aquí a mitja hora per treure el pastís
+  EVENTO «Treure el pastís» mar 22/12 01:10–01:40 avisos [0]
+recorda'm d'aquí a quinze minuts apagar el foc
+  EVENTO «Apagar el foc» mar 22/12 00:55–01:25 avisos [0]
+dimarts dentista a les 5 i dijous fisio a les 6
+  EVENTO «Dentista» mar 29/12 17:00–18:00
+  EVENTO «Fisio» jue 24/12 18:00–19:00
+demà perruqueria a les 11 i sopar amb l'Aina a les 9
+  EVENTO «Perruqueria» mié 23/12 11:00–12:00
+  EVENTO «Sopar amb l'Aina» mié 23/12 21:00–22:00
+el dilluns i el dimecres entrenament a les 6
+  EVENTO «Entrenament» lun 28/12 18:00–19:00
+  EVENTO «Entrenament» mié 23/12 18:00–19:00
+comprar fil, agulles i botons, i trucar a la modista
+  TAREA «Comprar fil, agulles i botons» sin día
+  TAREA «Trucar a la modista» sin día
+no oblidar el carnet
+  TAREA «Carnet» sin día
+abans de dijous entregar el treball de tecnologia
+  TAREA «Entregar el treball de tecnologia» mié 23/12 (Antes del 24 des)
+Sant Jordi comprar una rosa
+  TAREA «Sant Jordi comprar una rosa» vie 23/4
+revetlla de Sant Joan a la platja
+  TAREA «Revetlla de Sant Joan a la platja» jue 24/6
+dentista demà a les 11 o a les 12
+  EVENTO «Dentista» mié 23/12 11:00–12:00
+comprar un regal per a la mare
+  TAREA «Comprar un regal per a la mare» sin día
+portar el regal a la Laia dissabte
+  TAREA «Portar el regal a la Laia» sáb 26/12
+dinar de Nadal a casa la tieta
+  EVENTO «Dinar de Nadal a casa la tieta» vie 25/12 todo el día
+tasca nova: revisar els apunts
+  TAREA «Revisar els apunts» sin día
+desperta’m demà a les 7
+  EVENTO «Despertar-me» mié 23/12 07:00–08:00 avisos [0]
+demà he d’anar a l’hospital a les 10
+  EVENTO «Hospital» mié 23/12 10:00–11:00
+demà examen a les 9 i ser-hi mitja hora abans
+  EVENTO «Examen» mié 23/12 09:00–10:00 nota: Ser-hi mitja hora abans.
+sopar de la nit de Nadal a casa dels avis a les 9
+  EVENTO «Sopar de la nit de Nadal» en Casa dels avis jue 24/12 21:00–22:00
+cap d'any a casa del Pol
+  EVENTO «Cap d'any a casa del Pol» jue 31/12 todo el día
+comprar regals per Nadal
+  TAREA «Comprar regals» vie 25/12
+a tres quarts i cinc d'una dentista demà
+  EVENTO «Dentista» mié 23/12 12:50–13:50
+divendres de 5 a dos quarts de set anglès
+  EVENTO «Anglès» vie 25/12 17:00–18:30
+a quarts de vuit trucar a l'avi
+  EVENTO «Trucar a l'avi» mar 22/12 19:30–20:30
+d'aquí un mes canviar el filtre
+  TAREA «Canviar el filtre» vie 22/1
+posar gasolina
+  TAREA «Posar gasolina» sin día
+a les 5 tinc piano i a les 7 bàsquet
+  EVENTO «Piano» mar 22/12 17:00–18:00
+  EVENTO «Bàsquet» mar 22/12 19:00–20:00
+el metge m'ha dit que he de beure més aigua
+  TAREA «Beure més aigua» sin día
+posa una reunió dimarts a les 10
+  EVENTO «Reunió» mar 29/12 10:00–11:00
+el 9 i el 10 de gener esquiada a la Molina
+  EVENTO «Esquiada a la Molina» sáb 9/1 todo el día hasta lun 11/1
+apunta metge dijous 14 de gener a les 12:40
+  EVENTO «Metge» jue 14/1 12:40–13:40
+dissabte nit karaoke
+  EVENTO «Karaoke» sáb 26/12 21:00–22:00 (noche)
+diumenge matí córrer
+  TAREA «Córrer» dom 27/12 (Por la mañana)
+recorda'm cada nit prendre'm la pastilla
+  EVENTO «Prendre'm la pastilla» mar 22/12 21:00–21:30 (noche) DAILY avisos [0]
+recorda'm el 5 de gener comprar els regals de Reis
+  TAREA «Comprar els regals de Reis» mar 5/1
+em fan la revisió de les dents dimecres a les 6
+  EVENTO «Em fan la revisió de les dents» mié 23/12 18:00–19:00
+arriba el paquet demà
+  TAREA «Arriba el paquet» mié 23/12
+no hi ha escola divendres
+  EVENTO «No hi ha escola» vie 25/12 todo el día

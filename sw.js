@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-2.10.0';
+const VERSION = 'ritmo-2.11.0';
 const PLACES = 'ritmo-lugares'; // la lista de comercios (1,7 MB): la guarda js/domain/places.js y sirve para varias versiones
 const SCENE = 'ritmo-paisaje-1'; // las fotos del paisaje de Inicio: las guarda js/scene/scene.js (si cambian, sube el número en los dos)
 const SHELL = [
@@ -35,7 +35,7 @@ const SHELL = [
   './js/ui/album.js', './js/ui/pin.js', './js/core/device.js', './js/ui/chispa.js', './js/ui/rit.js', './js/views/rit.js', './js/ui/tour.js', './js/ui/tours.js', './js/domain/streak.js', './js/views/streak.js', './js/domain/pay.js', './js/views/pay.js', './js/domain/sleep.js', './js/views/sleep.js', './js/views/night-card.js',
   './js/ui/icons.js',
   './js/services/intent.js', './js/domain/month.js', './js/views/month.js', './js/views/home-edit.js',
-  './js/boot.js', './js/core/i18n.js', './js/services/nlp-langs.js', './js/i18n/en.js', './js/i18n/fr.js', './js/i18n/pt.js', './js/i18n/it.js', './js/i18n/de.js',
+  './js/boot.js', './js/core/i18n.js', './js/services/nlp-langs.js', './js/i18n/ca.js', './js/i18n/en.js', './js/i18n/fr.js', './js/i18n/pt.js', './js/i18n/it.js', './js/i18n/de.js',
   './js/services/backup.js', './js/views/search.js', './js/views/week.js', './js/views/review.js', './js/views/news.js', './js/data/changelog.js', './js/domain/room.js',
   './js/ui/sheet.js',
   './js/ui/swipe.js',

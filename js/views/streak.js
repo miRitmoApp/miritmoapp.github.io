@@ -11,7 +11,7 @@ const días = (n) => `${n} ${n === 1 ? 'día' : 'días'}`;
 /** Pastilla «🔥 N» de la cabecera de Inicio. */
 export function streakPill() {
   const r = S.streakInfo();
-  const pill = h('button', { class: `streak-pill ${r.today ? 'is-on' : ''} ${justBumped ? 'bump' : ''}`, 'aria-label': `Racha: ${días(r.count)} seguidos`, onclick: () => { haptic(); openStreakSheet(); } },
+  const pill = h('button', { class: `streak-pill ${r.today ? 'is-on' : ''} ${justBumped ? 'bump' : ''}`, 'aria-label': `Racha: ${días(r.count)}`, onclick: () => { haptic(); openStreakSheet(); } },
     icon('flame'), h('span', { class: 'num' }, r.count));
   justBumped = false;
   return pill;

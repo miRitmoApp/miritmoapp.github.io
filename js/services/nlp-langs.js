@@ -14,6 +14,15 @@ const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio
 // cómo se pide · other: «one… and another one…» · the: el artículo de lo que viene («before the dentist») · that: «que» · at: lo que va delante
 // de una hora.
 const TIMES = {
+  ca: {
+    one: 'una?', and: 'i', in: "d'aqu[ií](?: a)?|en|dins de|dintre de", half: 'mitja hora', quarter: "(?:un )?quart d'hora", more: 'una hora i mitja|hora i mitja', couple: "un parell(?: de| d')?", few: 'unes quantes|uns quants|algunes|alguns|unes|uns',
+    min: 'minuts?|min', hour: 'hor(?:a|es)|h', day: 'di(?:a|es)', week: 'setman(?:a|es)', month: 'mes(?:os)?',
+    before: "abans|amb antelaci[óo]|d'antelaci[óo]|d'avan[çc]", eve: 'el dia (?:abans|anterior)|la vig[ií]lia(?! a la nit| al vespre)', night: "la nit (?:d')?(?:abans|anterior)|el vespre (?:d')?(?:abans|anterior)|la vig[ií]lia (?:a la nit|al vespre)",
+    same: 'el mateix dia|aquell (?:mateix )?dia|el dia mateix', morning: 'aquell (?:mateix )?mat[ií]|el mateix mat[ií]|el mat[ií] mateix', zero: "quan (?:comenci|comen[çc]a|sigui l'hora|toqui)|(?:just )?a l'hora(?: exacta| en punt| justa)?|en el moment", early: 'amb temps|amb antelaci[óo]',
+    with: 'amb|almenys|com a m[ií]nim', starts: "que comenci|de comen[çc]ar|de l'inici", the: "de la |de les |de l'|del |dels |de |d'|el |la |els |les |l'|una? |el meu |la meva ", that: 'que ', at: 'a les|a la|al|cap a|sobre les|pel', thanks: 'si us plau|sisplau|si et plau|gr[àa]cies|per favor',
+    ask: "(?:avisa|recorda)(?:'?m|-me|-m'ho)(?:-ho)?|(?:vull|voldria|necessito) que (?:m'avisis|m'ho recordis|em recordis)|(?:em )?(?:pots|podries) (?:avisar|recordar)(?:-me|-m'ho)?|fes-m'ho saber|que (?:m'avisis|m'ho recordis)", put: "(?:posa|afegeix|crea|programa|vull|envia|fica)(?:'?m|-me)?", noun: 'av[ií]s(?:os)?|recordatoris?|notificaci(?:[óo]|ons)|alert(?:a|es)|alarm(?:a|es)',
+    no: "sense (?:cap )?(?:NOUN)|no (?:m'avisis|m'ho recordis|em recordis)(?: res)?|cap (?:NOUN)", other: "(?:el |la |l')?(?:primera?|segona?|altr[ea])(?! d)|un altre|una altra|un(?= (?:el|la|una?|dos|dues|\\d))",
+  },
   en: {
     one: 'an?', and: 'and', in: 'in', half: 'half an hour|half hour', quarter: '(?:a )?quarter of an hour', more: '(?:an|one) hour and a half|one and a half hours', couple: 'a couple(?: of)?', few: 'a few',
     min: 'min(?:ute)?s?', hour: 'hours?', day: 'days?', week: 'weeks?', month: 'months?',
@@ -84,7 +93,68 @@ const EN_DAYS = '(?:mon|tues|wednes|thurs|fri|satur|sun)days', DE_DAYS = '(?:mon
 // Las órdenes acaban siempre en las mismas palabras que entiende nlp.js: «apunta», «una tarea que es», «recuerdame»…
 // Con «=» delante, lo que sale sigue en su idioma, solo que dicho como un título («I'm meeting…» → «meet…»).
 const TASK = 'apunta una tarea que es', CAL = 'apunta en el calendario';
+// Catalán: cómo se pide y cómo se nombra una tarea («crea'm una tasca que es digui…»)
+const CA_ADD = "(?:apunta|anota|afegeix|crea|posa|fes|programa|fica)(?:'?m|-me)?", CA_NAMED = '(?:que es digui|que es diu|que digui|que sigui|anomenada|titulada)';
+/** «Dos quarts de sis» → las 5:30, «tres quarts i cinc d'una» → las 12:50, «2/4 de 6» → las 5:30. */
+function quarts(c, all) {
+  const n = +fix(c, all.replace(/^.*(?: de | d')/i, '')), k = { un: 1, dos: 2, tres: 3 }[/^\p{L}+/u.exec(all)?.[0].toLowerCase()] || +/^\d/.exec(all)?.[0] || 2;
+  const more = /(i|menys) (cinc|mig)/i.exec(all), m = k * 15 + (more ? (/^i$/i.test(more[1]) ? 1 : -1) * (/cinc/i.test(more[2]) ? 5 : 7) : 0);
+  return `las QT${((n + 10) % 12) + 1}x${m}`;
+}
 const LANGS = {
+  ca: {
+    days: ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabtes?', 'diumenges?'],
+    months: ['gener', 'febrer', 'mar[çc]', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'],
+    nums: ['una?', 'dues|dos', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit|huit', 'nou', 'deu', 'onze', 'dotze', 'tretze', 'catorze', 'quinze', 'setze', 'disset', 'divuit', 'dinou', 'vint'],
+    and: 'i', no: 'no|perd[óo]',
+    rules: [
+      ['(?:ei|escolta|hola)[ ,]+rit', 'oye rit'], ["si us plau|sisplau|si et plau", ''], ['(?:moltes )?gr[àa]cies', 'gracias'], ["d'acord", 'vale'],
+      [`(?:em )?(?:pots|podries) (?:apuntar|anotar|afegir|posar|crear|programar)(?:-me|-ho)?|(?:vull|necessito|voldria|m'agradaria) que (?:m'|em )?(?:apuntis|anotis|afegeixis|posis|cre[iï]s|programis)`, 'apunta'],
+      ["(?:em )?(?:pots|podries) (?:recordar|avisar)(?:-me)?|(?:vull|necessito|voldria|m'agradaria) que (?:m'|em )?(?:recordis|avisis)", "=recorda'm"],
+      [`(?:${CA_ADD} )?(?:una )?(?:nova tasca|tasca nova)(?: ${CA_NAMED})?|${CA_ADD} (?:una |la )?tasca(?: ${CA_NAMED})?`, TASK],
+      [`(?:${CA_ADD} )?(?:un )?(?:nou )?recordatori(?: nou)? (?:per a (?:la |l'|les |el )?|per als? |per (?:la |l'|les |el )?|de |d'|que )`, 'recuerdame que '],
+      [`${CA_ADD} (?:al|en el) (?:meu )?calendari|${CA_ADD} a (?:la meva |l')agenda`, CAL], ["(?:al|en el) (?:meu )?calendari|a (?:la meva |l')agenda", 'en el calendario'],
+      ['a la (?:meva )?llista (?:de la compra|del s[úu]per)', 'en la lista de la compra'], ['a (?:les )?(?:meves )?tasques|a la (?:meva )?llista de tasques', 'a mis tareas'],
+      ["(?:avisa|recorda)(?:'?m|-me)(?:-ho)? (?=(?:NUM|mitja|el dia|la nit|el vespre)\\b)", 'avisame '],
+      ["recorda(?:'?m|-me) (?:que|de)", 'recuerdame que'], ["recorda(?:'?m|-me) d'(?!aqu[ií])", 'recuerdame que '], ["(?:recorda|avisa)(?:'?m|-me)", 'recuerdame'],
+      ["(?:que )?no (?:t'oblidis|se m'oblidi|oblidis|oblidar(?:-me)?|em deixis oblidar)(?: de(?= )| d'| que(?= ))?", 'recuerdame que '],
+      ["desperta(?:'?m|-me)", '=despertar-me'], ["lleva(?:'m|-me)", '=llevar-me'], [`${CA_ADD} (?:una |l')?alarma`, '=alarma'], [`${CA_ADD} (?:un |el )?despertador`, '=despertador'],
+      ["(?:vaig|anem|anir[ée]|anirem) (?=al |als |a la |a l'|a les |a casa |a ca )", '=anar '], ['(?:he|hem) quedat (?:per|a) sopar|sopo|sopem|sopar[ée]|soparem', '=sopar'], ['(?:he|hem) quedat (?:per|a) dinar|dino|dinem|dinar[ée]|dinarem', '=dinar'],
+      ['(?:he|hem) quedat|quedo|quedem|quedar[ée]|quedarem|em veig|ens veiem|em trobo|ens trobem', '=quedar'], ...Object.entries({ 'truco|truquem': 'trucar', 'jugo|juguem': 'jugar', 'viatjo|viatgem': 'viatjar', 'torno|tornem': 'tornar', 'surto|sortim': 'sortir', 'recullo|recollim': 'recollir', 'porto|portem': 'portar', 'entreno|entrenem': 'entrenar', 'entrego|entreguem': 'entregar', 'faig|fem': 'fer' }).map(([was, inf]) => [`(?:${was})(?= )`, `=${inf}`]),
+      ...Object.entries({ treu: 'treure', neteja: 'netejar', renta: 'rentar', 'endre[çc]a': 'endreçar', truca: 'trucar', recull: 'recollir', fes: 'fer', escombra: 'escombrar', para: 'parar', 'llen[çc]a': 'llençar', escriu: 'escriure' }).map(([was, inf]) => [`${was}(?= (?:(?:el|la|els|les|al?|un|una|uns|unes|en) |l'))`, `=${inf}`]),
+      ["(?:m'|ens )?(?:ha|han) dit que", 'ha dicho que'], ['(?:em |ens )?diu que', 'dice que'], ["(?:m'|ens )(?:ha|han) (?:posat|manat|canviat)", 'me ha puesto'],
+      ...Object.entries({ reculli: 'recollir', netegi: 'netejar', compri: 'comprar', truqui: 'trucar', faci: 'fer', tregui: 'treure', posi: 'posar', vagi: 'anar', porti: 'portar', 'estudi[iï]': 'estudiar', endreci: 'endreçar', renti: 'rentar', baixi: 'baixar' }).map(([was, inf]) => [`(?<=(?:dice|dicho) que )${was}(?= )`, `=${inf}`]),
+      ["(?:he|hem|haig|ha|hauria|haur[ée]|haur[ií]em|haurem) de|tinc que|tenim que|s'ha de|(?:cal|caldria|caldr[àa])(?: que)?(?= \\p{L}+(?:r|re)(?:-|(?!\\p{L})))|vaig a(?= \\p{L}+(?:r|re)(?:-|(?!\\p{L})))|em toca(?:ria)?|ens toca", 'tengo que'], ["(?:he|hem|haig|hauria|haur[ée]|haurem) d'", 'tengo que '],
+      ["vull|voldria|necessito|m'agradaria|tinc ganes de", 'quiero'], ["(?:tinc|tenim|tindr[ée]|tindrem|hi ha|hi haur[àa]) (?:(?:una?|el|la|els|les|uns|unes) |l')?", 'tengo '],
+      ["posa(?= (?:el|la|els|les|una rentadora) | l')", '=posar'],
+      ["(?:apunta|anota|afegeix|posa|programa|crea|fica)(?:'?m|-me|-m'ho|-ho)(?:-ho)?|afegeix|anota|(?:crea )?(?:un )?(?:nou esdeveniment|esdeveniment nou)|crea un esdeveniment|posa(?! (?:en|a)\\b)", 'apunta'],
+      ["tres quarts d'hora(?! abans)", 'durante 45 minutos'],
+      ['(?:la )?nit de nadal', 'nochebuena'], ['nadal', 'navidad'], ["(?:la )?(?:nit de )?cap d'any", 'nochevieja'], ["any nou", 'ano nuevo'], ['sant valent[ií]', 'san valentin'], ['per(?: al?)? (?=(?:nochebuena|navidad|nochevieja|ano nuevo|san|sant)(?!\\p{L}))', 'para '],
+      ...units(TIMES.ca),
+      ['dem[àa] passat|passat dem[àa]|despr[ée]s-?dem[àa]', 'pasado manana'], ['dem[àa] (?:al|pel|de) mat[ií]', 'manana por la manana'], ['dem[àa] (?:a|per) la tarda', 'manana por la tarde'], ['dem[àa] (?:al vespre|a la nit|per la nit|de nit)', 'manana por la noche'],
+      ['dem[àa]', 'manana'], ['aquesta nit|aquest vespre|avui (?:a la nit|al vespre)', 'esta noche'], ['aquest mat[ií]|avui (?:al|pel) mat[ií]', 'esta manana'], ['aquesta tarda|avui a la tarda', 'esta tarde'], ['avui|ara mateix', 'hoy'],
+      ["(?:despr[ée]s|(?:en|al) sortir|sortint) (?:de (?:classe|l'escola|l'institut|l'insti|la feina|treballar)|del (?:cole|col·legi|treball))", 'despues de clase'], ['despr[ée]s de dinar', 'despues de comer'], ['despr[ée]s de sopar', 'despues de cenar'], ['abans de dinar', 'antes de comer'], ['abans de sopar', 'antes de cenar'],
+      ['a primera hora del mat[ií]', 'a primera hora'], ['a primera hora de la tarda', 'a primera hora de la tarde'], ['a [úu]ltima hora de la tarda', 'a ultima hora de la tarde'], ['a [úu]ltima hora(?: del mat[ií])?', 'a ultima hora'], ['a mig mat[ií]', 'a media manana'], ['a mitja tarda', 'a media tarde'],
+      ['cada dia (?:al|pel) mat[ií]|cada mat[ií]|tots els matins|als matins', 'cada manana'], ['cada dia a la tarda|cada tarda|totes les tardes|a les tardes', 'cada tarde'], ['cada dia (?:a la nit|al vespre)|cada nit|cada vespre|totes les nits|tots els vespres|a les nits', 'cada noche'],
+      ['cada dia|tots els dies|di[àa]riament', 'cada dia'], ['cada setmana|totes les setmanes|setmanalment', 'cada semana'], ["(?:el (?:dia )?|l')(\\d{1,2}) de cada mes", 'el dia $1 de cada mes'], ['cada mes|tots els mesos|mensualment', 'cada mes'], ['cada any|tots els anys|anualment', 'cada ano'], ['cada (NUM) dies', 'cada $1 dias'], ['cada (NUM) setmanes', 'cada $1 semanas'],
+      ['(?:al|pel|del|de) mat[ií]', 'por la manana'], ['(?:a|per|de) la tarda', 'por la tarde'], ['(?:al|pel|del) vespre|(?:a|per|de) la nit|de nit', 'por la noche'], ['(?:de|a) la matinada|de matinada', 'de la madrugada'], ['del migdia', 'de la tarde'], ['al migdia|migdia', 'a mediodia'], ['a (?:la )?mitjanit', 'a medianoche'],
+      ['entre setmana|de dilluns a divendres|els dies (?:feiners|laborables|de classe)', 'entre semana'], ['(?:tots )?els caps de setmana|cada cap de setmana', 'los fines de semana'], ['(?:el )?cap de setmana (?:que ve|vinent)|(?:el )?(?:proper|pr[òo]xim) cap de setmana', 'el fin de semana que viene'], ['(?:(?:aquest|el|al) )?cap de setmana', 'este fin de semana'],
+      ['(?:la )?setmana (?:que ve|vinent)|(?:la )?(?:propera|pr[òo]xima) setmana', 'la semana que viene'], ['(?:el )?mes (?:que ve|vinent)|(?:el )?(?:proper|pr[òo]xim) mes', 'el mes que viene'],
+      ['(?:tots )?els (?:DAY)(?:(?:,| i) (?:els )?(?:DAY))*|cada (?:DAY)(?:(?:,| i) (?:cada )?(?:DAY))*', habit],
+      ['abans del? (?=(?:DAY)|(?:dia )?\\d{1,2} d)', 'antes del '], ["per(?: al?)? (?:el )?(?=(?:proper |pr[òo]xim )?(?:DAY))", 'para '],
+      ['(?:el )?(?:proper|pr[òo]xim) (DAY)|(?:el )?(DAY) (?:que ve|vinent)', 'el $1$2 que viene'], ['(DAY) (?:nit|vespre)', 'el $1 por la noche'], ['(DAY) tarda', 'el $1 por la tarde'], ['(DAY) mat[ií]', 'el $1 por la manana'], ['de (DAY) a (DAY)', 'de $1 a $2'], ['el (DAY) i (?:el )?(DAY)', 'el $1 y el $2'], ['aquest (DAY)', 'este $1'], ['(?:el|al) (DAY)', 'el $1'],
+      ["(?:del (?:dia )?|de l')(\\d{1,2}) (?:(?:al|fins al) (?:dia )?|(?:fins )?a l')(\\d{1,2}) (?:de |d')(MON)", 'del $1 al $2 de $3'], ["(?:del (?:dia )?|de l')(\\d{1,2}) (?:de |d')(MON) (?:(?:al|fins al) (?:dia )?|(?:fins )?a l')(\\d{1,2}) (?:de |d')(MON)", 'del $1 de $2 al $3 de $4'], ["(?:del (?:dia )?|de l')(\\d{1,2}) (?:(?:al|fins al) (?:dia )?|(?:fins )?a l')(\\d{1,2})(?![\\d:.])", 'del $1 al $2'],
+      ["(?:el |l')(\\d{1,2}) i (?:el |l')?(\\d{1,2}) (?:de |d')(MON)", 'el $1 y el $2 de $3'], ["(?:el )?(?:primer|u) (?:de |d')(MON)", '1 de $1'], ["(?:el (?:dia )?|l'|dia )?(NUM) (?:de |d')(MON)", '$1 de $2'], ["(?:el dia |l')(\\d{1,2})(?![\\d:.])", 'el dia $1'],
+      // «Dos quarts de sis» son las 5:30: los cuartos se cuentan hacia la hora que viene
+      ["(?:quarts|(?:un|dos|tres) quarts?(?: (?:i|menys) (?:cinc|mig))?|[123]\\/4) (?:de |d')(?:NUM)", quarts], ['a (?:les )?(?=las QT)', 'a '], ['(?<=las QT\\d+x\\d+ )a (?=(?:NUM)(?:$|[ ,.;]))', 'a las '], ['cap a (?=las QT)', 'sobre '], ['fins a (?=las QT)', 'hasta '], ['abans de (?=las QT)', 'antes de '], ['des de (?=las QT)', 'desde '],
+      ['(NUM) ?h ?(\\d{2})', 'las $1:$2'], ['(?<=(?:les|la) )(NUM) ?(?:h|hores)(?!\\p{L}| abans)', '$1'], ['(1\\d|2[0-3]|[7-9]) ?h(?!\\p{L}| abans)', 'las $1'], ['en punt', 'en punto'],
+      ['(?<=(?:NUM) )i mitja(?! hora)', 'y media'], ["(?<=(?:NUM) )i quart(?! d)", 'y cuarto'], ['menys quart', 'menos cuarto'], ['(?<=(?:les|la) (?:NUM) )i (cinc|deu|vint|vint-i-cinc)(?= *(?:$|[,.;]|por la|de la))', 'y $1'], ['(?<=(?:les|la) (?:NUM) )menys (cinc|deu|vint|vint-i-cinc)', 'menos $1'],
+      ['(?:cap a|sobre|al voltant de|a eso de) (?:les|la|las) (NUM)', 'sobre las $1'], ['abans de (?:les|la|las) (NUM)', 'antes de las $1'], ['a partir de (?:les|la) (NUM)', 'a partir de las $1'], ['despr[ée]s de (?:les|la) (NUM)', 'despues de las $1'], ['fins(?: a)? (?:les|la|las) (NUM)', 'hasta las $1'],
+      ['entre (?:les |la |las )(NUM)(.{0,18}?) i (?:les |la |las )(NUM)', 'entre las $1$2 y las $3'], ['(?:des de|de) (?:les|la|las) (NUM)', 'de las $1'], ['de (NUM) a (NUM)(?= *(?:$|[,.;]|por la|de la|manana|hoy))', 'de $1 a $2'],
+      ['a (?:les|la|las) (?:las )?(NUM)', 'a las $1'], ['les (?=(?:NUM)(?: *(?:$|[,.;])| (?:por la|de la|y (?:media|cuarto)|menos)))', 'las '],
+      ['(?:durant )?(?:una )?hora i mitja', 'una hora y media'], ['durant (NUM) hor(?:a|es)', 'durante $1 horas'], ['durant (NUM) minuts?', 'durante $1 minutos'], ['durant mitja hora', 'media hora'],
+    ],
+  },
   en: {
     days: ['mondays?', 'tuesdays?', 'wednesdays?', 'thursdays?', 'fridays?', 'saturdays?', 'sundays?'],
     months: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
@@ -392,7 +462,9 @@ export function toSpanish(text, id, back = []) {
   const c = compile(id);
   if (!c) return text;
   const kept = [], note = (es, was) => { if (es.trim() && es.trim() !== was.trim()) back.push([es.trim(), was.trim()]); return es; };
-  let s = alertsToSpanish(` ${String(text || '')} `, c, kept, back);
+  let s = ` ${String(text || '')} `;
+  if (id === 'ca') s = s.replace(/(?<!\p{L})(vint|trenta|quaranta|cinquanta)(?:-(?:i-)?(una?|dos|dues|tres|quatre|cinc|sis|set|vuit|nou))?(?!\p{L}|-)/giu, (_, x, y) => ({ v: 20, t: 30, q: 40, c: 50 })[x[0].toLowerCase()] + (y ? +c.toNum(y) : 0)); // «vint-i-cinc» → 25
+  s = alertsToSpanish(s, c, kept, back);
   for (const r of c.rules) {
     s = s.replace(r.re, (...m) => {
       const groups = m.slice(1, -2).filter((x) => typeof x !== 'object');
@@ -402,6 +474,7 @@ export function toSpanish(text, id, back = []) {
   }
   s = s.replace(/[\uE000-\uE0FF]/g, (x) => kept[x.charCodeAt(0) - 0xE000]).replace(c.alerts.link, ' que '); // «recuerdame a las 4 that I have…»
   // «HALB6» (alemán: «halb 6» son las 5:30)
+  s = s.replace(/QT(\d+)x(\d+)/g, (_, h, m) => `${h}:${m.padStart(2, '0')}`);
   s = s.replace(/HALB(\d{1,2})/g, (_, n) => `las ${(+n + 11) % 12 || 12} y media`);
   // am / pm → partes del día
   s = s.replace(/las (\d{1,2}):(\d{2})?(am|pm)/g, (_, h, mm, ap) => `las ${h}${mm ? ':' + mm : ''} ${ap === 'am' ? (+h === 12 ? 'de la madrugada' : 'de la manana') : +h >= 8 && +h !== 12 ? 'de la noche' : 'de la tarde'}`)

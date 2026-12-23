@@ -2,6 +2,14 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.11.0', date: '2026-12-23', title: 'También en catalán',
+    items: [
+      { emoji: '🌍', title: 'Todo en catalán', text: 'La app entera: los textos, las fechas, las horas y la web. Se cambia en Ajustes › Idioma.' },
+      { emoji: '🎙️', title: 'Rit te entiende en catalán', text: 'Háblale o escríbele en catalán: apunta eventos, tareas y gastos, y contesta a lo que le preguntes.' },
+      { emoji: '🕠', title: 'Hasta los cuartos', text: 'Dile «demà a dos quarts de sis» y lo apunta a las 17:30.' },
+    ],
+  },
+  {
     version: '2.10.0', date: '2026-12-23', title: 'Tus tareas y tu calendario, juntos',
     items: [
       { emoji: '🔔', title: 'Avisos el mismo día', text: 'En los eventos de todo el día ya puedes elegir «El mismo día» y la hora que quieras. En Google Calendar verás un recordatorio corto a esa hora, que se borra solo al día siguiente.' },

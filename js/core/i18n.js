@@ -9,6 +9,7 @@
 
 export const LANGS = [
   { id: 'es', name: 'Español', locale: 'es-ES' },
+  { id: 'ca', name: 'Català', locale: 'ca-ES' },
   { id: 'en', name: 'English', locale: 'en-GB' },
   { id: 'fr', name: 'Français', locale: 'fr-FR' },
   { id: 'pt', name: 'Português', locale: 'pt-PT' },
@@ -67,7 +68,20 @@ function compile(dict) {
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 
+/** En catalán, «de», «el», «del» y «al» se apostrofan según lo que venga: «d'octubre», «l'11», «de l'1». */
+const APOS = { de: "d'", el: "l'", del: "de l'", al: "a l'" };
+const aposVowel = (v) => /^(?:h?[aeiouàèéíòóú]|11?(?![\d.,:]))/i.test(v) && !/^h?[iu][aeou]/i.test(v);
+function elide(out, vals) {
+  let i = 0;
+  return out.replace(/(?:(?<![\p{L}'])(de|el|del|al) )?\{(\d?)n?\}/giu, (all, w, d) => {
+    const v = String((d ? vals[+d - 1] : vals[i++]) ?? '');
+    if (!w || !(w.toLowerCase() === 'de' ? aposVowel(v) : /^11?(?![\d.,:])/.test(v))) return w ? `${w} ${v}` : v;
+    const a = APOS[w.toLowerCase()]; return (/^\p{Lu}/u.test(w) ? a[0].toUpperCase() + a.slice(1) : a) + v;
+  });
+}
+
 function fillOut(out, vals) {
+  if (LANG === 'ca') return elide(out, vals);
   let i = 0;
   return out.replace(/\{(\d?)n?\}/g, (_, d) => { const v = d ? vals[+d - 1] : vals[i++]; return v == null ? '' : v; });
 }
@@ -114,9 +128,11 @@ const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 const done = new WeakMap(); // nodo de texto → lo último que escribimos en él
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'svg', 'path']);
 
-// Lo que no se separa al cambiar de línea: «17:00 – 18:00», «12 €» y, en francés, el espacio de «?», «!», «:» y las comillas
+// Lo que no se separa al cambiar de línea: «17:00 – 18:00», «12 €» y, en francés, el espacio de «?», «!», «:» y las comillas.
+// En catalán, el mismo apóstrofo curvo que usa el sistema en las fechas («d’octubre»)
 function tidy(s) {
-  const r = s.replace(/(\d) – (?=\d+:\d)/g, '$1\u00a0–\u00a0').replace(/(\d) (?=€)/g, '$1\u00a0');
+  const r = s.replace(/(\d) – (?=\d+:\d)/g, '$1\u00a0–\u00a0').replace(/(\d) (?=[€%])/g, '$1\u00a0');
+  if (LANG === 'ca') return r.replace(/(?<=\p{L})'(?=[\p{L}\d«])/gu, '’');
   return LANG === 'fr' ? r.replace(/ (?=[?!:;»])/g, '\u00a0').replace(/« /g, '«\u00a0') : r;
 }
 

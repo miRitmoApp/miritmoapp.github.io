@@ -9,9 +9,9 @@
 <script>
   // El idioma: el que se elija al final de la página, el de la app si ya se usa o el del teléfono. Los textos los cambia idiomas.js
   (function (r) {
-    var hay = ['es', 'en', 'fr', 'pt', 'it', 'de'], lee = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, l = (location.search.match(/[?&]lang=(\w\w)/) || [])[1] || lee('ritmo:web-lang');
+    var hay = ['es', 'ca', 'en', 'fr', 'pt', 'it', 'de'], lee = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, l = (location.search.match(/[?&]lang=(\w\w)/) || [])[1] || lee('ritmo:web-lang');
     if (hay.indexOf(l) < 0) { try { l = JSON.parse(lee('ritmo:v1')).settings.lang || lee('ritmo:lang') || 'es'; } catch (e) { l = lee('ritmo:lang'); } }
-    if (hay.indexOf(l) < 0) { l = 'en'; (navigator.languages || [navigator.language || 'es']).some(function (x) { x = x.slice(0, 2).toLowerCase(); if (/^(ca|gl|eu)$/.test(x)) x = 'es'; return hay.indexOf(x) >= 0 && (l = x); }); }
+    if (hay.indexOf(l) < 0) { l = 'en'; (navigator.languages || [navigator.language || 'es']).some(function (x) { x = x.slice(0, 2).toLowerCase(); if (/^(gl|eu)$/.test(x)) x = 'es'; return hay.indexOf(x) >= 0 && (l = x); }); }
     r.lang = l; r.classList.add('js'); if (l === 'es') return;
     r.classList.add('traduciendo'); var p = document.createElement('link'); p.rel = 'modulepreload'; p.href = r.getAttribute('data-textos') + l + '.js'; document.head.appendChild(p);
   })(document.documentElement);
