@@ -8,6 +8,7 @@ import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast, hideToast } from '../ui/toast.js';
 import * as G from '../services/google.js';
 import * as Events from '../domain/events.js';
+import * as TaskCalendar from '../domain/task-calendar.js';
 import { syncSubToCalendar } from './money.js';
 import { isIOS, isAndroid, isInstalled, isInAppBrowser, browserName, phoneName } from '../core/device.js';
 import { resetTours } from '../ui/tour.js';
@@ -22,7 +23,7 @@ import * as Reminders from '../domain/reminders.js';
 import { openReminders } from '../ui/reminders.js';
 import { mailLinks, gmailLink } from '../ui/mail.js';
 
-export const VERSION = '2.9.1';
+export const VERSION = '2.10.0';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });
@@ -123,11 +124,15 @@ function googleGroup(redraw) {
     row({ ico: 'bell', title: 'Avisos de tus eventos', sub: Reminders.summary(Reminders.defaults()), onClick: () => openReminders({
       title: 'Avisos de tus eventos', text: 'Los eventos nuevos llevarán estos avisos, también los que le dictes a Rit. Después puedes cambiarlos en cada evento.',
       list: Reminders.defaults(), always: false, onDone: (l) => { Reminders.setDefaults(l); haptic(12); toast('Guardado', { ico: 'check' }); redraw(); } }) }),
+    row({ ico: 'bell', title: 'Avisos de los de todo el día', sub: Reminders.summaryDay(Reminders.defaults(true)), onClick: () => openReminders({
+      title: 'Avisos de los de todo el día', text: 'Para cumpleaños, viajes y todo lo que no tiene hora. Después puedes cambiarlos en cada evento.',
+      list: Reminders.defaults(true), allDay: true, always: false, onDone: (l) => { Reminders.setDefaults(l, true); haptic(12); toast('Guardado', { ico: 'check' }); redraw(); } }) }),
     phoneCalRow(redraw),
+    row({ ico: 'tasks', title: 'Tareas en el calendario', sub: 'Las que tienen día salen también en Google Calendar', end: switchEl(st.tasksToCalendar !== false, (v) => { update((x) => (x.settings.tasksToCalendar = v)); toast(v ? 'Tus tareas saldrán en Google Calendar' : 'Tareas quitadas de Google Calendar', { ico: 'check' }); }) }),
     row({ ico: 'bell', title: 'Cobros en el calendario', sub: 'Aviso de Google antes de cada cobro', end: switchEl(st.subsToCalendar, (v) => { update((x) => (x.settings.subsToCalendar = v), { silent: true }); syncAll(v); toast(v ? 'Avisos creados en Google' : 'Avisos quitados de Google', { ico: 'check' }); }) }),
     row({ title: h('span', { style: { color: 'var(--danger)' } }, 'Desconectar'), onClick: async () => {
       if (!(await confirmSheet({ title: '¿Desconectar Google?', message: 'Tus eventos de Google seguirán en Google. Ritmo dejará de mostrarlos.', confirmLabel: 'Desconectar' }))) return;
-      G.disconnect(); Events.clearCache(); redraw(); toast('Google desconectado');
+      G.disconnect(); TaskCalendar.forget(); Events.clearCache(); redraw(); toast('Google desconectado');
     } }),
   ], { 'data-group': 'google' });
 }

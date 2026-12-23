@@ -2,12 +2,15 @@
 import { h, haptic, fill } from '../core/dom.js';
 import { get, emit } from '../core/store.js';
 import { icon } from '../ui/icons.js';
-import { segmented, ring, empty, art, fab, pageHead, sectionTitle } from '../ui/widgets.js';
+import { switchEl, segmented, ring, empty, art, fab, pageHead, sectionTitle } from '../ui/widgets.js';
 import { swipeable } from '../ui/swipe.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { todayKey, key, fromKey, addDays, relDay, midText, dayShortMonth, longDate, DOW_SHORT } from '../core/dates.js';
 import * as Tasks from '../domain/tasks.js';
+import * as Events from '../domain/events.js';
+import * as TaskCalendar from '../domain/task-calendar.js';
+import { openEventForm, eventTimeLabel } from './event-sheet.js';
 import { speechSupported, listen } from '../services/speech.js';
 import { parseTask, unfinished } from '../services/nlp.js';
 import { t as tr } from '../core/i18n.js';
@@ -18,6 +21,7 @@ let showDone = true;
 export default {
   id: 'tasks', label: 'Tareas', icon: 'tasks', title: 'Tareas',
   render(ctx) {
+    if (ctx.first) { const n = new Date(); Events.refreshMonth(n.getFullYear(), n.getMonth()); }
     if (ctx.params.tab) { tab = ctx.params.tab; ctx.params.tab = null; }
     ctx.setFab(fab('Nueva tarea', () => openTaskForm({ preset: tab === 'routines' ? 'routine' : null })), fab(null, () => openTaskForm({ dictate: true }), 'mic', 'fab-2 round dictate-fab'));
     return h('div', null,
@@ -28,7 +32,8 @@ export default {
 };
 
 function today() {
-  const list = Tasks.forDay();
+  const list = Tasks.forDay(), plans = calendarToday();
+  if (!list.length && plans) return [empty({ title: 'Sin tareas hoy', text: 'Añade lo que quieras hacer hoy o crea rutinas que se repitan solas.', compact: true }), plans];
   if (!list.length) return [empty({ art: art('tasks'), title: 'Un día en blanco', text: 'Añade lo que quieras hacer hoy o crea rutinas que se repitan solas.', action: 'Añadir tarea', onAction: () => openTaskForm() })];
   const pending = list.filter((x) => !x.done), done = list.filter((x) => x.done);
   const p = done.length / list.length;
@@ -42,17 +47,33 @@ function today() {
     done.length ? h('div', { class: 'section' },
       sectionTitle(`Hechas · ${done.length}`, h('button', { class: 'link-btn', style: { padding: 0 }, onclick: () => { showDone = !showDone; emit(); } }, showDone ? 'Ocultar' : 'Mostrar')),
       showDone ? h('div', { class: 'list' }, ...done.map((x) => swipeable(taskRow(x), () => deleteWithUndo(x.t)))) : null) : null,
+    plans,
   ];
 }
 
+/** Lo que tienes hoy en el calendario, con su círculo para marcarlo. */
+function calendarToday() {
+  const evs = Events.on(new Date()).filter((e) => !Events.isOurs(e)); if (!evs.length) return null;
+  const done = evs.filter((e) => Tasks.isEventDone(e.id)).length;
+  return h('div', { class: 'section' }, sectionTitle('En tu calendario', h('span', { class: 'num' }, `${done}/${evs.length}`)),
+    h('div', { class: 'list' }, ...evs.map((e) => eventRow(e))));
+}
+
+/** Un evento, como una tarea más. Se toca para abrirlo. */
+function eventRow(e, { showCheck = true } = {}) {
+  const done = showCheck && Tasks.isEventDone(e.id);
+  return checkRow({ title: e.title, sub: [eventTimeLabel(e), e.location].filter(Boolean).join(' · '), done, ico: showCheck ? null : 'calendar', onOpen: () => openEventForm({ event: e }), onToggle: () => Tasks.toggleEvent(e.id, todayKey(), { silent: true }) });
+}
+
 function upcoming() {
-  const list = Tasks.upcoming();
-  if (!list.length) return [empty({ art: art('calendar'), title: 'Nada programado', text: 'Las tareas con fecha futura aparecerán aquí, ordenadas por día.', action: 'Programar tarea', onAction: () => openTaskForm({ date: key(addDays(new Date(), 1)) }) })];
-  const groups = new Map();
-  list.forEach((t) => { if (!groups.has(t.date)) groups.set(t.date, []); groups.get(t.date).push(t); });
-  return [...groups.entries()].map(([d, ts], i) => h('div', { class: i ? 'section' : '' },
+  // Las tareas con fecha y lo que hay en el calendario los próximos siete días
+  const list = Tasks.upcoming(), groups = new Map(), put = (k, x) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); };
+  for (let i = 1; i <= 7; i++) { const d = addDays(new Date(), i); for (const e of Events.on(d)) if (!Events.isOurs(e)) put(key(d), eventRow(e, { showCheck: false })); }
+  list.forEach((t) => put(t.date, swipeable(taskRow({ t, done: false }, { showCheck: false }), () => deleteWithUndo(t))));
+  if (!groups.size) return [empty({ art: art('calendar'), title: 'Nada programado', text: 'Las tareas con fecha futura aparecerán aquí, ordenadas por día.', action: 'Programar tarea', onAction: () => openTaskForm({ date: key(addDays(new Date(), 1)) }) })];
+  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([d, rows], i) => h('div', { class: i ? 'section' : '' },
     sectionTitle(relDay(fromKey(d), { withDate: true })),
-    h('div', { class: 'list' }, ...ts.map((t) => swipeable(taskRow({ t, done: false }, { showCheck: false }), () => deleteWithUndo(t))))));
+    h('div', { class: 'list' }, ...rows)));
 }
 
 function routines() {
@@ -68,23 +89,28 @@ function routines() {
   })), h('p', { class: 'small faint', style: { margin: '12px 4px' } }, 'Desliza a la izquierda para borrar. Toca para editar.')];
 }
 
-/** Fila de tarea con su casilla animada. La usa también la pantalla de Inicio. */
-export function taskRow({ t, done, overdue }, { compact = false, showCheck = true } = {}) {
-  const k = todayKey();
+/** Fila de tarea con su casilla animada. La usan también Inicio y Calendario. day: el día que se marca. */
+export function taskRow({ t, done, overdue }, { compact = false, showCheck = true, day = todayKey() } = {}) {
   const routine = Tasks.isRoutine(t);
   const sub = overdue ? `Atrasada · ${dayShortMonth(fromKey(t.date))}` : routine ? Tasks.repeatLabel(t.repeat) : t.note || '';
+  return checkRow({ title: t.title, sub, done, overdue, compact, subIco: routine && !overdue ? 'repeat' : null, ico: showCheck ? null : routine ? 'repeat' : 'tasks',
+    onOpen: () => openTaskForm({ task: t }), onToggle: () => Tasks.toggle(t.id, day, { silent: true }) });
+}
+
+/** La fila con círculo que comparten las tareas y los eventos. Con ico, un dibujo en lugar del círculo. */
+function checkRow({ title, sub, done, overdue, compact, subIco, ico, onOpen, onToggle }) {
   const check = h('button', { class: 'check-hit', 'aria-label': done ? 'Marcar como pendiente' : 'Marcar como hecha', onclick: (e) => {
     e.stopPropagation();
     const nowDone = !row.classList.contains('is-done');
     row.classList.toggle('is-done', nowDone); haptic(nowDone ? 12 : 6);
-    Tasks.toggle(t.id, k, { silent: true });
+    onToggle();
     clearTimeout(row._t); row._t = setTimeout(emit, 650);
   } }, h('span', { class: 'check' }, iconCheck()));
-  const row = h('div', { class: `row ${compact ? 'compact' : ''} ${done ? 'is-done' : ''} ${showCheck ? '' : 'no-check'}`, onclick: () => !row.dataset.swiped && openTaskForm({ task: t }) },
-    showCheck ? check : h('div', { class: 'row-ico' }, icon('calendar')),
+  const row = h('div', { class: `row ${compact ? 'compact' : ''} ${done ? 'is-done' : ''} ${ico ? 'no-check' : ''}`, onclick: () => !row.dataset.swiped && onOpen() },
+    ico ? h('div', { class: 'row-ico' }, icon(ico)) : check,
     h('div', { class: 'row-main' },
-      h('div', { class: 'row-title task-title' }, h('span', { 'data-no-i18n': true }, t.title), h('span', { class: 'strike' })),
-      sub ? h('div', { class: `row-sub ${overdue ? 'overdue' : ''}` }, routine && !overdue ? icon('repeat') : null, h('span', null, sub)) : null));
+      h('div', { class: 'row-title task-title' }, h('span', { 'data-no-i18n': true }, title), h('span', { class: 'strike' })),
+      sub ? h('div', { class: `row-sub ${overdue ? 'overdue' : ''}` }, subIco ? icon(subIco) : null, h('span', null, sub)) : null));
   return row;
 }
 
@@ -102,9 +128,10 @@ function deleteWithUndo(t) {
  */
 export function openTaskForm({ task, preset, date, dictate, draft, label, onSave, other } = {}) {
   const t = task || draft || {};
+  const first = t.date || date;
   const st = {
-    title: t.title || '', note: t.note || '',
-    when: t.date ? (t.date === todayKey() ? 'today' : t.date === key(addDays(new Date(), 1)) ? 'tomorrow' : 'date') : date ? 'date' : 'today',
+    title: t.title || '', note: t.note || '', cal: t.cal, // en Google Calendar: sí, no o lo que toque (undefined)
+    when: !first || first === todayKey() ? 'today' : first === key(addDays(new Date(), 1)) ? 'tomorrow' : 'date',
     date: t.date || date || key(addDays(new Date(), 2)),
     repeat: t.repeat && t.repeat.type !== 'none' ? t.repeat.type : preset === 'routine' ? 'daily' : 'none',
     days: (t.repeat && t.repeat.days && t.repeat.days.length ? [...t.repeat.days] : [1, 2, 3, 4, 5]),
@@ -131,14 +158,18 @@ export function openTaskForm({ task, preset, date, dictate, draft, label, onSave
     fill(repeatBox, 
       h('div', { class: 'field-label' }, 'Repetir'),
       h('div', { class: 'chips', style: { margin: '0 0 12px', padding: 0, overflow: 'visible', flexWrap: 'wrap' } },
-        ...[['none', 'Nunca'], ['daily', 'Cada día'], ['weekdays', 'Entre semana'], ['custom', 'Algunos días']].map(([v, l]) => h('button', { class: 'chip', 'aria-pressed': String(st.repeat === v), onclick: () => { st.repeat = v; haptic(); drawRepeat(); drawWhen(); } }, l))),
+        ...[['none', 'Nunca'], ['daily', 'Cada día'], ['weekdays', 'Entre semana'], ['custom', 'Algunos días']].map(([v, l]) => h('button', { class: 'chip', 'aria-pressed': String(st.repeat === v), onclick: () => { st.repeat = v; haptic(); drawRepeat(); drawWhen(); drawCal(); } }, l))),
       st.repeat === 'custom' ? h('div', { class: 'daypicker', style: { marginBottom: '12px' } }, ...DOW_SHORT.map((d, i) => h('button', { 'aria-pressed': String(st.days.includes(i + 1)), 'aria-label': d, onclick: (e) => {
         const n = i + 1; st.days = st.days.includes(n) ? st.days.filter((x) => x !== n) : [...st.days, n].sort();
         e.currentTarget.setAttribute('aria-pressed', String(st.days.includes(n))); haptic();
       } }, d))) : null);
     whenBox.hidden = st.repeat !== 'none';
   };
-  drawWhen(); drawRepeat();
+  // Con Google conectado: si sale también en su calendario. Las rutinas, solo si se pide
+  const calBox = h('div'), withCal = !draft && Events.googleOn() && TaskCalendar.isOn();
+  const drawCal = () => { if (withCal) fill(calBox, h('div', { class: 'form-group' }, h('div', { class: 'row' }, h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap' }, 'También en Google Calendar')),
+    switchEl(st.cal ?? TaskCalendar.byDefault(st.repeat !== 'none'), (v) => { st.cal = v; })))); };
+  drawWhen(); drawRepeat(); drawCal();
 
   const saveBtn = h('button', { class: 'btn btn-primary btn-block', disabled: !st.title.trim(), onclick: () => save() }, label || (task ? 'Guardar' : 'Añadir tarea'));
   const foot = [saveBtn];
@@ -148,7 +179,7 @@ export function openTaskForm({ task, preset, date, dictate, draft, label, onSave
     s.close(); deleteWithUndo(task);
   } }, 'Borrar tarea'));
 
-  const s = openSheet({ title: task ? 'Editar tarea' : preset === 'routine' ? 'Nueva rutina' : 'Nueva tarea', body: [h('div', { style: { marginBottom: '20px' } }, titleRow, heard), whenBox, repeatBox, note], foot, onClose: () => rec && rec.abort() });
+  const s = openSheet({ title: task ? 'Editar tarea' : preset === 'routine' ? 'Nueva rutina' : 'Nueva tarea', body: [h('div', { style: { marginBottom: '20px' } }, titleRow, heard), whenBox, repeatBox, calBox, note], foot, onClose: () => rec && rec.abort() });
   if (dictate) setTimeout(() => toggleMic(), 450);
   else if (!task && !draft) setTimeout(() => title.focus(), 420);
 
@@ -187,7 +218,7 @@ export function openTaskForm({ task, preset, date, dictate, draft, label, onSave
     const extra = [when, p.detail].filter(Boolean).join(' · ');
     if (extra && !st.note.trim()) { st.note = extra; note.value = extra; }
     if (when) bits.push(when);
-    drawRepeat(); drawWhen();
+    drawRepeat(); drawWhen(); drawCal();
     haptic(12);
     say(bits.length ? `Entendido: ${bits.join(' · ')}` : 'Entendido. Elige el día abajo si quieres', 'ok');
   }
@@ -195,7 +226,7 @@ export function openTaskForm({ task, preset, date, dictate, draft, label, onSave
   /** Lo que hay ahora mismo en el formulario. */
   function read() {
     const d = st.when === 'today' ? todayKey() : st.when === 'tomorrow' ? key(addDays(new Date(), 1)) : st.date;
-    return { title: st.title.trim(), note: st.note.trim(), repeat: { type: st.repeat, days: st.repeat === 'custom' ? st.days : [] }, date: st.repeat === 'none' ? d : null };
+    return { title: st.title.trim(), note: st.note.trim(), repeat: { type: st.repeat, days: st.repeat === 'custom' ? st.days : [] }, date: st.repeat === 'none' ? d : null, ...(st.cal != null && { cal: st.cal }) };
   }
 
   async function save() {

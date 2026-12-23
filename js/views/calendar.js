@@ -4,10 +4,12 @@ import { icon } from '../ui/icons.js';
 import { empty, art, fab, sectionTitle } from '../ui/widgets.js';
 import { key, fromKey, isoDow, addDays, addMonths, monthName, dayMonth, relDay, hhmm, DOW_SHORT } from '../core/dates.js';
 import * as Events from '../domain/events.js';
+import * as Tasks from '../domain/tasks.js';
 import { subscribe } from '../core/store.js';
 import * as G from '../services/google.js';
 import { openEventForm, offlineNote } from './event-sheet.js';
 import { openRit } from './rit.js';
+import { taskRow, openTaskForm } from './tasks.js';
 import { openSheet, confirmSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
 import { fill } from '../core/dom.js';
@@ -63,12 +65,12 @@ function monthGrid(ctx) {
   for (let i = 0; i < weeks * 7; i++) {
     const d = addDays(start, i); const k = key(d);
     const inMonth = d.getMonth() === month.getMonth();
-    const n = inMonth ? Events.on(d).length : 0;
+    const n = inMonth ? Events.on(d).length : 0, tasks = inMonth ? Tasks.single(k).length : 0, solid = Math.min(n, tasks ? 2 : 3);
     cells.push(h('button', {
       class: `cal-day ${inMonth ? '' : 'out'} ${k === todayK ? 'today' : ''} ${k === selK ? 'sel' : ''}`,
       'aria-label': dayMonth(d), 'aria-pressed': String(k === selK),
       onclick: () => { if (!inMonth) month = new Date(d.getFullYear(), d.getMonth(), 1); selected = d; haptic(); ctx.rerender(); },
-    }, h('span', { class: 'num' }, d.getDate()), h('i', { class: 'dots' }, ...Array.from({ length: Math.min(n, 3) }, () => h('b')))));
+    }, h('span', { class: 'num' }, d.getDate()), h('i', { class: 'dots' }, ...Array.from({ length: solid }, () => h('b')), ...Array.from({ length: Math.min(tasks, 3 - solid) }, () => h('b', { class: 'task' })))));
   }
   return h('div', { class: 'cal' },
     h('div', { class: 'cal-dow' }, ...DOW_SHORT.map((d) => h('span', null, d))),
@@ -85,20 +87,25 @@ function swipeMonths(el, go) {
 }
 
 function dayAgenda() {
-  const evs = Events.on(selected);
+  const evs = Events.on(selected), k = key(selected), tasks = Tasks.forDay(k), future = k > key(new Date());
   const label = relDay(selected);
   const title = ['Hoy', 'Mañana', 'Ayer'].includes(label) ? `${label} · ${dayMonth(selected)}` : `${label} ${dayMonth(selected)}`.replace(/^(\w+) (\d)/, '$1, $2');
   return h('div', { class: 'section' },
-    sectionTitle(title, evs.length ? h('span', null, `${evs.length} ${evs.length === 1 ? 'evento' : 'eventos'}`) : null),
+    sectionTitle(title, evs.length ? h('span', { class: 'day-count' }, `${evs.length} ${evs.length === 1 ? 'evento' : 'eventos'}`) : null),
     evs.length
       ? h('div', { class: 'list' }, ...evs.map((e) => h('div', { class: 'row tappable event-row', onclick: () => openEventForm({ event: e }) },
-          h('div', { class: 'ev-time num' }, e.allDay ? h('span', null, 'Todo', h('br'), 'el día') : [h('b', null, hhmm(e.start)), h('span', null, hhmm(e.end))]),
+          h('div', { class: 'ev-time num' }, e.allDay ? h('span', null, 'Todo el día') : [h('b', null, hhmm(e.start)), h('span', null, hhmm(e.end))]),
           h('div', { class: 'ev-bar' }),
           h('div', { class: 'row-main' }, h('div', { class: 'row-title wrap', 'data-no-i18n': true }, e.title),
             e.location ? h('div', { class: 'row-sub' }, icon('pin'), h('span', null, e.location)) : null,
             e.source === 'local' && Events.googleOn() ? h('div', { class: 'row-sub' }, h('span', null, 'Solo en Ritmo')) : null,
             e.source === 'pending' ? h('div', { class: 'row-sub' }, icon('sync'), h('span', null, 'Se subirá a Google al volver la conexión')) : null))))
-      : h('div', { class: 'card' }, empty({ title: 'Día libre', text: 'No tienes nada este día.', action: 'Añadir evento', onAction: () => openEventForm({ date: selected }), compact: true })));
+      : tasks.length ? null : h('div', { class: 'card' }, empty({ title: 'Día libre', text: 'No tienes nada este día.', action: 'Añadir evento', onAction: () => openEventForm({ date: selected }), compact: true })),
+    // Las rutinas de días que aún no han llegado se ven, pero no se pueden marcar
+    tasks.length ? [
+      h('div', { class: 'day-tasks' }, sectionTitle(`Tareas · ${tasks.length}`, h('button', { class: 'link-btn', style: { padding: 0 }, onclick: () => openTaskForm({ date: k }) }, icon('plus'), 'Añadir'))),
+      h('div', { class: 'list' }, ...tasks.map((x) => taskRow(x, { day: k, showCheck: !(future && Tasks.isRoutine(x.t)) })))]
+      : k >= key(new Date()) ? h('button', { class: 'link-btn day-add', onclick: () => openTaskForm({ date: k }) }, icon('plus'), 'Añadir tarea') : null);
 }
 
 /* ---------- Borrar eventos: eliges días (o un mes entero) y se vacían de golpe ---------- */

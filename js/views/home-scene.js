@@ -6,6 +6,7 @@ import { get } from '../core/store.js';
 import { icon } from '../ui/icons.js';
 import { longDate, mediumDate, greeting, hhmm } from '../core/dates.js';
 import * as Events from '../domain/events.js';
+import { isEventDone } from '../domain/tasks.js';
 import { sunTimes, track, frameAt } from '../scene/day.js';
 import { sceneLayout, LAP } from '../scene/layout.js';
 import { LOOK } from '../scene/look.js';
@@ -37,7 +38,7 @@ const live = () => (engine && !engine.still ? engine : null), goal = () => (data
 /** Devuelve la portada con los datos de ahora. Es siempre la misma, para no perder el lienzo cada vez que se repinta Inicio. */
 export function homeScene(context, now, { done, total, line }) {
   ctx = context; if (!el) build();
-  day = now.toDateString(); data = { events: Events.on(now).filter((e) => !e.allDay), done, total, name: get().settings.name || '' };
+  day = now.toDateString(); data = { events: Events.on(now).filter((e) => !e.allDay && !isEventDone(e.id)), done, total, name: get().settings.name || '' };
   const date = h('div', { class: 'eyebrow' }, longDate(now));
   requestAnimationFrame(() => { if (date.scrollWidth > date.clientWidth) date.textContent = mediumDate(now); fit(date, 10.5); });
   fill(parts.top, date, h('div', { class: 'home-actions' }, streakPill(),

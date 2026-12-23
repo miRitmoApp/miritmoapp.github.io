@@ -12,6 +12,7 @@ import tasks from './views/tasks.js';
 import money from './views/money.js';
 import { prune as pruneKids, isLocked as isKidsLocked } from './domain/kids.js';
 import * as Events from './domain/events.js';
+import * as TaskCalendar from './domain/task-calendar.js';
 import * as Backup from './services/backup.js';
 import { initNews } from './views/news.js';
 
@@ -155,6 +156,7 @@ function background(delay = 2500) {
   clearTimeout(bgTimer);
   bgTimer = setTimeout(async () => {
     await Events.flushQueue().then((n) => n && toast(n === 1 ? 'Evento subido a Google Calendar' : `${n} eventos subidos a Google Calendar`, { ico: 'check' })).catch(() => {});
+    await TaskCalendar.sync().catch(() => {}); // las tareas con día, también en Google Calendar
     // Pagos de Apple Pay que han llegado por el calendario (si está activado)
     await syncPayments().then((got) => announcePayments(got, ctx.go)).catch(() => {});
     // Los que se quedaron en «Otros» se vuelven a mirar cuando cambian las palabras (RECAT) o llega la lista de comercios
@@ -173,6 +175,7 @@ if (g && g.ok && !g.silent) setTimeout(() => toast('Google Calendar conectado', 
 if (g && !g.ok && g.message) setTimeout(() => toast(g.message), 400);
 if (!g) autoRenew();
 ensureAccountHint();
+TaskCalendar.start();
 // Pide al navegador que no borre los datos de Ritmo cuando le falte espacio
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 

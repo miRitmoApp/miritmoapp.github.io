@@ -58,7 +58,7 @@ async function answerAgenda({ from, days, label }, ui) {
 async function answerWhen({ words, text }, ui) {
   const now = new Date(), events = new Map(Events.allKnown().map((e) => [e.id, e]));
   if (Events.googleOn() && navigator.onLine && G.hasToken()) {
-    try { for (const e of await G.listEvents(now, addDays(now, 365), { q: text })) events.set(e.id, e); } catch (e) { /* se queda con lo guardado */ }
+    try { for (const e of await Events.find(now, addDays(now, 365), { q: text })) events.set(e.id, e); } catch (e) { /* se queda con lo guardado */ }
   }
   const all = [
     ...[...events.values()].filter((e) => e.end > now).map((e) => ({ at: e.start, title: e.title, where: `${e.title} ${e.location || ''}`, time: e.allDay ? null : hhmm(e.start) })),

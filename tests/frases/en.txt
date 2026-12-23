@@ -166,7 +166,7 @@ history exam on Monday, remind me the day before
 hand in the essay on Monday, remind me the day before
   EVENTO «Hand in the essay» lun 28/12 todo el día avisos [900]
 Ana's birthday on Monday, remind me that day at 9am
-  EVENTO «Ana's birthday» lun 28/12 09:00–10:00 YEARLY avisos [0]
+  EVENTO «Ana's birthday» lun 28/12 todo el día YEARLY avisos [-540]
 team meeting every Monday at 5pm, remind me ten minutes before
   EVENTO «Team meeting» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
 buy milk and remind me to call mom
@@ -236,3 +236,5 @@ meeting with Ana and work experience tomorrow at 10am
   EVENTO «Meeting with Ana and work experience» mié 23/12 10:00–11:00
 I'm meeting Marta tomorrow at 10, remind me an hour before
   EVENTO «Meet Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]
+trip to Rome on January 12, alert me that same morning
+  EVENTO «Trip to Rome» mar 12/1 todo el día avisos [-540]

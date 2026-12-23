@@ -166,9 +166,12 @@ async function call(path, { method = 'GET', body, interactive = false, params } 
   const r = await authFetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }, { interactive });
   if (r.status === 204) return null;
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(googleError(r.status, data.error && data.error.message));
+  if (!r.ok) throw Object.assign(new Error(googleError(r.status, data.error && data.error.message)), { status: r.status });
   return data;
 }
+
+/** ¿Ha fallado porque ese evento ya no está en Google Calendar? */
+export const isGone = (e) => !!e && (e.status === 404 || e.status === 410);
 
 /** Los mensajes de Google llegan en inglés: se traducen a algo que se entienda. */
 function googleError(status, msg = '') {
@@ -188,32 +191,66 @@ const split = (list = []) => ({ popup: list.filter((x) => x.method !== 'email').
 export function defaultReminders() { try { return JSON.parse(localStorage.getItem(DEFAULT_REM)); } catch (e) { return null; } }
 /** Los que lleva un evento: { list, email } o { auto: true } si usa los de por defecto. */
 const remindersFrom = (r) => { if (!r) return null; if (r.useDefault) return { auto: true }; const { popup, email } = split(r.overrides); return { list: popup, email }; };
-/** Como los pide Google. Los avisos por correo que ya hubiera se conservan (Ritmo no los toca). */
-const remindersTo = (ev) => ({ useDefault: false, overrides: [...ev.reminders.map((minutes) => ({ method: 'popup', minutes })), ...(ev.emailReminders || []).map((minutes) => ({ method: 'email', minutes }))].slice(0, 5) });
+/** Como los pide Google. Los avisos por correo que ya hubiera se conservan (Ritmo no los toca). Los del mismo día (en negativo) no los admite: ver day-alerts.js */
+const remindersTo = (ev) => ({ useDefault: false, overrides: [...ev.reminders.filter((m) => m >= 0).map((minutes) => ({ method: 'popup', minutes })), ...(ev.emailReminders || []).map((minutes) => ({ method: 'email', minutes }))].slice(0, 5) });
 /** Cambia solo los avisos (sirve para toda una serie, con el id de la serie). */
-export const setReminders = (id, ev, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'PATCH', body: { reminders: remindersTo(ev) } });
+export const setReminders = (id, ev, opts = {}) => call(eventPath(id), { ...opts, method: 'PATCH', body: { reminders: remindersTo(ev), ...notesTo(ev) } });
 
-const calId = () => encodeURIComponent(get().settings.calendarId || 'primary');
+/* ---------- Notas que Ritmo deja en sus eventos (nadie las ve en Google Calendar) ---------- */
+const ALERT_OF = 'ritmoAlertOf';     // en un recordatorio del mismo día: de qué evento es
+const DAY_ALERTS = 'ritmoDayAlerts'; // en un evento de todo el día: a qué minutos del día avisa («540,1020»), o «no»
+const TASK = 'ritmoTask';            // en una tarea que se ha puesto en el calendario: cuál es
+const notesTo = (ev) => {
+  const n = {}, day = (ev.reminders || []).filter((m) => m < 0).map((m) => -m);
+  if (ev.alertOf) n[ALERT_OF] = ev.alertOf;
+  if (ev.taskId) n[TASK] = ev.taskId;
+  if (day.length || (ev.reminders && ev.hadDayAlerts)) n[DAY_ALERTS] = day.join() || 'no';
+  return Object.keys(n).length ? { extendedProperties: { private: n } } : null;
+};
+const notesFrom = (g) => {
+  const n = (g.extendedProperties && g.extendedProperties.private) || {}, day = (n[DAY_ALERTS] || '').split(',').map(Number).filter((m) => m > 0);
+  return { ...(n[ALERT_OF] && { alertOf: n[ALERT_OF], ...wall(g.start) }), ...(n[TASK] && { taskId: n[TASK], updated: g.updated }), ...(day.length && { dayAlerts: day }) };
+};
+/** El día y el minuto que marca el reloj donde se creó, aunque ahora estés de viaje en otro huso horario. */
+function wall({ date, dateTime, timeZone = tz() }) {
+  if (date) return { day: date, minute: 0 };
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(dateTime)).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, minute: +p.hour * 60 + +p.minute };
+}
 
-export async function listEvents(from, to, opts = {}) {
+/** El calendario donde se apuntan las cosas. */
+export const calendarId = () => get().settings.calendarId || 'primary';
+const eventPath = (id = '', cal = calendarId()) => `/calendars/${encodeURIComponent(cal)}/events${id && `/${encodeURIComponent(id)}`}`;
+
+/** Lee todas las páginas de una lista de eventos. */
+async function readAll(params, opts) {
   const out = []; let pageToken;
   do {
-    const d = await call(`/calendars/${calId()}/events`, { ...opts, params: { timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: 250, pageToken, q: opts.q } });
+    const d = await call(eventPath(), { ...opts, params: { maxResults: 250, ...params, pageToken } });
     out.push(...(d.items || []).filter((e) => e.status !== 'cancelled').map(fromGoogle));
     if (d.defaultReminders) localStorage.setItem(DEFAULT_REM, JSON.stringify(split(d.defaultReminders)));
     pageToken = d.nextPageToken;
   } while (pageToken);
   return out;
 }
+export const listEvents = (from, to, { q, ...opts } = {}) => readAll({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', q }, opts);
+/** Los recordatorios del mismo día de un evento: todos (una serie sale una sola vez) o solo los que hay entre dos fechas. */
+export const listAlertsOf = (id, { from, to, ...opts } = {}) => readAll({ privateExtendedProperty: `${ALERT_OF}=${id}`, ...(from && { timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true' }) }, opts);
+/** El evento de una tarea, si ya está en el calendario. */
+export const findTaskEvent = (taskId, opts) => readAll({ privateExtendedProperty: `${TASK}=${taskId}` }, opts).then((l) => l[0] || null);
+/** Un evento suelto, o null si lo han borrado. */
+export const getEvent = (id, opts = {}) => call(eventPath(id), opts).then((g) => (g.status === 'cancelled' ? null : fromGoogle(g)), (e) => { if (isGone(e)) return null; throw e; });
+/** La próxima vez que toca un evento que se repite (null si ya no toca más). */
+export const nextOf = (seriesId, from, opts = {}) => call(`${eventPath(seriesId)}/instances`, { ...opts, params: { timeMin: from.toISOString(), maxResults: 1 } }).then((d) => ((d.items || [])[0] ? fromGoogle(d.items[0]) : null));
 
 export async function listCalendars(opts = {}) {
   const d = await call('/users/me/calendarList', { ...opts, params: { minAccessRole: 'writer' } });
   return (d.items || []).map((c) => ({ id: c.id, name: c.summaryOverride || c.summary, primary: !!c.primary }));
 }
 
-export const createEvent = (ev, opts = {}) => call(`/calendars/${calId()}/events`, { ...opts, method: 'POST', body: toGoogle(ev) }).then(fromGoogle);
-export const updateEvent = (id, ev, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'PATCH', body: toGoogle(ev, true) }).then(fromGoogle);
-export const deleteEvent = (id, opts = {}) => call(`/calendars/${calId()}/events/${encodeURIComponent(id)}`, { ...opts, method: 'DELETE' }).catch((e) => { if (!/410|404|deleted|ya no existe/i.test(e.message)) throw e; });
+export const createEvent = (ev, opts = {}) => call(eventPath(), { ...opts, method: 'POST', body: toGoogle(ev) }).then(fromGoogle);
+export const updateEvent = (id, ev, opts = {}) => call(eventPath(id), { ...opts, method: 'PATCH', body: toGoogle(ev, true) }).then(fromGoogle);
+export const deleteEvent = (id, { cal, ...opts } = {}) => call(eventPath(id, cal), { ...opts, method: 'DELETE' }).catch((e) => { if (!isGone(e)) throw e; });
 
 /* ---------- Eventos que se repiten ---------- */
 const until = (ev) => {
@@ -226,11 +263,11 @@ const until = (ev) => {
 
 /** Borra la repetición de este día y todas las siguientes (las anteriores se quedan). */
 export async function endSeriesBefore(ev, opts = {}) {
-  const master = await call(`/calendars/${calId()}/events/${encodeURIComponent(ev.seriesId)}`, opts);
+  const master = await call(eventPath(ev.seriesId), opts);
   const first = new Date(master.start.date ? `${master.start.date}T00:00:00` : master.start.dateTime);
   if (ev.start <= first) return deleteEvent(ev.seriesId, opts);
   const recurrence = (master.recurrence || []).map((r) => (r.startsWith('RRULE:') ? `${r.replace(/;(UNTIL|COUNT)=[^;]*/g, '')};UNTIL=${until(ev)}` : r));
-  return call(`/calendars/${calId()}/events/${encodeURIComponent(ev.seriesId)}`, { ...opts, method: 'PATCH', body: { recurrence } });
+  return call(eventPath(ev.seriesId), { ...opts, method: 'PATCH', body: { recurrence } });
 }
 
 export function disconnect() {
@@ -263,13 +300,17 @@ function toGoogle(ev, patch = false) {
   if (ev.rrule) g.recurrence = [ev.rrule];
   if (ev.reminders) g.reminders = remindersTo(ev);
   else if (ev.reminderMinutes != null) g.reminders = { useDefault: false, overrides: [{ method: 'popup', minutes: ev.reminderMinutes }] };
-  return g;
+  if (ev.free) g.transparency = 'transparent'; // no te marca como ocupado
+  if (ev.color) g.colorId = ev.color;
+  return { ...g, ...notesTo(ev) };
 }
 
 function fromGoogle(g) {
   const allDay = !!(g.start && g.start.date);
   const parse = (x) => (x.date ? new Date(x.date + 'T00:00:00') : new Date(x.dateTime));
-  return { id: g.id, title: g.summary || translate('(Sin título)'), start: parse(g.start), end: parse(g.end), allDay, location: g.location || '', note: g.description || '', link: g.htmlLink, recurring: !!g.recurringEventId, seriesId: g.recurringEventId || null, rem: remindersFrom(g.reminders), source: 'google' };
+  return { id: g.id, title: g.summary || translate('(Sin título)'), start: parse(g.start), end: parse(g.end), allDay, location: g.location || '', note: g.description || '', link: g.htmlLink, recurring: !!g.recurringEventId, seriesId: g.recurringEventId || null, rem: remindersFrom(g.reminders), source: 'google',
+    ...(g.originalStartTime && { wasOn: wall(g.originalStartTime).day }), // de uno que se repite: el día que le toca, aunque se haya movido
+    ...(g.recurrence && { rules: g.recurrence }), ...(g.status === 'cancelled' && { cancelled: true }), ...notesFrom(g) };
 }
 
 export { update as _update };

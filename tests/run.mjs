@@ -281,12 +281,96 @@ if (!PART) {
     const m = /fin:(\d+):(\d+)/.exec(r.stdout); process.stdout.write(r.stdout.replace(/fin:\d+:\d+\n/, ''));
     if (m) { passes += +m[1]; fails += +m[2]; } else fails++;
   };
+  inLang('google', 'es');                            // avisos del mismo día y tareas en Google Calendar
   inLang('i18n', 'en');                              // la traducción en pantalla
   for (const l of langs) inLang('compuestas', l);    // frases hechas de varios trozos
   for (const l of ['es', ...langs]) inLang('frases', l); // lo que entiende Rit, frase a frase
 
   console.log(fails ? `\n${fails} fallos, ${passes} bien` : `\nTodo bien: ${passes} pruebas`);
   process.exit(fails ? 1 : 0);
+} else if (PART === 'google') {
+  /* ---------- Con un Google Calendar de mentira (tests/google.mjs): avisos del mismo día y tareas en el calendario ---------- */
+  const { makeGoogle } = await import('./google.mjs');
+  Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, configurable: true });
+  const S = await imp('js/core/store.js'), E = await imp('js/domain/events.js'), B = await imp('js/services/day-alerts.js'), R = await imp('js/domain/reminders.js'), G = await imp('js/services/google.js');
+  const T = await imp('js/domain/tasks.js'), C = await imp('js/domain/task-calendar.js'), { key, addDays, startOfDay } = await imp('js/core/dates.js');
+  let g; const today = startOfDay(new Date()), day = (n) => addDays(today, n), m0 = day(3);
+  const wait = () => new Promise((r) => setTimeout(r, 30));
+  const load = async (d = m0) => { await E.refreshMonth(d.getFullYear(), d.getMonth()); await wait(); await wait(); };
+  const fresh = () => { g = makeGoogle(); globalThis.fetch = g.fetch; E.clearCache(); mem.delete('ritmo:gbells'); };
+  localStorage.setItem('ritmo:gconnected', '1'); localStorage.setItem('ritmo:gtoken', JSON.stringify({ token: 'x', exp: Date.now() + 5e6 }));
+  const hhmm = (x) => { const d = new Date(x); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const bells = () => g.all().filter((e) => e.summary.startsWith('🔔')).map((e) => [e.summary, key(new Date(e.start.dateTime)), hhmm(e.start.dateTime)]);
+  const single = () => g.all().filter((e) => !e.summary.startsWith('🔔')).map((e) => e.summary);
+  const add = (title, d, reminders, extra = {}) => E.create({ title, start: d, end: addDays(d, 1), allDay: true, location: '', note: '', reminders, ...extra });
+  const rem = (d, title) => { const e = E.on(d).find((x) => x.title === title); return e && e.rem && e.rem.list; };
+
+  check('todo el día: «el mismo día a las 9» se escribe en negativo', [R.fromDayParts(0, '09:00'), R.dayParts(-540), R.dayParts(900), R.dayParts(0), R.clean([-540, 900, -1440, 99999])], [-540, { days: 0, time: '09:00' }, { days: 1, time: '09:00' }, { days: 0, time: '00:00' }, [900, -540]]);
+  check('todo el día: en una línea', R.summaryDay([900, -540]), '1 día antes, a las 09:00 · El mismo día, a las 09:00');
+  check('todo el día: el aviso llega a su hora', hhmm(R.at(m0, -615)), '10:15');
+  check('todo el día: el segundo aviso acompaña al primero', [R.partner(900, true), R.partner(-600, true), R.partner(-600, true, today)], (x) => x[0] === -540 && x[1] === 900 && x[2] < 0);
+
+  fresh(); let ev = await add('Cumple', m0, [900, -540]);
+  check('aviso del mismo día: crea su recordatorio', [bells(), ev.rem.list, ev.late], [[['🔔 Cumple', key(m0), '09:00']], [900, -540], undefined]);
+  check('aviso del mismo día: a Google no se le manda en negativo', g.log[0].body.reminders.overrides.map((r) => r.minutes), [900]);
+  await load(); check('al leerlo, es un aviso del evento y no otro evento', [E.on(m0).length, rem(m0, 'Cumple')], [1, [900, -540]]);
+  check('buscarlo no enseña el recordatorio', (await E.find(day(-9), day(40), { q: 'cumple' })).map((e) => [e.title, e.rem.list]), [['Cumple', [900, -540]]]);
+  ev = E.on(m0)[0]; ev = await E.edit(ev, { title: 'Cumple de Ana', start: day(4), end: day(5), allDay: true, location: '', note: '' });
+  check('si lo mueves o le cambias el nombre, el recordatorio va detrás', bells(), [['🔔 Cumple de Ana', key(day(4)), '09:00']]);
+  ev = await E.edit(ev, { title: 'Cumple de Ana', start: day(4), end: day(5), allDay: true, reminders: [-600, -1080] });
+  check('dos avisos el mismo día', bells().map((b) => b[2]).sort(), ['10:00', '18:00']);
+  const at11 = new Date(day(4)); at11.setHours(11);
+  ev = await E.edit(ev, { title: 'Cumple de Ana', start: at11, end: new Date(+at11 + 36e5), allDay: false, reminders: [60] });
+  await load(day(4)); check('si pasa a tener hora, los recordatorios se quitan', [bells(), rem(day(4), 'Cumple de Ana')], [[], [60]]);
+  ev = await E.edit(E.on(day(4))[0], { title: 'Cumple de Ana', start: day(4), end: day(5), allDay: true, reminders: [-540] });
+  await E.remove(ev); check('al borrarlo, también se borra', g.all(), []);
+
+  fresh(); ev = await add('Viaje', m0, [-540]); g.touch(ev.id, { start: { date: key(day(5)) }, end: { date: key(day(6)) }, summary: 'Viaje a Roma' });
+  await load(day(5)); await load(m0); await load(day(5)); check('si lo mueves en Google Calendar, el recordatorio se pone en su sitio', bells(), [['🔔 Viaje a Roma', key(day(5)), '09:00']]);
+  g.erase(ev.id); await load(day(5)); await load(m0); check('si lo borras en Google Calendar, desaparece', g.all(), (x) => !x.length || day(5).getMonth() !== day(3).getMonth());
+  fresh(); g.handle('POST', 'https://g/calendars/primary/events', { summary: '🔔 Viejo', start: { dateTime: new Date(+today - 15 * 36e5).toISOString() }, end: { dateTime: new Date(+today - 14 * 36e5).toISOString() }, extendedProperties: { private: { ritmoAlertOf: 'nadie' } } });
+  await load(day(-1)); check('los de días pasados se quitan solos', g.all(), []);
+
+  fresh(); const boom = g.fetch; let left = 1; globalThis.fetch = async (u, i) => { if (/ritmoAlertOf/.test(String(u)) && left-- > 0) throw new TypeError('corte'); return boom(u, i); };
+  ev = await add('Boda', m0, [-600]); check('si falla la conexión a mitad, lo dice', [ev.late, bells().length], [true, 0]);
+  await load(); check('mientras tanto, el evento sigue enseñando su aviso', rem(m0, 'Boda'), [-600]);
+  await E.flushQueue(); check('y se pone después', bells(), [['🔔 Boda', key(m0), '10:00']]);
+
+  fresh(); ev = await add('Basura', m0, [-480], { rrule: 'RRULE:FREQ=WEEKLY' }); await wait(); await load(); await load(day(10));
+  check('serie: un recordatorio cada semana', bells().slice(0, 3).map((b) => b[1]), [key(m0), key(day(10)), key(day(17))]);
+  check('serie: cada día enseña el suyo', [rem(m0, 'Basura'), rem(day(10), 'Basura')], [[-480], [-480]]);
+  await E.edit(E.on(day(10))[0], { title: 'Basura', start: day(11), end: day(12), allDay: true }); await load(day(11));
+  check('serie: mover un día mueve solo ese', [bells().slice(0, 3).map((b) => b[1]), rem(day(11), 'Basura')], [[key(m0), key(day(11)), key(day(17))], [-480]]);
+  await load(m0); await E.setSeriesReminders(E.on(m0)[0], [900, -600]); await load(m0);
+  check('serie: cambiarlo todos los días', [rem(m0, 'Basura'), bells()[0][2]], [[900, -600], '10:00']);
+  await load(day(17)); await E.removeRecurring(E.on(day(17))[0], 'following');
+  check('serie: borrar este y los siguientes', [single().length, bells().every((b) => b[1] < key(day(17)))], [2, true]);
+  await load(m0); await E.removeRecurring(E.on(m0)[0], 'all'); check('serie: borrar todos', g.all(), []);
+  fresh(); ev = await add('Clase', m0, [-480], { rrule: 'RRULE:FREQ=WEEKLY' }); g.touch(ev.id, { start: { date: key(day(4)) }, end: { date: key(day(5)) } });
+  await load(m0); await load(day(4)); await load(day(4)); check('serie: si la cambias de día en Google Calendar, los avisos van con ella', bells().slice(0, 2).map((b) => b[1]), [key(day(4)), key(day(11))]);
+
+  /* Tareas */
+  const sum = () => g.all().map((e) => [e.summary, e.start.date]).sort(), once = { type: 'none', days: [] };
+  fresh(); S.update((s) => { s.tasks = []; s.taskCal = {}; s.events = []; });
+  C.start(); T.save({ title: 'Pan', date: key(m0), repeat: once }); T.save({ title: 'Leer', repeat: { type: 'daily', days: [] } }); T.save({ title: 'Vieja', date: key(day(-3)), repeat: once });
+  await C.sync(); const pan = S.get().tasks[0], leer = S.get().tasks[1];
+  check('tareas: las que tienen día van al calendario; rutinas y pasadas, no', sum(), [['○ Pan', key(m0)]]);
+  check('tareas: no avisan ni te marcan como ocupado', [g.all()[0].reminders, g.all()[0].transparency], [{ useDefault: false, overrides: [] }, 'transparent']);
+  check('tareas: en Ritmo no salen repetidas como evento', E.on(m0).length, 0);
+  check('tareas: si nada cambia, no se manda nada', C.changes(), []);
+  T.toggle(pan.id); await C.sync(); check('tareas: al hacerla, sale hecha', sum(), [['✓ Pan', key(m0)]]);
+  T.toggle(pan.id); T.moveTo([pan.id], key(day(4))); await C.sync(); check('tareas: si la mueves, se mueve', sum(), [['○ Pan', key(day(4))]]);
+  const id = S.get().taskCal[pan.id].id; g.touch(id, { summary: 'Pan integral', start: { date: key(day(5)) }, end: { date: key(day(6)) } }); await load(day(5)); await C.sync();
+  check('tareas: si la cambias en Google Calendar, Ritmo te sigue', [S.get().tasks[0].title, S.get().tasks[0].date, sum()], ['Pan integral', key(day(5)), [['○ Pan integral', key(day(5))]]]);
+  g.touch(id, { summary: '✓ Pan integral' }); await load(day(5)); check('tareas: marcarla con ✓ en Google Calendar la da por hecha', S.get().tasks[0].done, true);
+  S.update((s) => { s.taskCal = {}; s.tasks[0].done = false; }); await C.sync(); check('tareas: si se pierde la nota de dónde estaba, no se duplica', sum().length, 1);
+  S.update((s) => { s.tasks[1].cal = true; }); await C.sync(); check('rutinas: se pueden poner, una cada día', sum().filter((x) => x[0] === '↻ Leer').length, (n) => n > 300);
+  T.save({ id: leer.id, repeat: once, date: key(m0) }); await C.sync(); await C.sync(); check('rutina que pasa a ser de un solo día', sum().filter((x) => /Leer/.test(x[0])), [['○ Leer', key(m0)]]);
+  g.erase(S.get().taskCal[pan.id].id); await load(day(5)); await C.sync();
+  check('tareas: si la quitas de Google Calendar, sigue en Ritmo y no vuelve', [S.get().tasks[0].cal, S.get().tasks.length, sum().map((x) => x[0])], [false, 3, ['○ Leer']]);
+  T.remove(leer.id); await C.sync(); check('tareas: al borrarla, se borra', sum(), []);
+  T.save({ title: 'Otra', date: key(m0), repeat: once }); await C.sync(); S.update((s) => { s.settings.tasksToCalendar = false; }); await C.sync(); check('tareas: al apagarlo, se quitan todas', sum(), []);
+  console.log(`fin:${passes}:${fails}`); process.exit(0);
 } else if (PART === 'compuestas') {
   /* ---------- Frases que se montan con trozos: no puede quedar ninguna palabra en español ---------- */
   const l = process.env.RITMO_LANG, dict = (await imp(`js/i18n/${l}.js`)).default, I = await imp('js/core/i18n.js');
@@ -294,7 +378,7 @@ if (!PART) {
   await I.initI18n();
   const words = (x) => x.toLowerCase().match(/\p{L}{3,}/gu) || [], own = new Set(Object.values(dict).flatMap(words));
   const spanish = new Set(Object.keys(dict).flatMap(words).filter((w) => !own.has(w))); // las que solo salen en español
-  const left = ['Mañana: 1 evento', 'Mañana: 2 tareas', 'Mañana: 1 evento y 2 tareas', 'Mañana: 2 eventos y 1 tarea · empiezas a las 11:00', '1 de 4 hechas · 3 pendientes',
+  const left = ['Mañana: 1 evento', 'Mañana: 2 tareas', 'Tareas · 3', '2 eventos', 'El mismo día, a las 09:00', '1 día antes, a las 09:00 · El mismo día, a las 17:30', 'Todo el día · Zoo', 'Mañana: 1 evento y 2 tareas', 'Mañana: 2 eventos y 1 tarea · empiezas a las 11:00', '1 de 4 hechas · 3 pendientes',
     'Ahora: Zoo, hasta las 21:00', 'Te quedan 3 tareas', 'Lo siguiente: Zoo a las 21:00 · 1 tarea pendiente', 'Lo siguiente: Zoo a las 21:00 · 3 tareas pendientes', 'Es tarde. Mañana seguimos con la tarea que queda', 'Es tarde. Mañana seguimos con las 3 tareas',
     'Última copia: hoy a las 20:10', 'Última copia: ayer a las 20:10', 'Hoy a las 20:10', 'Copia de hoy a las 20:10. Lo que tienes ahora en este teléfono se sustituirá.',
     '¡Tu racha de 1 día 🔥 te espera! Solo 1 misión más', '¡Tu racha de 3 días 🔥 te espera! Haz 2 misiones más', '¡Solo te faltan 4 estrellas para Zoo!', 'Te faltan 3 misiones para encenderla hoy', 'faltan 3',

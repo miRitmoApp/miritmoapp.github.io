@@ -48,7 +48,7 @@ export function openSearch({ go } = {}) {
       remoteBusy = true; draw();
       try {
         const now = new Date();
-        const found = await G.listEvents(addDays(now, -365), addDays(now, 365), { q: q.trim() });
+        const found = await Events.find(addDays(now, -365), addDays(now, 365), { q: q.trim() });
         if (norm(q) === nq) { remote = found; remoteFor = nq; }
       } catch (e) { /* sin Google, se queda con lo guardado */ }
       remoteBusy = false; draw();
