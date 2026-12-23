@@ -11,7 +11,7 @@ export default {
   "Ver qué hace": "See what it does",
   "Inicio": "Home",
   "Abres y ya lo ves todo.": "Open it and see it all.",
-  "Un paisaje con la luz de cada hora, un anillo que se enciende con lo que vas haciendo y lo siguiente que te toca.": "A landscape lit like the hour you’re in, a ring that lights up as you get things done, and what comes next.",
+  "Un paisaje con la luz de cada hora, un anillo que se enciende con lo que vas haciendo y lo siguiente que te toca.": "A landscape in the light of the hour, a ring that lights up as you get things done, and what comes next.",
   "Mañana": "Morning",
   "Mediodía": "Midday",
   "Tarde": "Evening",

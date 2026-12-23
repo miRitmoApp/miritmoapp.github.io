@@ -15,6 +15,7 @@ Tu día, en orden. App personal (PWA) para iPhone: inicio, calendario con Google
 - `js/scene` y `scene` — el paisaje de Inicio: el motor que lo pinta y sus fotos. Si cambian las fotos, sube el número de `ritmo-paisaje-1` en `js/scene/scene.js`, en `sw.js` y en `conoce/lago.js`
 - `js/i18n` — un diccionario por idioma; el código se escribe en español
 - `conoce` — la página de presentación. Al bajar pasa un día entero en el lago: `viaje.js` decide qué se ve en cada parada, `lago.js` lo pinta con las fotos de `scene`, `movil` son las fotos del móvil y `web.js` lleva el resto (lista de espera incluida). Con `?prueba` en la dirección se puede mirar por dentro desde la consola
+- `conoce/idiomas.js` y `conoce/idiomas` — esa página, `privacy.html` y `terminos.html` en los otros 5 idiomas. El español está escrito en cada página y es la clave de los diccionarios (`idiomas/xx.js` y `idiomas/legal/xx.js`): al cambiar un texto, cambia también su clave en todos. Con `?lang=en` se ve en un idioma concreto. Si la web cambia de dirección, cámbiala en las líneas `og:` y `hreflang` de `conoce/index.html`
 - `data` — la lista de comercios con la que se reconoce en qué se ha gastado cada pago; `data/LEEME.txt` explica de dónde sale
 - `tools` — lo que fabrica esa lista y, en `tools/escena`, las fotos del paisaje y las del móvil de la presentación (`LEEME.txt` dice cómo); no se carga en la app
 
