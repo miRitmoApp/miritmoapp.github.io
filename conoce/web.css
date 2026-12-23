@@ -68,6 +68,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: 100vh; hei
 .reloj { display: inline-flex; align-items: center; height: 26px; margin-left: -1px; padding: 0 10px; border-radius: 999px; background: var(--cristal); box-shadow: var(--filo); color: #fff; font-size: 13px; letter-spacing: 0; font-variant-numeric: tabular-nums; -webkit-backdrop-filter: var(--vidrio); backdrop-filter: var(--vidrio); text-shadow: none; }
 .texto { display: grid; gap: 12px; align-content: start; }
 .texto > p:not(.eyebrow) { font-size: 17px; line-height: 1.42; color: rgba(255,255,255,.92); max-width: 27em; text-wrap: pretty; }
+.js .portada h1 { white-space: nowrap; }
 .portada h1 { font-size: clamp(50px, min(19.4vw, 11.4vh), 96px); line-height: .94; letter-spacing: -.055em; }
 .portada .lead { max-width: 25em; }
 .portada-alto { display: grid; gap: 14px; }
@@ -336,6 +337,11 @@ input[type=email]:focus { outline: 2px solid var(--text); outline-offset: 0; bor
 .foot > * { max-width: 1160px; margin: 0 auto; }
 .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 96px max(var(--pad), calc(50vw - 540px)) calc(32px + env(safe-area-inset-bottom)); }
 .foot > * { margin: 0; } .foot nav { display: flex; gap: 20px; }
+.idioma { position: relative; display: inline-flex; align-items: center; gap: 7px; } .idioma[hidden] { display: none; } .idioma .i { width: 17px; height: 17px; }
+.idioma select { appearance: none; -webkit-appearance: none; font: inherit; color: inherit; background: none; border: 0; padding: 12px 18px 12px 0; margin: -12px 0; cursor: pointer; border-radius: 8px; } .idioma select option { color: #111; background: #fff; }
+.idioma::after { content: ""; position: absolute; right: 3px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; } .idioma:hover { color: var(--text); }
+.traduciendo .nav, .traduciendo main, .traduciendo .foot { visibility: hidden; animation: ya .01s 4s forwards; } @keyframes ya { to { visibility: visible; } }  /* si el diccionario no llega, se ve en español */
+:root:not(.js) .nav { position: absolute; }
 .foot a { text-decoration: none; } .foot a:hover { color: var(--text); }
 
 /* Aparición suave al bajar */

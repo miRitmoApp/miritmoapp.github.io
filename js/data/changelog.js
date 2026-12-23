@@ -2,7 +2,7 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
-    version: '2.9.0', date: '2026-12-22', title: 'Tu día, en un paisaje',
+    version: '2.9.1', before: ['2.9.0'], date: '2026-12-22', title: 'Tu día, en un paisaje',
     items: [
       { emoji: '🏔️', title: 'Un Inicio nuevo', text: 'Un anillo gigante sobre un lago, entre montañas. La luz cambia con la hora de verdad: amanece, atardece y sale la luna.' },
       { emoji: '👆', title: 'Desliza y pasan las horas', text: 'Mueve el dedo por el paisaje: el sol recorre el anillo y ves lo que tienes a cada hora. Al soltar, vuelve a ahora.' },

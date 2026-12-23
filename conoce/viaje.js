@@ -1,6 +1,7 @@
 // El viaje de la página de presentación: al bajar pasa un día entero en el lago y en cada parada sale del agua el móvil
 // con una función. Aquí se decide qué se ve en cada momento (hora, cámara, móvil, luz del anillo); pintar lo hace lago.js.
 import { crearLago, SOL } from './lago.js';
+import { t as enIdioma } from './idiomas.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const raiz = document.documentElement, viaje = $('#viaje'), escena = $('#escena'), lienzo = $('#lago'), movil = $('#movil'), foto = $('.movil-foto'), estrellas = $('#estrellas'), pro = $('#pro'), proLago = $('#pro-lago');
@@ -20,8 +21,13 @@ let lago = null, W = 0, H = 0, PASO = 1000, ancha = false, R0 = { r: 150 };
 /* ───────── Medidas: la cámara y el móvil se ajustan al hueco que deja el texto en cada pantalla ───────── */
 
 const horizonte = (pie, r) => pie - r * .1264;      // el pie del anillo queda un poco por debajo del horizonte
+// En otros idiomas el título puede ser más largo: se encoge lo justo para que quepa
+function encaja() {
+  const h1 = $('h1', paradas[0].el), st = getComputedStyle(paradas[0].el), hueco = paradas[0].el.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight); h1.style.fontSize = '';
+  const sobra = h1.scrollWidth / hueco; if (sobra > 1.002) h1.style.fontSize = `${parseFloat(getComputedStyle(h1).fontSize) / sobra * .99}px`;
+}
 function mide() {
-  const antes = W; W = escena.clientWidth; H = paradas[0].el.clientHeight; PASO = viaje.offsetHeight / ALTOS * TRAMO; ancha = matchMedia('(min-width: 860px), (min-width: 600px) and (max-height: 520px)').matches;      // la misma condición que en web.css
+  const antes = W; W = escena.clientWidth; encaja(); H = paradas[0].el.clientHeight; PASO = viaje.offsetHeight / ALTOS * TRAMO; ancha = matchMedia('(min-width: 860px), (min-width: 600px) and (max-height: 520px)').matches;      // la misma condición que en web.css
   const lado = Math.min(W * .2, 280);
   for (const p of paradas) {
     const fin = p.texto ? p.texto.offsetTop + p.texto.offsetHeight : 0, mando = p.mando && !ancha ? p.mando.offsetTop : H - (ancha ? 0 : 20), cx = ancha ? W / 2 + (p.izquierda ? -lado : lado) : W / 2;
@@ -219,7 +225,7 @@ const elige = (p, nombre) => { p.foto = nombre; $$('[data-foto]', p.mando).forEa
 }
 { // Tareas: cada una que marcas enciende un trozo del anillo gigante
   const p = porId.tareas, botones = $$('.tareas button', p.el), cuenta = $('.cuenta b', p.el), debajo = $('.cuenta span', p.el); let tocado = false;
-  const pinta = (fiesta) => { const n = botones.filter((b) => b.getAttribute('aria-pressed') === 'true').length, q = botones.length - n; p.luz = n / botones.length; cuenta.textContent = q ? `${n} de ${botones.length}` : '¡Hecho!'; debajo.textContent = q > 1 ? `Te quedan ${q} tareas` : q ? 'Te queda 1 tarea' : 'Día completado'; if (fiesta) { vista.destello = q ? .8 : 1.6; if (!q && lago && !quieto) for (let k = 0; k < 4; k++) lago.onda(p.cam.cx + (k - 1.5) * p.cam.r * .62, lago.pie(p.cam) + 12, 1.1, k * 120); } if (lago) lago.despierta(); };
+  const pinta = (fiesta) => { const n = botones.filter((b) => b.getAttribute('aria-pressed') === 'true').length, q = botones.length - n; p.luz = n / botones.length; cuenta.textContent = q ? enIdioma('{} de {}', n, botones.length) : enIdioma('¡Hecho!'); debajo.textContent = q > 1 ? enIdioma('Te quedan {} tareas', q) : enIdioma(q ? 'Te queda 1 tarea' : 'Día completado'); if (fiesta) { vista.destello = q ? .8 : 1.6; if (!q && lago && !quieto) for (let k = 0; k < 4; k++) lago.onda(p.cam.cx + (k - 1.5) * p.cam.r * .62, lago.pie(p.cam) + 12, 1.1, k * 120); } if (lago) lago.despierta(); };
   const marca = (b) => { const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(si)); pinta(si); };
   botones.forEach((b) => b.addEventListener('click', () => { tocado = true; marca(b); }));
   p.llega = () => { if (!tocado && !quieto) setTimeout(() => { if (vista.i === p.i && !tocado) { tocado = true; marca(botones[1]); } }, 1500); };

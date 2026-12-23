@@ -1493,7 +1493,7 @@ export default {
   "{} de media · te tocan {n}–{n} h": "{} on average · you need {n}–{n} h",
   "Con {n} noche más afino el estudio": "With {n} more night I'll fine-tune the study",
   "Con {n} noches más afino el estudio": "With {n} more nights I'll fine-tune the study",
-  "Esta noche: {}": "Tonight: {}",
+  "Esta noche: {}": "Last night: {}",
   "Media {}": "Average {}",
   "Lo recomendado ({n}–{n} h)": "Recommended ({n}–{n} h)",
   "Faltan {}": "{} short",

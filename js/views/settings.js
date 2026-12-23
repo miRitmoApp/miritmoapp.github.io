@@ -22,7 +22,7 @@ import * as Reminders from '../domain/reminders.js';
 import { openReminders } from '../ui/reminders.js';
 import { mailLinks, gmailLink } from '../ui/mail.js';
 
-export const VERSION = '2.9.0';
+export const VERSION = '2.9.1';
 
 export function openSettings(focus) {
   const body = h('div', { class: 'settings' });

@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que abra al instante y funcione sin conexión.
 // Sube VERSION cada vez que cambies archivos para que el iPhone descargue la versión nueva.
-const VERSION = 'ritmo-2.9.0';
+const VERSION = 'ritmo-2.9.1';
 const PLACES = 'ritmo-lugares'; // la lista de comercios (1,7 MB): la guarda js/domain/places.js y sirve para varias versiones
 const SCENE = 'ritmo-paisaje-1'; // las fotos del paisaje de Inicio: las guarda js/scene/scene.js (si cambian, sube el número en los dos)
 const SHELL = [
