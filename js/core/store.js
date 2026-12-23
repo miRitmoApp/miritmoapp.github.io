@@ -21,6 +21,8 @@ const defaults = () => ({
     theme: 'auto',            // auto | light | dark
     remindDays: 2,            // aviso de cobro: días antes
     eventReminders: null,     // avisos de los eventos nuevos, en minutos antes ([1440, 60]); null = los de tu Google Calendar
+    dayReminders: null,       // lo mismo para los de todo el día (−540 = a las 9:00 del mismo día); null = a las 9:00
+    tasksToCalendar: true,    // las tareas con día salen también en Google Calendar
     googleClientId: '',
     calendarId: 'primary',
     subsToCalendar: true,     // crear los cobros como eventos con aviso en Google Calendar
@@ -32,7 +34,8 @@ const defaults = () => ({
     since: Date.now(),        // desde cuándo hay datos en este teléfono (sirve para ver si el móvil los borra)
   },
   tasks: [],                  // { id, title, note, date|null, repeat:{type:'none'|'daily'|'weekdays'|'custom', days:[1..7]}, done:bool, doneAt, createdAt }
-  completions: {},            // { 'AAAA-MM-DD': [idTareaRepetida, …] }
+  completions: {},            // { 'AAAA-MM-DD': [idTareaRepetida, 'ev:'+idEvento, …] }
+  taskCal: {},                // qué tareas están en Google Calendar: { idTarea: { id, cal, sig, at } } (ver domain/task-calendar.js)
   expenses: [],               // { id, amount, categoryId, note, date:'AAAA-MM-DD', createdAt }
   categories: DEFAULT_CATEGORIES,
   budget: 0,                  // presupuesto mensual opcional

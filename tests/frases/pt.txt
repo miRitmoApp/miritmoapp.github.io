@@ -134,7 +134,7 @@ exame de história na segunda, avisa-me no dia antes
 entregar o trabalho na segunda, avisa-me no dia antes
   EVENTO «Entregar o trabalho» lun 28/12 todo el día avisos [900]
 aniversário da Ana na segunda, avisa-me nesse dia às 9h
-  EVENTO «Aniversário da Ana» lun 28/12 09:00–10:00 YEARLY avisos [0]
+  EVENTO «Aniversário da Ana» lun 28/12 todo el día YEARLY avisos [-540]
 reunião todas as segundas às 17h, avisa-me dez minutos antes
   EVENTO «Reunião» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
 comprar leite e lembra-me de ligar à mãe
@@ -190,3 +190,5 @@ treino amanhã às 18h e chegar 10 minutos antes
   EVENTO «Treino» mié 23/12 18:00–19:00 nota: Chegar 10 minutos antes.
 amanhã às 10 vou ter com a Marta, avisa-me uma hora antes
   EVENTO «Ter com a Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]
+viagem a Roma na segunda, avisa-me no próprio dia às 10
+  EVENTO «Viagem a Roma» lun 28/12 todo el día avisos [-600]

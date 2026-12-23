@@ -766,9 +766,9 @@ levantarme mañana a las 7 con alarma
 mañana dormir sin alarma
   TAREA «Dormir sin alarma» mié 23/12
 el lunes es el cumple de Marta, avísame ese día a las 9
-  EVENTO «Cumple de Marta» lun 28/12 09:00–10:00 YEARLY avisos [0]
+  EVENTO «Cumple de Marta» lun 28/12 todo el día YEARLY avisos [-540]
 el lunes es el cumple de Marta, avísame el mismo día por la mañana
-  EVENTO «Cumple de Marta» lun 28/12 09:00–10:00 YEARLY avisos [0]
+  EVENTO «Cumple de Marta» lun 28/12 todo el día YEARLY avisos [-540]
 mañana peluquería a las 11 avísame una hora antes y el jueves dentista a las 5 avísame un día antes
   EVENTO «Peluquería» mié 23/12 11:00–12:00 avisos [60]
   EVENTO «Dentista» jue 24/12 17:00–18:00 avisos [1440]
@@ -991,3 +991,13 @@ mañana examen a las 9 y estar allí media hora antes
   EVENTO «Examen» mié 23/12 09:00–10:00 nota: Estar allí media hora antes.
 llegar 10 minutos antes al entrenamiento de mañana a las 6
   EVENTO «Llegar 10 minutos antes al entrenamiento» mié 23/12 18:00–19:00
+el 12 de enero viaje a Roma, avísame el mismo día a las 5
+  EVENTO «Viaje a Roma» mar 12/1 todo el día avisos [-1020]
+el lunes excursión, con dos avisos, uno el día antes y otro el mismo día a las 8
+  EVENTO «Excursión» lun 28/12 todo el día avisos [900,-480]
+el lunes excursión con dos avisos
+  EVENTO «Excursión» lun 28/12 todo el día avisos [900,-540]
+el viernes examen de historia todo el día, avísame ese día a las 7 de la mañana
+  EVENTO «Examen de historia» vie 25/12 todo el día avisos [-420]
+el lunes comprar pan, avísame ese día a las 9
+  EVENTO «Comprar pan» lun 28/12 09:00–09:30 avisos [0]

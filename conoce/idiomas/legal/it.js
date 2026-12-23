@@ -1,6 +1,7 @@
 // Privacidad y términos en italiano. La clave es el texto en español de privacy.html y terminos.html; ver conoce/idiomas.js
 export default {
   "Última actualización: 22 de diciembre de 2026": "Ultimo aggiornamento: 22 dicembre 2026",
+  "Última actualización: 23 de diciembre de 2026": "Ultimo aggiornamento: 23 dicembre 2026",
   "Traducción del original en español. Si algo no coincide, vale la versión en español.": "Tradotto dallo spagnolo. In caso di differenze vale la versione spagnola.",
   "Ver en español": "Leggi in spagnolo",
   "o desde": "o da",
@@ -16,7 +17,7 @@ export default {
   "Ritmo es un proyecto independiente desarrollado en España. Para cualquier duda sobre privacidad o para ejercer tus derechos, escríbenos a": "Ritmo è un progetto indipendente sviluppato in Spagna. Per qualsiasi dubbio sulla privacy o per esercitare i tuoi diritti, scrivici a",
   "2. Qué datos usa Ritmo y dónde se guardan": "2. Quali dati usa Ritmo e dove vengono salvati",
   "Tareas, gastos, suscripciones, eventos, notas de sueño, fotos y modo niños:": "Attività, spese, abbonamenti, eventi, note sul sonno, foto e modalità bambini:",
-  "se guardan solo en el almacenamiento de tu teléfono. No se envían a ningún servidor de Ritmo.": "vengono salvati solo nella memoria del tuo telefono. Non vengono inviati a nessun server di Ritmo.",
+  "se guardan en el almacenamiento de tu teléfono. No se envían a ningún servidor de Ritmo. Si conectas Google, tus eventos y las tareas que tienen día se guardan también en tu Google Calendar; lo de las tareas se puede apagar en Ajustes.": "vengono salvati nella memoria del tuo telefono. Non vengono inviati a nessun server di Ritmo. Se colleghi Google, i tuoi eventi e le attività che hanno una data vengono salvati anche nel tuo Google Calendar; per le attività puoi disattivarlo nelle Impostazioni.",
   "Sin cuentas:": "Senza account:",
   "Ritmo no te pide registrarte ni crea ningún perfil tuyo en internet.": "Ritmo non ti chiede di registrarti e non crea nessun tuo profilo su internet.",
   "Categoría de cada pago:": "Categoria di ogni pagamento:",
@@ -30,7 +31,7 @@ export default {
   "Ver la lista de tus calendarios": "Vedere l’elenco dei tuoi calendari",
   "Que elijas en qué calendario se apuntan las cosas y recordar en tu teléfono qué cuenta conectaste.": "Farti scegliere in quale calendario segnare le cose e ricordare sul tuo telefono quale account hai collegato.",
   "Ver y editar eventos": "Vedere e modificare gli eventi",
-  "Enseñarte tu agenda en Inicio y en Calendario. Crear los eventos que dictas o escribes, los avisos de cobro de tus suscripciones y el aviso para dormir; editarlos o borrarlos cuando tú lo pides. Si activas los pagos automáticos, leer y borrar solo los eventos auxiliares «Pago Ritmo» que crea tu propio Atajo.": "Mostrarti la tua agenda in Home e in Calendario. Creare gli eventi che detti o scrivi, gli avvisi di addebito dei tuoi abbonamenti e l’avviso per andare a dormire; modificarli o eliminarli quando lo chiedi tu. Se attivi i pagamenti automatici, leggere ed eliminare solo gli eventi di servizio «Pago Ritmo» creati dal tuo stesso comando rapido.",
+  "Enseñarte tu agenda en Inicio y en Calendario. Crear los eventos que dictas o escribes, los avisos de cobro de tus suscripciones, el aviso para dormir, los recordatorios del mismo día y las tareas que tienen día; editarlos o borrarlos cuando tú lo pides. Si activas los pagos automáticos, leer y borrar solo los eventos auxiliares «Pago Ritmo» que crea tu propio Atajo.": "Mostrarti la tua agenda in Home e in Calendario. Creare gli eventi che detti o scrivi, gli avvisi di addebito dei tuoi abbonamenti, l’avviso per andare a dormire, i promemoria del giorno stesso e le attività che hanno una data; modificarli o eliminarli quando lo chiedi tu. Se attivi i pagamenti automatici, leggere ed eliminare solo gli eventi di servizio «Pago Ritmo» creati dal tuo stesso comando rapido.",
   "Carpeta privada de la app en Drive": "Cartella privata dell’app in Drive",
   "Solo si activas la copia automática: guardar y recuperar una copia de seguridad de tus datos de Ritmo. Es un espacio oculto al que solo Ritmo tiene acceso; Ritmo no puede ver el resto de tu Drive.": "Solo se attivi il backup automatico: salvare e recuperare un backup dei tuoi dati di Ritmo. È uno spazio nascosto a cui può accedere solo Ritmo; Ritmo non può vedere il resto del tuo Drive.",
   "Todo ocurre": "Tutto avviene",

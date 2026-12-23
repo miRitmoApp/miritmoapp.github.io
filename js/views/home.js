@@ -137,7 +137,7 @@ function heroLine(done, total) {
 
 function agendaCard(ctx, now) {
   const evs = Events.on(now);
-  const upcoming = evs.filter((e) => e.allDay || e.end > now);
+  const upcoming = evs.filter((e) => (e.allDay || e.end > now) && !Tasks.isEventDone(e.id)); // lo que ya has marcado en Tareas no sale
   const loading = Events.googleOn() && !Events.hasMonth(now.getFullYear(), now.getMonth()) && Events.status.state === 'loading';
   const body = loading
     ? h('div', null, h('div', { class: 'skeleton', style: { height: '18px', width: '70%', margin: '6px 0 12px' } }), h('div', { class: 'skeleton', style: { height: '18px', width: '45%' } }))

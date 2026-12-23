@@ -336,5 +336,5 @@ body.lang-switching #app, body.lang-switching #layer { opacity: 0; transition: o
 .rem-time::-webkit-calendar-picker-indicator { display: none; }
 .rem-time:focus-visible { box-shadow: 0 0 0 1.5px var(--line-strong); }
 .rem-warn { color: var(--danger); }
-.rem-note { margin: 2px 4px 0; line-height: 1.4; }
+.rem-note { margin: 8px 4px 0; line-height: 1.4; }
 .rem-foot .link-btn { padding: 12px 4px 4px; }

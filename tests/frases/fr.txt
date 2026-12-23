@@ -134,7 +134,7 @@ examen d'histoire lundi, préviens-moi la veille
 rendre le devoir lundi, préviens-moi la veille
   EVENTO «Rendre le devoir» lun 28/12 todo el día avisos [900]
 anniversaire de Léa lundi, préviens-moi ce jour-là à 9h
-  EVENTO «Anniversaire de Léa» lun 28/12 09:00–10:00 YEARLY avisos [0]
+  EVENTO «Anniversaire de Léa» lun 28/12 todo el día YEARLY avisos [-540]
 réunion tous les lundis à 17h, préviens-moi dix minutes avant
   EVENTO «Réunion» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
 acheter du lait et rappelle-moi d'appeler maman
@@ -194,3 +194,5 @@ dîner avec Ana et Olivier samedi à 20h
   EVENTO «Dîner avec Ana et Olivier» sáb 26/12 20:00–21:00
 demain à 10h je vois Marta, préviens-moi une heure avant
   EVENTO «Voir Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]
+voyage à Rome lundi, préviens-moi le jour même à 10h
+  EVENTO «Voyage à Rome» lun 28/12 todo el día avisos [-600]

@@ -28,7 +28,7 @@ export function forDay(k = todayKey()) {
     if (isRoutine(t)) { if (appliesOn(t, k)) out.push({ t, done: isDone(t, k), overdue: false }); continue; }
     const d = t.date || today;
     if (d === k) out.push({ t, done: !!t.done, overdue: false });
-    else if (k === today && d < today && (!t.done || (t.doneAt && t.doneAt.slice(0, 10) === today))) out.push({ t, done: !!t.done, overdue: true });
+    else if (k === today && d < today && (!t.done || (t.doneAt && key(new Date(t.doneAt)) === today))) out.push({ t, done: !!t.done, overdue: true });
   }
   // Pendientes primero (atrasadas arriba), luego por hora de creación; hechas al final
   return out.sort((a, b) => (a.done - b.done) || (b.overdue - a.overdue) || ((a.t.order ?? 0) - (b.t.order ?? 0)) || a.t.createdAt.localeCompare(b.t.createdAt));
@@ -59,6 +59,17 @@ export function toggle(id, k = todayKey(), opts) {
     } else { t.done = !t.done; t.doneAt = t.done ? new Date().toISOString() : null; }
   }, opts);
 }
+
+/** Un evento del calendario también se puede dar por hecho, cada día por su lado. No cuenta para el anillo ni la racha. */
+const eventMark = (id) => `ev:${id}`;
+export const isEventDone = (id, k = todayKey()) => (get().completions[k] || []).includes(eventMark(id));
+export const toggleEvent = (id, k = todayKey(), opts) => update((s) => {
+  const l = s.completions[k] || (s.completions[k] = []), i = l.indexOf(eventMark(id));
+  i >= 0 ? l.splice(i, 1) : l.push(eventMark(id));
+}, opts);
+
+/** Las tareas puntuales de un día (sin rutinas ni atrasadas de otros días): las que se marcan en el calendario. */
+export const single = (k) => get().tasks.filter((t) => !isRoutine(t) && t.date === k);
 
 export function save(data) {
   update((s) => {

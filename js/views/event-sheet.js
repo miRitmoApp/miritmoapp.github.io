@@ -111,7 +111,7 @@ function eventFields(init, event = null) {
 /** El selector de avisos del evento. Solo donde alguien pueda avisar: Google Calendar. */
 function eventReminders(event, said, allDay, start, repeats) {
   if (event ? event.source === 'local' : !Events.googleOn()) return null;
-  if (!event) return reminderPicker({ list: said || Reminders.forNew(allDay), allDay, start, repeats });
+  if (!event) return reminderPicker({ list: said, fresh: said ? null : (day) => Reminders.inTime(start(), day, repeats()), allDay, start, repeats });
   const now = Reminders.of(event);
   const google = !allDay && now && now.auto && G.defaultReminders();
   const list = (now && now.list) || (google ? google.popup : null);
@@ -160,7 +160,7 @@ async function saveEvent(data, existing) {
   try {
     const r = existing ? await Events.edit(existing, data) : await Events.create(data);
     haptic(12);
-    toast(r && r.source === 'pending' ? 'Sin conexión: se subirá a Google en cuanto vuelva' : existing ? 'Evento actualizado' : `Añadido a ${destination()}`, { ico: 'check' });
+    toast(r && r.source === 'pending' ? 'Sin conexión: se subirá a Google en cuanto vuelva' : r && r.late ? 'Guardado. El aviso del mismo día se pondrá en cuanto haya conexión' : existing ? 'Evento actualizado' : `Añadido a ${destination()}`, { ico: 'check' });
     return true;
   } catch (e) { toast(e.message || 'No se pudo guardar'); return false; }
 }
@@ -184,6 +184,7 @@ export function openEventForm({ event, date, draft, label, onSave, other } = {})
       if (scope === 'all') {
         try { await Events.setSeriesReminders(event, data.reminders); } catch (e) { toast(e.message || 'No se pudo guardar'); return false; }
         if (!f.changed()) { haptic(12); toast('Avisos cambiados en todos los días', { ico: 'check' }); return true; }
+        event.rem = { list: data.reminders, email: (event.rem && event.rem.email) || [] }; // ya los lleva: al guardar lo demás se quedan
         delete data.reminders;
       }
     }
@@ -244,7 +245,7 @@ export function addToPhoneCalendar(ev) {
     ev.allDay ? `DTEND;VALUE=DATE:${day(ev.end)}` : `DTEND:${utc(ev.end)}`,
     `SUMMARY:${esc(ev.title || 'Evento')}`, ev.location ? `LOCATION:${esc(ev.location)}` : null, ev.rrule ? ev.rrule : null, ev.note && !isHtml(ev.note) ? `DESCRIPTION:${esc(ev.note)}` : null,
     // Con los avisos de siempre, para que el teléfono avise aunque no haya Google Calendar
-    ...(ev.reminders || Reminders.forNew(ev.allDay)).flatMap((m) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(ev.title || 'Evento')}`, `TRIGGER:-PT${m}M`, 'END:VALARM']),
+    ...(ev.reminders || Reminders.inTime(ev.start, ev.allDay, !!ev.rrule)).flatMap((m) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(ev.title || 'Evento')}`, `TRIGGER:${m < 0 ? '' : '-'}PT${Math.abs(m)}M`, 'END:VALARM']),
     'END:VEVENT', 'END:VCALENDAR'].filter(Boolean);
   const file = new File([lines.join('\r\n')], `${(ev.title || 'evento').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'evento'}.ics`, { type: 'text/calendar' });
   const url = URL.createObjectURL(file);

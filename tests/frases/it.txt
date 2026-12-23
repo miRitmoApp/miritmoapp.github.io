@@ -134,7 +134,7 @@ esame di storia lunedì, avvisami il giorno prima
 consegnare il compito lunedì, avvisami il giorno prima
   EVENTO «Consegnare il compito» lun 28/12 todo el día avisos [900]
 compleanno di Anna lunedì, avvisami quel giorno alle 9
-  EVENTO «Compleanno di Anna» lun 28/12 09:00–10:00 YEARLY avisos [0]
+  EVENTO «Compleanno di Anna» lun 28/12 todo el día YEARLY avisos [-540]
 riunione ogni lunedì alle 17, avvisami dieci minuti prima
   EVENTO «Riunione» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
 comprare il latte e ricordami di chiamare la mamma
@@ -182,3 +182,5 @@ allenamento domani alle 18 e arrivare 10 minuti prima
   EVENTO «Allenamento» mié 23/12 18:00–19:00 nota: Arrivare 10 minuti prima.
 domani alle 10 mi vedo con Marta, avvisami un'ora prima
   EVENTO «Incontrare Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]
+viaggio a Roma lunedì, avvisami il giorno stesso alle 10
+  EVENTO «Viaggio a Roma» lun 28/12 todo el día avisos [-600]

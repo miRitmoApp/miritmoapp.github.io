@@ -262,18 +262,23 @@ const inMinutes = (now, n) => new Date(Math.ceil((now.getTime() + n * 60000) / 6
 
 /**
  * Cuándo es un aviso a hora fija («la noche de antes», «el mismo día a las 9»). Si no se dice si es de la mañana o de la
- * tarde: el día de antes, por la tarde («a las 9» son las 21:00, ya en casa); el mismo día, la última que llega a tiempo.
+ * tarde: el día de antes, por la tarde («a las 9» son las 21:00, ya en casa); el mismo día, la última que llega a tiempo
+ * o, si es de todo el día, por la mañana («a las 9») salvo que suene a tarde («a las 5»).
  */
-function alertAt(a, start, now) {
+function alertAt(a, start, now, allDay) {
   if (a.when) return a.when;
   const day = a.date || addDays(startOfDay(start), -a.days), x = a.time || { part: 'manana' };
   if (x.h == null) return setTime(day, PART_HOUR[x.part], 0);
   if (x.exact || x.part) { const g = pickHour(x, x.part, {}); return setTime(addDays(day, g.plus), g.h, x.m); }
   const [am, pm] = [x.h % 12, (x.h % 12) + 12].map((h) => setTime(day, h, x.m)), same = +startOfDay(start) === +day;
+  if (same && allDay) { const l = x.h > 7 && x.h < 12 ? [am, pm] : [pm, am]; return l.find((d) => d > now) || l[0]; }
   const early = !same && (a.date ? x.h > 7 : x.h > 10); // un día que se ha dicho, como cualquier otra hora; «el día antes», por la tarde
   const order = early ? [am, pm] : [pm, am];
   return order.find((d) => d < start && d > now) || order[0];
 }
+
+/** Cuántos minutos antes de que empiece es un aviso. Los del mismo día de algo de todo el día, en negativo y según el reloj. */
+const minutesTo = (at, start, allDay) => (allDay && +startOfDay(at) === +startOfDay(start) ? -(at.getHours() * 60 + at.getMinutes()) : Math.round((start - at) / 60000));
 
 /** Lo que queda de la frase al apartar fechas y horas, sin las preposiciones que las unían («para el jueves»). */
 function leftover(original, spans) {
@@ -519,9 +524,13 @@ function split(text, now) {
   return out.map((x) => x.trim()).filter(Boolean);
 }
 
+const ALL_DAY = /(?<![\p{L}\d])(?:(?:durante|dura|que dura|de) )?(?:todo el dia|all day(?: long)?|toute la journee|(?:o )?dia (?:todo|inteiro)|todo o dia|tutto il giorno|(?:den )?ganzen tag|ganztagig)(?! (?:hasta|until|que|siguiente))(?![\p{L}\d])/u;
 /** base: el día y la parte del día que vienen de la frase anterior. */
 function one(original, now, base = {}) {
   const id = lang(), today = startOfDay(now);
+  // «…todo el día»: va al calendario y sin hora
+  const whole = ALL_DAY.exec(fold(original)), allDay = !!whole;
+  if (whole) original = `${original.slice(0, whole.index)} ${original.slice(whole.index + whole[0].length)}`.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
   const r = read(original, now), alerts = [...r.alerts.list];
   // «Recuérdame esta noche que a las 9 tengo dentista»: el dentista es lo primero que hay a esa hora después del aviso
   const told = alerts.find((a) => a.date || a.when);
@@ -530,9 +539,9 @@ function one(original, now, base = {}) {
     r.date = alertAt(told, same, now) < same ? day : addDays(day, 1);
   }
   if (!r.date && !r.repeat && r.relative == null) { r.date = base.date || null; if (r.hour == null && !r.part) r.part = base.part || null; }
-  // «El lunes es el cumple de Ana, avísame ese día a las 9»: Google no avisa el mismo día de algo que dura todo el día,
-  // así que se apunta a esa hora
-  if (r.date && r.hour == null && !r.part && r.relative == null) {
+  // «El lunes comprar pan, avísame ese día a las 9»: algo que se hace se apunta a esa hora. «El lunes es el cumple de
+  // Ana, avísame ese día a las 9» dura todo el día y avisa a esa hora
+  if (r.date && r.hour == null && !r.part && r.relative == null && !allDay && isAction(fold(unwrap(r.rest).s), id)) {
     const i = alerts.findIndex((a) => a.days === 0);
     if (i >= 0) { const x = alerts[i].time || {}; r.hour = x.h == null ? PART_HOUR[x.part || 'manana'] : pickHour(x, x.part, { early: true }).h; r.minute = x.m || 0; alerts[i] = { min: 0 }; }
   }
@@ -582,7 +591,7 @@ function one(original, now, base = {}) {
   else if (timed) kind = every && !yearly ? (word(W.CLASS_EVENT, said) || every === 'every' || every === 'monthly' ? 'event' : 'task') : 'event';
   else if (every) kind = ['every', 'monthly', 'yearly'].includes(every) ? 'event' : 'task'; // las tareas no se repiten cada 3 días o cada mes; el calendario sí
   else if (moment && r.part) kind = doing ? 'task' : 'event';
-  else kind = r.until || (isDayEvent && date) ? 'event' : 'task';
+  else kind = r.until || (isDayEvent && date) || (allDay && date) ? 'event' : 'task';
   // Las tareas no avisan: si ha pedido un aviso, va al calendario, que es quien puede darlo
   const forAlert = kind === 'task' && asked !== 'task' && !!(alerts.length || r.alerts.count || (nudge && (timed || r.part)));
   if (forAlert) { kind = 'event'; if (r.limit) date = r.limit; }
@@ -604,13 +613,13 @@ function one(original, now, base = {}) {
   const pinned = [];
   if (alerts.length && !evStart) needs = 'day';
   else for (const a of alerts) {
-    if (a.min == null) { const m = Math.round((evStart - alertAt(a, evStart, now)) / 60000); if (m >= 0) pinned.push(m); }
+    if (a.min == null) { const at = alertAt(a, evStart, now, !evTimed), m = minutesTo(at, evStart, !evTimed); if (m >= 0 || (!evTimed && m > -1440)) pinned.push(m); }
     else if (evTimed) reminders.push(a.min);
     else if (a.min && a.min % 1440 === 0) reminders.push(a.min - 540); // «un día antes» de algo de todo el día: a las 9
     else needs = 'hour'; // «una hora antes», pero no ha dicho la hora
   }
   reminders.push(...pinned);
-  if (!reminders.length && r.alerts.count > 1) reminders = evTimed ? [1440, 60] : [900, 240];
+  if (!reminders.length && r.alerts.count > 1) reminders = evTimed ? [1440, 60] : [900, -540];
   // «Recuérdame a las 5 llamar…» quiere el aviso a esa hora, no antes
   if (!reminders.length && evTimed && !r.before && (r.alerts.atTime || (nudge && doing) || r.relative != null || word(W.ALARM, name))) reminders = [0];
   if (r.alerts.mute) { reminders = []; pinned.length = 0; }

@@ -132,7 +132,7 @@ Geschichtsprüfung am Montag, erinnere mich am Tag vorher
 Aufsatz abgeben am Montag, erinnere mich am Tag vorher
   EVENTO «Aufsatz abgeben» lun 28/12 todo el día avisos [900]
 Geburtstag von Anna am Montag, erinnere mich an dem Tag um 9 Uhr
-  EVENTO «Geburtstag von Anna» lun 28/12 09:00–10:00 YEARLY avisos [0]
+  EVENTO «Geburtstag von Anna» lun 28/12 todo el día YEARLY avisos [-540]
 Besprechung jeden Montag um 17 Uhr, erinnere mich zehn Minuten vorher
   EVENTO «Besprechung» lun 28/12 17:00–18:00 WEEKLY;BYDAY=MO avisos [10]
 Milch kaufen und erinnere mich Mama anzurufen
@@ -172,3 +172,5 @@ Training morgen um 18 Uhr und 10 Minuten vorher da sein
   EVENTO «Training» mié 23/12 18:00–19:00 nota: 10 Minuten vorher da sein.
 Morgen um 10 treffe ich Marta, erinnere mich eine Stunde vorher
   EVENTO «Treffen mit Marta» mié 23/12 10:00–11:00 ¿o 22:00? avisos [60]
+Geburtstag von Ana am Montag, erinnere mich am selben Tag um 10
+  EVENTO «Geburtstag von Ana» lun 28/12 todo el día YEARLY avisos [-600]

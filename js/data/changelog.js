@@ -2,6 +2,15 @@
 // Para una versión nueva: añade un bloque arriba del todo (y sube VERSION en settings.js y sw.js).
 export const CHANGELOG = [
   {
+    version: '2.10.0', date: '2026-12-23', title: 'Tus tareas y tu calendario, juntos',
+    items: [
+      { emoji: '🔔', title: 'Avisos el mismo día', text: 'En los eventos de todo el día ya puedes elegir «El mismo día» y la hora que quieras. En Google Calendar verás un recordatorio corto a esa hora, que se borra solo al día siguiente.' },
+      { emoji: '✅', title: 'Tus tareas, en el calendario', text: 'Elige un día en Calendario y verás también sus tareas y rutinas, con su círculo para marcarlas.' },
+      { emoji: '🗓️', title: 'Y tu calendario, en Tareas', text: 'En «Hoy» sale también lo que tienes en el calendario, y lo puedes marcar al hacerlo.' },
+      { emoji: '📲', title: 'También en Google Calendar', text: 'Las tareas con día salen en tu Google Calendar y en el calendario del teléfono, si lo tienes unido. Si las mueves allí, Ritmo te sigue. Se apaga en Ajustes › Calendario.' },
+    ],
+  },
+  {
     version: '2.9.1', before: ['2.9.0'], date: '2026-12-22', title: 'Tu día, en un paisaje',
     items: [
       { emoji: '🏔️', title: 'Un Inicio nuevo', text: 'Un anillo gigante sobre un lago, entre montañas. La luz cambia con la hora de verdad: amanece, atardece y sale la luna.' },

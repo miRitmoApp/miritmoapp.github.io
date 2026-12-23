@@ -1,6 +1,7 @@
 // Privacidad y términos en inglés. La clave es el texto en español de privacy.html y terminos.html; ver conoce/idiomas.js
 export default {
   "Última actualización: 22 de diciembre de 2026": "Last updated: 22 December 2026",
+  "Última actualización: 23 de diciembre de 2026": "Last updated: 23 December 2026",
   "Traducción del original en español. Si algo no coincide, vale la versión en español.": "Translated from Spanish. If anything differs, the Spanish version is the one that applies.",
   "Ver en español": "Read it in Spanish",
   "o desde": "or from",
@@ -16,7 +17,7 @@ export default {
   "Ritmo es un proyecto independiente desarrollado en España. Para cualquier duda sobre privacidad o para ejercer tus derechos, escríbenos a": "Ritmo is an independent project developed in Spain. For any privacy question or to exercise your rights, write to us at",
   "2. Qué datos usa Ritmo y dónde se guardan": "2. What data Ritmo uses and where it’s stored",
   "Tareas, gastos, suscripciones, eventos, notas de sueño, fotos y modo niños:": "Tasks, spending, subscriptions, events, sleep notes, photos and kids mode:",
-  "se guardan solo en el almacenamiento de tu teléfono. No se envían a ningún servidor de Ritmo.": "kept only in your phone’s storage. They are not sent to any Ritmo server.",
+  "se guardan en el almacenamiento de tu teléfono. No se envían a ningún servidor de Ritmo. Si conectas Google, tus eventos y las tareas que tienen día se guardan también en tu Google Calendar; lo de las tareas se puede apagar en Ajustes.": "kept in your phone’s storage. They are not sent to any Ritmo server. If you connect Google, your events and the tasks that have a date are also saved in your own Google Calendar; you can turn this off for tasks in Settings.",
   "Sin cuentas:": "No accounts:",
   "Ritmo no te pide registrarte ni crea ningún perfil tuyo en internet.": "Ritmo doesn’t ask you to sign up and doesn’t create any online profile of you.",
   "Categoría de cada pago:": "Category of each payment:",
@@ -30,7 +31,7 @@ export default {
   "Ver la lista de tus calendarios": "See the list of your calendars",
   "Que elijas en qué calendario se apuntan las cosas y recordar en tu teléfono qué cuenta conectaste.": "Let you choose which calendar things are added to, and remember on your phone which account you connected.",
   "Ver y editar eventos": "See and edit events",
-  "Enseñarte tu agenda en Inicio y en Calendario. Crear los eventos que dictas o escribes, los avisos de cobro de tus suscripciones y el aviso para dormir; editarlos o borrarlos cuando tú lo pides. Si activas los pagos automáticos, leer y borrar solo los eventos auxiliares «Pago Ritmo» que crea tu propio Atajo.": "Show you your agenda in Home and in Calendar. Create the events you dictate or type, the charge reminders for your subscriptions and the bedtime reminder; edit or delete them when you ask. If you turn on automatic payments, read and delete only the helper events called “Pago Ritmo” that your own Shortcut creates.",
+  "Enseñarte tu agenda en Inicio y en Calendario. Crear los eventos que dictas o escribes, los avisos de cobro de tus suscripciones, el aviso para dormir, los recordatorios del mismo día y las tareas que tienen día; editarlos o borrarlos cuando tú lo pides. Si activas los pagos automáticos, leer y borrar solo los eventos auxiliares «Pago Ritmo» que crea tu propio Atajo.": "Show you your agenda in Home and in Calendar. Create the events you dictate or type, the charge reminders for your subscriptions, the bedtime reminder, the same-day reminders and the tasks that have a date; edit or delete them when you ask. If you turn on automatic payments, read and delete only the helper events called “Pago Ritmo” that your own Shortcut creates.",
   "Carpeta privada de la app en Drive": "The app’s private folder in Drive",
   "Solo si activas la copia automática: guardar y recuperar una copia de seguridad de tus datos de Ritmo. Es un espacio oculto al que solo Ritmo tiene acceso; Ritmo no puede ver el resto de tu Drive.": "Only if you turn on automatic backup: save and restore a backup of your Ritmo data. It’s a hidden space that only Ritmo can access; Ritmo can’t see the rest of your Drive.",
   "Todo ocurre": "Everything happens",

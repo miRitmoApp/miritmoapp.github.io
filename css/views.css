@@ -96,8 +96,13 @@
 .cal-day.sel > span { background: var(--ink); color: var(--on-ink); font-weight: 700; box-shadow: none; }
 .dots { display: flex; gap: 3px; height: 5px; }
 .dots b { width: 4px; height: 4px; border-radius: 50%; background: var(--text-2); }
+.dots b.task { background: none; box-shadow: inset 0 0 0 1.2px var(--text-2); width: 5px; height: 5px; margin-top: -.5px; } /* una tarea: círculo por rellenar */
+.day-tasks { margin-top: 22px; }
+.day-count { white-space: nowrap; }
+.day-add { margin: 8px 4px 0; }
 .event-row { align-items: stretch; }
 .ev-time { width: 46px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; font-size: 13px; line-height: 1.3; color: var(--text-2); }
+.ev-time span { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
 .ev-time b { color: var(--text); font-size: 15px; }
 .ev-bar { width: 3px; border-radius: 2px; background: var(--ink); flex-shrink: 0; }
 .banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 18px; padding: 14px 16px; }

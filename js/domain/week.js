@@ -24,11 +24,9 @@ function count(list) {
   return { done, total, pct: total ? done / total : null };
 }
 
-// Los eventos que pone Ritmo (la hora de dormir, los cobros) no son planes tuyos
-const OURS = /^(?:Creado por|Created by|Créé par|Criado pelo|Creato da|Erstellt von) Ritmo/;
 function eventsIn(list, now) {
   const from = list[0].d, to = addDays(list[6].d, 1), all = new Map();
-  for (const x of list) for (const e of Events.on(x.d)) if (!OURS.test(e.note || '')) all.set(e.id, e);
+  for (const x of list) for (const e of Events.on(x.d)) if (!Events.isOurs(e)) all.set(e.id, e);
   const l = [...all.values()], timed = l.filter((e) => !e.allDay);
   return { count: l.length, left: l.filter((e) => e.end > now).length, minutes: timed.reduce((n, e) => n + (Math.min(e.end, to) - Math.max(e.start, from)) / 60000, 0) };
 }
