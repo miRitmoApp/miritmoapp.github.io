@@ -70,12 +70,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: 100vh; hei
 .texto > p:not(.eyebrow) { font-size: 17px; line-height: 1.42; color: rgba(255,255,255,.92); max-width: 27em; text-wrap: pretty; }
 .js .portada h1 { white-space: nowrap; }
 .portada h1 { font-size: clamp(50px, min(19.4vw, 11.4vh), 96px); line-height: .94; letter-spacing: -.055em; }
-.portada .lead { max-width: 25em; }
+.portada .lead { max-width: 25em; } .portada .eyebrow { text-wrap: balance; }
 .portada-alto { display: grid; gap: 14px; }
 .viaje .btn { background: #fff; color: #0A0A0A; }
 .viaje .btn-ghost { background: var(--cristal); color: #fff; box-shadow: var(--filo); -webkit-backdrop-filter: var(--vidrio); backdrop-filter: var(--vidrio); }
-.cta { display: flex; gap: 10px; }
-.portada-bajo { display: grid; gap: 20px; }
+.cta { display: flex; gap: 10px; max-width: 100%; }
+/* Los lados de estos botones son elásticos: con un texto largo (hay 6 idiomas) se estrechan antes de partirlo en dos líneas */
+.cta .btn { min-width: 0; padding: 0; white-space: nowrap; } .cta .btn::before, .cta .btn::after { content: ""; width: var(--lado, 26px); min-width: 11px; }
+.portada-bajo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 
 /* Con JavaScript, la escena se queda fija y las paradas pasan en el mismo sitio */
 /* svh: alto con la barra del navegador a la vista (no cambia, mide el recorrido); lvh: con la barra escondida; dvh: lo que se ve ahora */
@@ -184,7 +186,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: 100vh; hei
 @media (max-height: 520px) {
   .js .parada { padding-top: calc(var(--nav) - 6px); padding-bottom: calc(14px + env(safe-area-inset-bottom)); padding-inline: max(var(--pad), env(safe-area-inset-left), env(safe-area-inset-right)); } .js .parada:not(.portada) { gap: 10px; }
   .parada h2 { font-size: 28px; } .texto { gap: 6px; } .texto > p:not(.eyebrow) { font-size: 14px; line-height: 1.36; } .pista, .say span, .portada .eyebrow { display: none; }
-  .portada h1 { font-size: min(9.6vw, 20vh); } .portada .lead { font-size: 15px; } .portada-bajo { gap: 10px; } .viaje .cta .btn { min-height: 44px; padding: 0 20px; font-size: 16px; }
+  .portada h1 { font-size: min(9.6vw, 20vh); } .portada .lead { font-size: 15px; } .portada-bajo { gap: 10px; } .viaje .cta .btn { --lado: 20px; min-height: 44px; font-size: 16px; }
   .js .baja { display: none; } .say { align-content: center; }
   .say, .misiones button, .tareas button, .pagos li { min-height: 38px; padding-block: 6px; border-radius: 13px; font-size: 14px; } .say b { font-size: 14px; } .tareas, .pagos, .misiones, .says { gap: 5px; } .horas button { padding: 0 12px; }
 }
@@ -336,7 +338,7 @@ input[type=email]:focus { outline: 2px solid var(--text); outline-offset: 0; bor
 .foot { position: relative; z-index: 3; background: var(--bg); color: var(--text-2); font-size: 14px; }
 .foot > * { max-width: 1160px; margin: 0 auto; }
 .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 96px max(var(--pad), calc(50vw - 540px)) calc(32px + env(safe-area-inset-bottom)); }
-.foot > * { margin: 0; } .foot nav { display: flex; gap: 20px; }
+.foot > * { margin: 0; } .foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .idioma { position: relative; display: inline-flex; align-items: center; gap: 7px; } .idioma[hidden] { display: none; } .idioma .i { width: 17px; height: 17px; }
 .idioma select { appearance: none; -webkit-appearance: none; font: inherit; color: inherit; background: none; border: 0; padding: 12px 18px 12px 0; margin: -12px 0; cursor: pointer; border-radius: 8px; } .idioma select option { color: #111; background: #fff; }
 .idioma::after { content: ""; position: absolute; right: 3px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; } .idioma:hover { color: var(--text); }

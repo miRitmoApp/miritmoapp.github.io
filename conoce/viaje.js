@@ -265,12 +265,13 @@ async function sinLago() { // Sin gráficos 3D: el paisaje fijo de la app, y el 
 export async function arranca() {
   mide(); const i = paradas.findIndex((p) => p.id && `#${p.id}` === location.hash); if (i > 0) irA(i, 'auto'); vista.p = bajado(); if (vista.p > .3) { vista.amanece = 1; paradas[0].el.classList.add('lista'); }
   addEventListener('scroll', alBajar, { passive: true });
-  try { lago = await crearLago(lienzo, { radioMinimo, alPerder: sinLago, horas: vista.amanece < 1 ? [6.25, 6.6, 7.05] : [paradas[Math.round(vista.p)].hora] }); if (!lago) throw new Error('sin WebGL'); } catch (e) { await sinLago(); alBajar(); return; }
-  await escribeTitulo(); raiz.classList.add('con-lago');
   new ResizeObserver(() => {
-    const w = W, h = H; mide(); if (W !== w) { escribeTitulo(); lago.mide(); } else if (H !== h) { asoma(); if (!quieto) $$('.mando, .portada-bajo').forEach((el) => el.animate([{ transform: `translateY(${h - H}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' })); }
+    const w = W, h = H; mide(); if (!lago) return;
+    if (W !== w) { escribeTitulo(); lago.mide(); } else if (H !== h) { asoma(); if (!quieto) $$('.mando, .portada-bajo').forEach((el) => el.animate([{ transform: `translateY(${h - H}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' })); }
     lago.despierta();
   }).observe(paradas[0].el);
+  try { lago = await crearLago(lienzo, { radioMinimo, alPerder: sinLago, horas: vista.amanece < 1 ? [6.25, 6.6, 7.05] : [paradas[Math.round(vista.p)].hora] }); if (!lago) throw new Error('sin WebGL'); } catch (e) { await sinLago(); alBajar(); return; }
+  await escribeTitulo(); raiz.classList.add('con-lago');
   lago.alPaso(paso); alBajar(); lago.despierta(); const luego = globalThis.requestIdleCallback || ((f) => setTimeout(f, 1200)); luego(() => lago && lago.baja());
 }
 if (location.search.includes('prueba')) globalThis.__viaje = { vista, paradas, mov, SOL, get lago() { return lago; } };

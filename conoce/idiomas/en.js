@@ -22,7 +22,7 @@ export default {
   "Él lo apunta.": "He’ll note it.",
   "Habla o escribe como lo harías con un amigo. Toca una frase y mira qué hace:": "Talk or type as you would to a friend. Tap a phrase and see what he does:",
   "«El lunes, dentista a las 5»": "“Dentist on Monday at 5pm”",
-  "Lo pone en tu calendario, con su día y su hora.": "Puts it in your calendar, with the right day and time.",
+  "Lo pone en tu calendario, con su día y su hora.": "Adds it to your calendar, with day and time.",
   "«12 € en la cena»": "“€12 on dinner”",
   "Lo suma a tus gastos, ya en su categoría.": "Adds it to your spending, in the right category.",
   "«¿Qué tengo mañana?»": "“What’s on tomorrow?”",

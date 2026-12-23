@@ -3,7 +3,7 @@ export default {
   "Ritmo · Tu día, en orden": "Ritmo · Ogni giorno, in ordine",
   "Agenda, tareas, gastos y un modo niños que convierte ordenar el cuarto en un juego. Dilo en voz alta y Ritmo lo apunta. Gratis y sin registro.": "Agenda, attività, spese e una modalità bambini che trasforma il riordino in un gioco. Dillo ad alta voce e Ritmo lo segna. Gratis e senza registrazione.",
   "Abrir Ritmo": "Apri Ritmo",
-  "Gratis · Sin registro · iPhone y Android": "Gratis · Senza registrazione · iPhone e Android",
+  "Gratis · Sin registro · iPhone y Android": "Gratis · Senza account · iPhone e Android",
   "Tu día,": "Ogni giorno,",
   "en orden.": "in ordine.",
   "Agenda, tareas, gastos, sueño y hasta tu habitación, en una sola app. Dilo en voz alta y Ritmo lo apunta.": "Agenda, attività, spese, sonno e perfino la tua stanza, in una sola app. Dillo ad alta voce e Ritmo lo segna.",
