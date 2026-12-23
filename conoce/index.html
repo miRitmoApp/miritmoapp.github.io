@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- © 2026 Ritmo. Todos los derechos reservados. -->
-<html lang="es">
+<html lang="es" data-textos="idiomas/">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,12 +18,28 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="https://miritmoapp.github.io/conoce/">
   <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="x-default" href="https://miritmoapp.github.io/conoce/">
+  <link rel="alternate" hreflang="es" href="https://miritmoapp.github.io/conoce/?lang=es">
+  <link rel="alternate" hreflang="en" href="https://miritmoapp.github.io/conoce/?lang=en">
+  <link rel="alternate" hreflang="fr" href="https://miritmoapp.github.io/conoce/?lang=fr">
+  <link rel="alternate" hreflang="pt" href="https://miritmoapp.github.io/conoce/?lang=pt">
+  <link rel="alternate" hreflang="it" href="https://miritmoapp.github.io/conoce/?lang=it">
+  <link rel="alternate" hreflang="de" href="https://miritmoapp.github.io/conoce/?lang=de">
   <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="stylesheet" href="web.css">
-  <link rel="modulepreload" href="viaje.js"><link rel="modulepreload" href="lago.js"><link rel="modulepreload" href="../js/scene/day.js">
+  <link rel="modulepreload" href="idiomas.js"><link rel="modulepreload" href="viaje.js"><link rel="modulepreload" href="lago.js"><link rel="modulepreload" href="../js/scene/day.js">
   <link rel="preload" href="../scene/escena.json" as="fetch" crossorigin="anonymous">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    // El idioma: el que se elija al final de la página, el de la app si ya se usa o el del teléfono. Los textos los cambia idiomas.js
+    (function (r) {
+      var hay = ['es', 'en', 'fr', 'pt', 'it', 'de'], lee = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, l = (location.search.match(/[?&]lang=(\w\w)/) || [])[1] || lee('ritmo:web-lang');
+      if (hay.indexOf(l) < 0) { try { l = JSON.parse(lee('ritmo:v1')).settings.lang || lee('ritmo:lang') || 'es'; } catch (e) { l = lee('ritmo:lang'); } }
+      if (hay.indexOf(l) < 0) { l = 'en'; (navigator.languages || [navigator.language || 'es']).some(function (x) { x = x.slice(0, 2).toLowerCase(); if (/^(ca|gl|eu)$/.test(x)) x = 'es'; return hay.indexOf(x) >= 0 && (l = x); }); }
+      r.lang = l; r.classList.add('js'); if (l === 'es') return;
+      r.classList.add('traduciendo'); var p = document.createElement('link'); p.rel = 'modulepreload'; p.href = r.getAttribute('data-textos') + l + '.js'; document.head.appendChild(p);
+    })(document.documentElement);
+  </script>
 </head>
 <body>
   <svg width="0" height="0" class="iconos" aria-hidden="true">
@@ -49,6 +65,7 @@
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.3 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.3-3.8-8.5S9.4 6 12 3.5z"/></symbol>
     <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 2.6l2.75 5.86 6.42.8-4.73 4.42 1.22 6.36L12 16.93l-5.66 3.11 1.22-6.36L2.83 9.26l6.42-.8z" fill="currentColor" stroke="none"/></symbol>
   </svg>
   <canvas class="lago" id="lago" aria-hidden="true"></canvas>
@@ -377,6 +394,7 @@
 
   <footer class="foot">
     <div>© 2026 Ritmo</div>
+    <label class="idioma" hidden><svg class="i" aria-hidden="true"><use href="#i-globo"/></svg><span></span><select aria-label="Idioma"></select></label>
     <nav><a href="../privacy.html">Privacidad</a><a href="../terminos.html">Términos</a><a href="../">Abrir Ritmo</a></nav>
   </footer>
 

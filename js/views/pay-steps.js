@@ -2,6 +2,7 @@
 // Una pantalla por paso, con un dibujo de lo que se ve en Atajos y el sitio exacto que hay que tocar.
 // Recuerda el paso en el que ibas: puedes ir a Atajos, volver a Ritmo y seguir donde lo dejaste.
 import { h, fill, haptic } from '../core/dom.js';
+import { lang } from '../core/i18n.js';
 import { icon } from '../ui/icons.js';
 import { openSheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
@@ -11,6 +12,7 @@ const TITLE = 'Pago Ritmo - ';
 
 // ---------- Piezas del dibujo (imitan la app Atajos) ----------
 const b = (t) => h('b', null, t);
+const anadir = () => (lang() === 'de' ? 'Füge ' : 'Añadir '); // en alemán, esa acción de Atajos empieza así
 const hot = (el) => { el.classList.add('ps-hot'); return el; };
 const phone = (...c) => h('div', { class: 'ps-phone', 'aria-hidden': 'true' }, ...c);
 const nav = (title, { left, right } = {}) => h('div', { class: 'ps-nav' },
@@ -76,7 +78,7 @@ function steps(calName) {
       p: ['Toca la palabra azul ', b('Evento'), ', bórrala y escribe ', b('Pago Ritmo -'), ' (con el guion al final). Deja el teclado abierto.'],
       copy: true,
       m: () => phone(trig(true),
-        card(h('div', { class: 'ps-sentence' }, h('span', { class: 'ps-app cal' }, '21'), 'Añadir ', hot(h('span', { class: 'ps-field' }, 'Pago Ritmo -', h('span', { class: 'ps-caret' }))), ' desde ', h('span', { class: 'ps-field soft' }, 'Mañana a las 12:00'), ' hasta ', h('span', { class: 'ps-field soft' }, 'Mañana a las 13:00'))),
+        card(h('div', { class: 'ps-sentence' }, h('span', { class: 'ps-app cal' }, '21'), anadir(), hot(h('span', { class: 'ps-field' }, 'Pago Ritmo -', h('span', { class: 'ps-caret' }))), ' desde ', h('span', { class: 'ps-field soft' }, 'Mañana a las 12:00'), ' hasta ', h('span', { class: 'ps-field soft' }, 'Mañana a las 13:00'))),
         h('div', { class: 'ps-kbbar' }, hot(h('span', null, 'Seleccionar variable')), h('span', { class: 'faded' }, 'Detalles del…'))),
     },
     {
@@ -91,14 +93,14 @@ function steps(calName) {
       p: ['Toca justo detrás de ', b('Importe'), ', escribe ', b('espacio - espacio'), ' y repite: ', b('Seleccionar variable › Transacción'), ', toca la burbuja nueva y elige ', b('Comercio'), '.'],
       tip: 'Tiene que quedar exactamente como en el dibujo.',
       m: () => phone(trig(true),
-        card(h('div', { class: 'ps-sentence' }, h('span', { class: 'ps-app cal' }, '21'), 'Añadir ', hot(h('span', { class: 'ps-field' }, 'Pago Ritmo - ', pill('Importe'), ' - ', pill('Comercio'))), ' desde ', h('span', { class: 'ps-field soft' }, 'Mañana a las 12:00'), ' …'))),
+        card(h('div', { class: 'ps-sentence' }, h('span', { class: 'ps-app cal' }, '21'), anadir(), hot(h('span', { class: 'ps-field' }, 'Pago Ritmo - ', pill('Importe'), ' - ', pill('Comercio'))), ' desde ', h('span', { class: 'ps-field soft' }, 'Mañana a las 12:00'), ' …'))),
     },
     {
       t: 'La fecha: ahora',
       p: ['Toca ', b('Mañana a las 12:00'), ', luego ', b('Seleccionar variable'), ' (o desliza la barra) y elige ', b('Fecha actual'), '. Haz lo mismo con ', b('Mañana a las 13:00'), '.'],
       tip: 'Si lo dejas en «Mañana», el gasto se apuntaría con la fecha de mañana.',
       m: () => phone(trig(true),
-        card(h('div', { class: 'ps-sentence' }, h('span', { class: 'ps-app cal' }, '21'), 'Añadir ', h('span', { class: 'ps-field' }, 'Pago Ritmo - ', pill('Importe'), ' - ', pill('Comercio')), ' desde ', hot(pill('Fecha actual', '▦')), ' hasta ', hot(pill('Fecha actual', '▦')), ' ', circ('›'))),
+        card(h('div', { class: 'ps-sentence' }, h('span', { class: 'ps-app cal' }, '21'), anadir(), h('span', { class: 'ps-field' }, 'Pago Ritmo - ', pill('Importe'), ' - ', pill('Comercio')), ' desde ', hot(pill('Fecha actual', '▦')), ' hasta ', hot(pill('Fecha actual', '▦')), ' ', circ('›'))),
         h('div', { class: 'ps-kbbar' }, h('span', null, 'Seleccionar variable'), hot(h('span', null, 'Fecha actual')))),
     },
     {

@@ -1,5 +1,6 @@
-// Página de presentación de Ritmo: el viaje por el lago (viaje.js), la aparición de cada bloque, la lista de espera de Pro
-// y el contador de visitas.
+// Página de presentación de Ritmo: el idioma (idiomas.js), el viaje por el lago (viaje.js), la aparición de cada bloque, la
+// lista de espera de Pro y el contador de visitas.
+import { traduce, t } from './idiomas.js';
 import { arranca } from './viaje.js';
 
 /* ─── Ajustes (rellenar una vez) ───────────────────────────────────────────
@@ -14,7 +15,7 @@ const WAITLIST = {
 };
 const ANALYTICS_TOKEN = '';
 
-arranca();
+const traducida = traduce(); traducida.then(arranca);
 
 // Los pasos para instalar dicen la dirección en la que está la página: si algún día cambia, no hay que tocarlos
 if (location.hostname.includes('.') && !/^[\d.]+$/.test(location.hostname)) document.querySelectorAll('.direccion').forEach((el) => { el.textContent = location.host; });
@@ -49,7 +50,8 @@ function showDone(recien) {
   form.replaceChildren();
   const box = document.createElement('div');
   box.className = 'done';
-  box.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" pathLength="100"/><path d="m26 41.5 9.5 9.5L54.5 31" pathLength="100"/></svg><b>¡Estás en la lista!</b><span>Te avisaremos en cuanto Ritmo Pro esté listo.</span>';
+  box.innerHTML = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" pathLength="100"/><path d="m26 41.5 9.5 9.5L54.5 31" pathLength="100"/></svg><b></b><span></span>';
+  box.querySelector('b').textContent = t('¡Estás en la lista!'); box.querySelector('span').textContent = t('Te avisaremos en cuanto Ritmo Pro esté listo.');
   form.append(box);
   if (recien) form.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
 }
@@ -57,7 +59,7 @@ function showDone(recien) {
 if (WAITLIST.action) {
   form.hidden = false;
   soon.hidden = true;
-  try { if (localStorage.getItem(DONE_KEY)) showDone(); } catch (e) {}
+  try { if (localStorage.getItem(DONE_KEY)) traducida.then(() => showDone()); } catch (e) {}
 }
 
 form.addEventListener('submit', async (e) => {
@@ -65,8 +67,8 @@ form.addEventListener('submit', async (e) => {
   const data = new FormData(form);
   const email = String(data.get('email') || '').trim();
   msg.className = 'form-msg';
-  if (!emailOk(email)) { msg.textContent = 'Revisa el correo: parece que falta algo.'; msg.classList.add('bad'); form.email.focus(); return; }
-  if (!data.get('ok')) { msg.textContent = 'Marca la casilla de abajo para poder apuntarte.'; msg.classList.add('bad'); return; }
+  if (!emailOk(email)) { msg.textContent = t('Revisa el correo: parece que falta algo.'); msg.classList.add('bad'); form.email.focus(); return; }
+  if (!data.get('ok')) { msg.textContent = t('Marca la casilla de abajo para poder apuntarte.'); msg.classList.add('bad'); return; }
 
   const body = new URLSearchParams();
   body.append(WAITLIST.email, email);
@@ -74,15 +76,15 @@ form.addEventListener('submit', async (e) => {
   if (data.get('price')) body.append(WAITLIST.price, data.get('price'));
 
   const btn = form.querySelector('button');
-  btn.disabled = true; btn.textContent = 'Enviando…';
+  btn.disabled = true; btn.textContent = t('Enviando…');
   try {
     // Google Forms no deja leer la respuesta desde otra web (no-cors): si la petición sale, se da por buena.
     await fetch(WAITLIST.action, { method: 'POST', mode: 'no-cors', body });
     try { localStorage.setItem(DONE_KEY, '1'); } catch (err) {}
     showDone(true);
   } catch (err) {
-    btn.disabled = false; btn.textContent = 'Apuntarme';
-    msg.textContent = 'No se ha podido enviar. ¿Tienes conexión? Prueba otra vez.';
+    btn.disabled = false; btn.textContent = t('Apuntarme');
+    msg.textContent = t('No se ha podido enviar. ¿Tienes conexión? Prueba otra vez.');
     msg.classList.add('bad');
   }
 });

@@ -31,6 +31,15 @@ Las fotos del móvil de la presentación (conoce/movil/)
   OBRA=$OBRA MOVIL=$OBRA/movil python pantallas.py ../../conoce/movil foto:pose:hora:captura:nombre …
   Las capturas van a 393×852 y con datos inventados. El principio de cada archivo explica sus opciones.
 
+En cada idioma (conoce/movil/xx y conoce/capturas/xx; las de español van en la carpeta de arriba)
+  C=/tmp/capturas/en; node capturas.cjs en $C        las 10 pantallas de los móviles y las 8 de la galería, con datos inventados
+  OBRA=$OBRA MOVIL=$OBRA/movil python pantallas.py ../../conoce/movil/en 12_d100:12:d100:$C/ini-a.png:ini-a \
+    12_d500:12:d500:$C/ini-b.png:ini-b 12_d955:12:d955:$C/ini-c.png:ini-c 12_n1:12:n1:$C/ini-d.png:ini-d \
+    12_d180:12:d180:$C/rit-evento.png:rit-evento 12_d180:12:d180:$C/rit-gasto.png:rit-gasto \
+    12_d180:12:d180:$C/rit-agenda.png:rit-agenda -12_d820:-12:d820:$C/gastos.png:gastos \
+    12_d955:12:d955:$C/ninos.png:ninos -12_n1:-12:n1:$C/noche.png:noche
+  Las de la galería (calendar, tasks, month y room, en claro y en oscuro) se guardan tal cual, en webp (786×1704).
+
 Al cambiar las fotos
   Sube el número de 'ritmo-paisaje-1' en js/scene/scene.js, en sw.js y en conoce/lago.js, o los teléfonos seguirán con
   las viejas.
@@ -44,4 +53,5 @@ Qué hace cada archivo
   exportar.py  guarda las fotos para la app
   movil.py     fotografía el móvil de la presentación
   pantallas.py pone la captura de la app en su pantalla y le da el color de la hora
+  capturas.cjs hace las capturas de la app en cualquier idioma
   tonos.cjs    mide dónde la letra debe ser blanca o negra

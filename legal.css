@@ -9,7 +9,7 @@ h1 { font-size: 40px; letter-spacing: -.035em; line-height: 1.05; margin: 0 0 6p
 h2 { font-size: 19px; letter-spacing: -.01em; margin: 36px 0 8px; }
 p, li, td { color: var(--text-2); font-size: 16px; }
 b, th { color: var(--text); }
-a { color: var(--text); }
+a { color: var(--text); overflow-wrap: anywhere; }
 .lead { font-size: 19px; color: var(--text); margin: 24px 0 8px; }
 .muted { font-size: 14px; margin: 0; }
 ul { padding-left: 20px; }
@@ -21,5 +21,13 @@ td:first-child { width: 38%; color: var(--text); }
 code { font-size: 12px; color: var(--text-2); word-break: break-all; }
 .note { padding: 16px 18px; border-radius: 16px; background: var(--bg-2); font-size: 15px; }
 .en { margin-top: 48px; padding-top: 8px; border-top: 1px solid var(--line); }
-footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 20px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
 footer a { color: var(--text-2); text-decoration: none; }
+
+/* Los otros idiomas (los textos los cambia conoce/idiomas.js) */
+.muted.traducida { margin-top: 4px; } .traducida a { white-space: nowrap; color: inherit; } :root:lang(es) .traducida { display: none; }
+.traduciendo main { visibility: hidden; animation: ya .01s 4s forwards; } @keyframes ya { to { visibility: visible; } }  /* si el diccionario no llega, se ve en español */
+.idioma { position: relative; display: inline-flex; align-items: center; gap: 7px; border-radius: 6px; } .idioma[hidden] { display: none; } .idioma:hover { color: var(--text); } .idioma:has(:focus-visible) { outline: 2px solid; outline-offset: 6px; }
+.idioma svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.idioma::after { content: ""; width: 6px; height: 6px; margin: -4px 3px 0 1px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.idioma select { position: absolute; left: -8px; top: -12px; width: calc(100% + 16px); height: calc(100% + 24px); appearance: none; -webkit-appearance: none; opacity: 0; font-size: 16px; cursor: pointer; } .idioma option { color: #111; background: #fff; }
