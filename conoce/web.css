@@ -341,7 +341,7 @@ input[type=email]:focus { outline: 2px solid var(--text); outline-offset: 0; bor
 .foot > * { margin: 0; } .foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .idioma { position: relative; display: inline-flex; align-items: center; gap: 7px; border-radius: 6px; } .idioma[hidden] { display: none; } .idioma .i { width: 17px; height: 17px; } .idioma:hover { color: var(--text); } .idioma:has(:focus-visible) { outline: 2px solid; outline-offset: 6px; }
 .idioma::after { content: ""; width: 6px; height: 6px; margin: -4px 3px 0 1px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.idioma select { position: absolute; inset: -12px -8px; width: calc(100% + 16px); opacity: 0; font-size: 16px; cursor: pointer; } .idioma option { color: #111; background: #fff; }
+.idioma select { position: absolute; left: -8px; top: -12px; width: calc(100% + 16px); height: calc(100% + 24px); appearance: none; -webkit-appearance: none; opacity: 0; font-size: 16px; cursor: pointer; } .idioma option { color: #111; background: #fff; }
 .traduciendo .nav, .traduciendo main, .traduciendo .foot { visibility: hidden; animation: ya .01s 4s forwards; } @keyframes ya { to { visibility: visible; } }  /* si el diccionario no llega, se ve en español */
 :root:not(.js) .nav { position: absolute; }
 .foot a { text-decoration: none; } .foot a:hover { color: var(--text); }
