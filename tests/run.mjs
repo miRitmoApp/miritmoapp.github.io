@@ -241,6 +241,27 @@ if (!PART) {
   check('presentación: sigue diciendo lo que revisa Google', ['href="../privacy.html"', 'href="../terminos.html"', 'ver y crear eventos en tu Google Calendar', 'guardar una copia de seguridad en un espacio privado de tu Google Drive'].filter((t) => !web.includes(t)), []);
   check('presentación: la lista de espera llega a su formulario', [/action: 'https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse'/.test(webJs), (webJs.match(/'entry\.\d+'/g) || []).length], [true, 3]);
 
+  /* ---------- La web en 6 idiomas (conoce/idiomas.js): presentación, privacidad y términos ---------- */
+  const lee = (f) => readFileSync(new URL(f, ROOT), 'utf8'), [priv, term] = ['privacy.html', 'terminos.html'].map(lee);
+  check('web: las tres páginas eligen el idioma igual', new Set([web, priv, term].map((h) => h.match(/\/\/ El idioma:[\s\S]*?<\/script>/)[0].replace(/\s+/g, ' '))).size, 1);
+  check('web: está en los mismos idiomas que la app, y los buscadores lo saben', [lee('conoce/idiomas.js').match(/IDIOMAS = \{(.*?)\}/)[1].match(/\w+(?=:)/g).join(), [...web.matchAll(/hreflang="(\w\w)" href="[^"]+\?lang=\1"/g)].map((m) => m[1]).join()].map((x) => x.split(',').sort().join()), Array(2).fill(['es', ...langs].sort().join()));
+  const junta = (x) => x.replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  // Lo que no se traduce: números y signos, nombres, direcciones y el saludo de «En 6 idiomas»
+  const igual = (x) => !/\p{L}/u.test(x) || /^\S+\.\S+$/.test(x) || /^(?:[←·©\d ]*Ritmo(?: Pro\.)?|Netflix|iPhone \(Safari\)|Android \(Chrome\)|Hola|Hello|Salut|Olá|Ciao|Hallo)$/.test(x);
+  const textos = (h) => {
+    const x = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|svg)\b[\s\S]*?<\/\1>/g, '<>').replace(/<section class="en"[\s\S]*?<\/section>/, '');
+    return [...x.slice(x.indexOf('<body>')).split(/<[^>]*>/), ...[...x.matchAll(/ (?:alt|aria-label|placeholder)="([^"]+)"|name="description" content="([^"]+)"|<title>([^<]+)/g)].map((m) => m[1] || m[2] || m[3])].map(junta);
+  };
+  const dichos = [...`${webJs}${viaje}`.matchAll(/\b(?:t|enIdioma)\((?:q \? )?'([^']+)'(?: : '([^']+)')?/g)].flatMap((m) => m.slice(1).filter(Boolean));
+  const fotos = [...web.matchAll(/"((?:movil|capturas)\/[^"]+\.webp)"/g)].map((m) => m[1]);
+  check('web: hay textos y fotos que comprobar', [textos(web).length > 150, textos(priv).length > 60, textos(term).length > 30, dichos.length, fotos.length], [true, true, true, 12, 18]);
+  for (const l of langs) for (const [que, carpeta, hacen] of [['presentación', 'conoce/idiomas/', [...textos(web), ...dichos]], ['privacidad y términos', 'conoce/idiomas/legal/', [...textos(priv), ...textos(term)]]]) {
+    const d = (await imp(`${carpeta}${l}.js`)).default, claves = Object.keys(d);
+    check(`[${l}] ${que}: ni un texto sin traducir, ni uno de sobra`, [hacen.filter((x) => !d[x] && !igual(x)), claves.filter((x) => !hacen.includes(x))], [[], []]);
+    check(`[${l}] ${que}: nada en español ni huecos perdidos`, claves.filter((x) => /[¿¡ñ]/.test(d[x]) || (d[x].match(/\{\}/g) || []).length !== (x.match(/\{\}/g) || []).length), []);
+  }
+  check('web: cada foto de la app está en los 6 idiomas', langs.flatMap((l) => fotos.map((f) => `conoce/${f.replace('/', `/${l}/`)}`)).filter((f) => !existsSync(new URL(f, ROOT))), []);
+
   /* ---------- Correos ya escritos: en Gmail y en la app que haya ---------- */
   const { mailLinks } = await imp('js/ui/mail.js');
   const mail = { to: 'ayuda@ejemplo.com', subject: 'Ayuda & más', text: 'Hola:\n\n¿100 % bien?\nSí' };

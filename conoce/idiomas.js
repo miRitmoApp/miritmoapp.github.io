@@ -1,8 +1,9 @@
-// La página en 6 idiomas. El español está escrito en index.html; los demás son diccionarios (idiomas/xx.js) con la misma idea
-// que los de la app: la clave es el texto en español, trozo a trozo. Qué idioma toca se decide al principio de index.html:
-// el que se elija aquí abajo, el de la app si ya se usa o el del teléfono.
+// La web en 6 idiomas: la presentación, la privacidad y los términos. El español está escrito en cada página; los demás son
+// diccionarios con la misma idea que los de la app (la clave es el texto en español, trozo a trozo) y su carpeta la dice cada
+// página en <html data-textos>. Qué idioma toca se decide al principio de la página, antes de pintarla: el que se elija abajo
+// del todo, el de la app si ya se usa o el del teléfono.
 //
-// Al cambiar un texto de la página, cambia también su clave en cada diccionario (node tests/run.mjs avisa si falta alguna).
+// Al cambiar un texto, cambia también su clave en cada diccionario (node tests/run.mjs avisa si falta alguna).
 
 const raiz = document.documentElement;
 export const IDIOMAS = { es: 'Español', en: 'English', fr: 'Français', pt: 'Português', it: 'Italiano', de: 'Deutsch' };
@@ -21,7 +22,7 @@ const cambia = (s, v) => (/^[,.:;]/.test(v) ? '' : s.match(/^\s*/)[0]) + v + (/�
 export async function traduce() {
   try {
     if (idioma !== 'es') {
-      dicc = (await import(`./idiomas/${idioma}.js`)).default;
+      dicc = (await import(new URL(raiz.dataset.textos + idioma + '.js', document.baseURI).href)).default;
       const paso = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodos = []; while (paso.nextNode()) nodos.push(paso.currentNode);
       for (const n of nodos) { const v = dicc[clave(n.data)]; if (v) n.data = cambia(n.data, v); }
       for (const [donde, at] of [['[alt]', 'alt'], ['[aria-label]', 'aria-label'], ['[placeholder]', 'placeholder'], ['meta[name=description]', 'content']]) for (const el of document.querySelectorAll(donde)) { const v = dicc[clave(el.getAttribute(at))]; if (v) el.setAttribute(at, v); }
@@ -34,7 +35,8 @@ export async function traduce() {
   raiz.classList.remove('traduciendo');
 }
 
-const elige = document.querySelector('.idioma'), lista = elige.querySelector('select');
+// El botón del idioma: se ve su nombre y, encima, la lista del teléfono (transparente)
+const elige = document.querySelector('.idioma'), lista = elige.querySelector('select'); elige.querySelector('span').textContent = IDIOMAS[idioma];
 lista.append(...Object.entries(IDIOMAS).map(([id, nombre]) => new Option(nombre, id, id === idioma, id === idioma))); elige.hidden = false;
 lista.addEventListener('change', () => {
   guarda('ritmo:web-lang', lista.value); if (!lee('ritmo:v1')) guarda('ritmo:lang', lista.value);

@@ -339,9 +339,9 @@ input[type=email]:focus { outline: 2px solid var(--text); outline-offset: 0; bor
 .foot > * { max-width: 1160px; margin: 0 auto; }
 .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 96px max(var(--pad), calc(50vw - 540px)) calc(32px + env(safe-area-inset-bottom)); }
 .foot > * { margin: 0; } .foot nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.idioma { position: relative; display: inline-flex; align-items: center; gap: 7px; } .idioma[hidden] { display: none; } .idioma .i { width: 17px; height: 17px; }
-.idioma select { appearance: none; -webkit-appearance: none; font: inherit; color: inherit; background: none; border: 0; padding: 12px 18px 12px 0; margin: -12px 0; cursor: pointer; border-radius: 8px; } .idioma select option { color: #111; background: #fff; }
-.idioma::after { content: ""; position: absolute; right: 3px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; } .idioma:hover { color: var(--text); }
+.idioma { position: relative; display: inline-flex; align-items: center; gap: 7px; border-radius: 6px; } .idioma[hidden] { display: none; } .idioma .i { width: 17px; height: 17px; } .idioma:hover { color: var(--text); } .idioma:has(:focus-visible) { outline: 2px solid; outline-offset: 6px; }
+.idioma::after { content: ""; width: 6px; height: 6px; margin: -4px 3px 0 1px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.idioma select { position: absolute; inset: -12px -8px; width: calc(100% + 16px); opacity: 0; font-size: 16px; cursor: pointer; } .idioma option { color: #111; background: #fff; }
 .traduciendo .nav, .traduciendo main, .traduciendo .foot { visibility: hidden; animation: ya .01s 4s forwards; } @keyframes ya { to { visibility: visible; } }  /* si el diccionario no llega, se ve en español */
 :root:not(.js) .nav { position: absolute; }
 .foot a { text-decoration: none; } .foot a:hover { color: var(--text); }

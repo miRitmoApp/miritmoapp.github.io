@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- © 2026 Ritmo. Todos los derechos reservados. -->
-<html lang="es">
+<html lang="es" data-textos="idiomas/">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,6 +18,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="https://miritmoapp.github.io/conoce/">
   <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="x-default" href="https://miritmoapp.github.io/conoce/">
+  <link rel="alternate" hreflang="es" href="https://miritmoapp.github.io/conoce/?lang=es">
+  <link rel="alternate" hreflang="en" href="https://miritmoapp.github.io/conoce/?lang=en">
+  <link rel="alternate" hreflang="fr" href="https://miritmoapp.github.io/conoce/?lang=fr">
+  <link rel="alternate" hreflang="pt" href="https://miritmoapp.github.io/conoce/?lang=pt">
+  <link rel="alternate" hreflang="it" href="https://miritmoapp.github.io/conoce/?lang=it">
+  <link rel="alternate" hreflang="de" href="https://miritmoapp.github.io/conoce/?lang=de">
   <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="stylesheet" href="web.css">
@@ -30,7 +37,7 @@
       if (hay.indexOf(l) < 0) { try { l = JSON.parse(lee('ritmo:v1')).settings.lang || lee('ritmo:lang') || 'es'; } catch (e) { l = lee('ritmo:lang'); } }
       if (hay.indexOf(l) < 0) { l = 'en'; (navigator.languages || [navigator.language || 'es']).some(function (x) { x = x.slice(0, 2).toLowerCase(); if (/^(ca|gl|eu)$/.test(x)) x = 'es'; return hay.indexOf(x) >= 0 && (l = x); }); }
       r.lang = l; r.classList.add('js'); if (l === 'es') return;
-      r.classList.add('traduciendo'); var p = document.createElement('link'); p.rel = 'modulepreload'; p.href = 'idiomas/' + l + '.js'; document.head.appendChild(p);
+      r.classList.add('traduciendo'); var p = document.createElement('link'); p.rel = 'modulepreload'; p.href = r.getAttribute('data-textos') + l + '.js'; document.head.appendChild(p);
     })(document.documentElement);
   </script>
 </head>
@@ -387,7 +394,7 @@
 
   <footer class="foot">
     <div>© 2026 Ritmo</div>
-    <label class="idioma" hidden><svg class="i" aria-hidden="true"><use href="#i-globo"/></svg><select aria-label="Idioma"></select></label>
+    <label class="idioma" hidden><svg class="i" aria-hidden="true"><use href="#i-globo"/></svg><span></span><select aria-label="Idioma"></select></label>
     <nav><a href="../privacy.html">Privacidad</a><a href="../terminos.html">Términos</a><a href="../">Abrir Ritmo</a></nav>
   </footer>
 
